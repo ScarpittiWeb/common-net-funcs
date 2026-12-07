@@ -64,7 +64,7 @@ public sealed class ChangeUrlTests : IDisposable
 	public void ChangeUrlsInWordDoc_SingleUrl_ReplacesCorrectly(string urlToReplace, string newUrl, bool replaceAll)
 	{
 		// Act
-		bool result = CommonNetFuncs.Word.OpenXml.ChangeUrls.ChangeUrlsInWordDoc(tempFileStream!, newUrl, urlToReplace, replaceAll);
+		bool result = ChangeUrls.ChangeUrlsInWordDoc(tempFileStream!, newUrl, urlToReplace, replaceAll);
 		tempFileStream!.Position = 0;
 
 		// Assert
@@ -72,12 +72,10 @@ public sealed class ChangeUrlTests : IDisposable
 		List<HyperlinkRelationship> hyperlinks = GetHyperlinks(tempFileStream);
 
 		// Verify the URL was replaced
-		hyperlinks.Count(h => h.Uri.ToString().Equals(urlToReplace, StringComparison.InvariantCultureIgnoreCase))
-				.ShouldBe(replaceAll ? 0 : 1);
+		hyperlinks.Count(h => h.Uri.ToString().Equals(urlToReplace, StringComparison.InvariantCultureIgnoreCase)).ShouldBe(replaceAll ? 0 : 1);
 
 		// Verify the new URL exists
-		hyperlinks.Count(h => h.Uri.ToString().Equals(newUrl, StringComparison.InvariantCultureIgnoreCase))
-				.ShouldBe(replaceAll ? 2 : 1);
+		hyperlinks.Count(h => h.Uri.ToString().Equals(newUrl, StringComparison.InvariantCultureIgnoreCase)).ShouldBe(replaceAll ? 2 : 1);
 
 		// Control URLs should remain unchanged
 		hyperlinks.ShouldContain(h => h.Uri.ToString().Contains("google.com"));
@@ -97,7 +95,7 @@ public sealed class ChangeUrlTests : IDisposable
 			};
 
 		// Act
-		bool result = CommonNetFuncs.Word.OpenXml.ChangeUrls.ChangeUrlsInWordDoc(tempFileStream!, urlsToUpdate);
+		bool result = ChangeUrls.ChangeUrlsInWordDoc(tempFileStream!, urlsToUpdate);
 		tempFileStream!.Position = 0;
 
 		// Assert
@@ -128,7 +126,7 @@ public sealed class ChangeUrlTests : IDisposable
 			};
 
 		// Act
-		bool result = CommonNetFuncs.Word.OpenXml.ChangeUrls.ChangeUrlsInWordDoc(tempFileStream!, urlsToUpdate);
+		bool result = ChangeUrls.ChangeUrlsInWordDoc(tempFileStream!, urlsToUpdate);
 		tempFileStream!.Position = 0;
 
 		// Assert
@@ -145,7 +143,7 @@ public sealed class ChangeUrlTests : IDisposable
 	public void ChangeUrlsInWordDocRegex_SinglePattern_ReplacesCorrectly(string pattern, string replacement, bool replaceAll)
 	{
 		// Act
-		bool result = CommonNetFuncs.Word.OpenXml.ChangeUrls.ChangeUrlsInWordDocRegex(tempFileStream!, pattern, replacement, replaceAll, RegexOptions.IgnoreCase);
+		bool result = ChangeUrls.ChangeUrlsInWordDocRegex(tempFileStream!, pattern, replacement, replaceAll, RegexOptions.IgnoreCase);
 		tempFileStream!.Position = 0;
 
 		// Assert
@@ -179,7 +177,7 @@ public sealed class ChangeUrlTests : IDisposable
 				};
 
 		// Act
-		bool result = CommonNetFuncs.Word.OpenXml.ChangeUrls.ChangeUrlsInWordDocRegex(tempFileStream!, patternsToUpdate, regexOptions: caseSensitive ? RegexOptions.None : RegexOptions.IgnoreCase);
+		bool result = ChangeUrls.ChangeUrlsInWordDocRegex(tempFileStream!, patternsToUpdate, regexOptions: caseSensitive ? RegexOptions.None : RegexOptions.IgnoreCase);
 		tempFileStream!.Position = 0;
 
 		// Assert
@@ -217,7 +215,7 @@ public sealed class ChangeUrlTests : IDisposable
 		using MemoryStream invalidStream = new(new byte[] { 0x0 });
 
 		// Act
-		bool result = CommonNetFuncs.Word.OpenXml.ChangeUrls.ChangeUrlsInWordDoc(invalidStream, "http://NewUrl/1", "http://TestUrl/1");
+		bool result = ChangeUrls.ChangeUrlsInWordDoc(invalidStream, "http://NewUrl/1", "http://TestUrl/1");
 
 		// Assert
 		result.ShouldBeFalse();
@@ -230,7 +228,7 @@ public sealed class ChangeUrlTests : IDisposable
 		const string invalidPattern = "["; // Invalid regex pattern
 
 		// Act
-		bool result = CommonNetFuncs.Word.OpenXml.ChangeUrls.ChangeUrlsInWordDocRegex(tempFileStream!, invalidPattern, "replacement");
+		bool result = ChangeUrls.ChangeUrlsInWordDocRegex(tempFileStream!, invalidPattern, "replacement");
 
 		// Assert
 		result.ShouldBeFalse();
@@ -241,16 +239,12 @@ public sealed class WordHyperlinkBehaviorTests
 {
 	private static readonly string TestDocument = Path.Combine(AppContext.BaseDirectory, "TestData", "TestDocument.docx");
 
-
-
-
-
-
-
 	private static MemoryStream CopyTestDocument()
 	{
-		MemoryStream stream = new(File.ReadAllBytes(TestDocument));
-		stream.Position = 0;
+		MemoryStream stream = new(File.ReadAllBytes(TestDocument))
+		{
+			Position = 0
+		};
 		return stream;
 	}
 

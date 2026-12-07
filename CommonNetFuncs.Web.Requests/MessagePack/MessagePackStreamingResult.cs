@@ -1,4 +1,4 @@
-using MessagePack;
+﻿using MessagePack;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +20,7 @@ namespace CommonNetFuncs.Web.Requests.MessagePack;
 /// <param name="data">The async enumerable data to stream</param>
 /// <param name="messagePackOptions">
 /// Optional MessagePack serializer options. When omitted, registered MVC MessagePack output formatter options are used when available;
-/// otherwise <see cref="MessagePackSerializerOptions.Standard"/> is used.
+/// otherwise <see cref="MessagePackSerializerOptions.Default"/> is used.
 /// </param>
 /// <param name="jsonOptions">Optional JSON serializer options</param>
 /// <param name="successStatusCode">Status code to return when data is present (default: 200 OK)</param>
@@ -78,7 +78,7 @@ public class MessagePackStreamingResult<T>(
 		bool hasData = false;
 		MessagePackSerializerOptions resolvedMessagePackOptions = messagePackOptions ??
 			(format == StreamingFormat.MessagePack ? GetMvcMessagePackOptions(httpContext) : null) ??
-			MessagePackSerializerOptions.Standard;
+			MessagePackSerializerOptions.Default;
 
 		// One serialization buffer per response (never shared between concurrent executions), reused for every MessagePack item
 		ArrayBufferWriter<byte>? messagePackBuffer = null;
@@ -136,10 +136,7 @@ public class MessagePackStreamingResult<T>(
 		}
 
 		// Check for JSON (including wildcard)
-		if (normalized.Contains("application/json") ||
-				normalized.Contains("application/x-ndjson") ||
-				normalized.Contains("*/*") ||
-				normalized.Contains("application/*"))
+		if (normalized.Contains("application/json") || normalized.Contains("application/x-ndjson") || normalized.Contains("*/*") || normalized.Contains("application/*"))
 		{
 			return StreamingFormat.Json;
 		}
@@ -151,16 +148,13 @@ public class MessagePackStreamingResult<T>(
 	private static MessagePackSerializerOptions? GetMvcMessagePackOptions(HttpContext httpContext)
 	{
 		IServiceProvidersFeature? serviceProviders = httpContext.Features.Get<IServiceProvidersFeature>();
-		if (serviceProviders?.RequestServices is not { } requestServices ||
-			requestServices.GetService(typeof(IOptions<MvcOptions>)) is not IOptions<MvcOptions> mvcOptions)
+		if (serviceProviders?.RequestServices is not { } requestServices || requestServices.GetService(typeof(IOptions<MvcOptions>)) is not IOptions<MvcOptions> mvcOptions)
 		{
 			return null;
 		}
 
-		IOutputFormatter? formatter = mvcOptions.Value.OutputFormatters.FirstOrDefault(formatter =>
-			formatter is OutputFormatter outputFormatter &&
-			outputFormatter.SupportedMediaTypes.Any(mediaType =>
-				mediaType.Equals("application/x-msgpack", StringComparison.OrdinalIgnoreCase)));
+		IOutputFormatter? formatter = mvcOptions.Value.OutputFormatters.FirstOrDefault(formatter => formatter is OutputFormatter outputFormatter &&
+			outputFormatter.SupportedMediaTypes.Any(mediaType => mediaType.Equals("application/x-msgpack", StringComparison.OrdinalIgnoreCase)));
 
 		if (formatter is null)
 		{
@@ -178,7 +172,7 @@ public class MessagePackStreamingResult<T>(
 		MessagePackSerializerOptions serializerOptions, CancellationToken cancellationToken)
 	{
 		bufferWriter.ResetWrittenCount();
-		MessagePackSerializer.Serialize(bufferWriter, item, serializerOptions, cancellationToken);
+		MessagePackSerializer.Serialize(bufferWriter, item, serializerOptions);
 
 		await response.Body.WriteAsync(bufferWriter.WrittenMemory, cancellationToken).ConfigureAwait(false);
 		await response.Body.FlushAsync(cancellationToken).ConfigureAwait(false);

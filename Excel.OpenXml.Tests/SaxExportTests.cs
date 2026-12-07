@@ -915,33 +915,11 @@ public sealed class SaxExportTests
 
 public sealed class OpenXmlSaxExportBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	private static SpreadsheetDocument CreateDocument(MemoryStream stream, out WorksheetPart worksheetPart)
 	{
 		SpreadsheetDocument document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook);
 		uint sheetId = document.CreateNewSheet("Data");
-		worksheetPart = document.WorkbookPart!.GetPartById(
-			document.WorkbookPart.Workbook!.Descendants<Sheet>().Single(x => x.SheetId!.Value == sheetId).Id!) as WorksheetPart
+		worksheetPart = document.WorkbookPart!.GetPartById(document.WorkbookPart.Workbook!.Descendants<Sheet>().Single(x => x.SheetId!.Value == sheetId).Id!) as WorksheetPart
 			?? throw new InvalidOperationException();
 		return document;
 	}
@@ -980,14 +958,16 @@ public sealed class OpenXmlSaxExportBehaviorTests
 		{
 			row.RowIndex = 1;
 		}
-		Cell cell = new();
-		cell.CellReference = defect switch
+		Cell cell = new()
 		{
-			"NoCellReference" => null,
-			"MalformedCellReference" => "INVALID",
-			_ => "A1"
+			CellReference = defect switch
+			{
+				"NoCellReference" => null,
+				"MalformedCellReference" => "INVALID",
+				_ => "A1"
+			},
+			CellValue = new CellValue("Header")
 		};
-		cell.CellValue = new CellValue("Header");
 		row.AppendChild(cell);
 		worksheetPart.Worksheet = new Worksheet(new SheetData(row));
 		TableDefinitionPart tablePart = worksheetPart.AddNewPart<TableDefinitionPart>();
@@ -1020,7 +1000,7 @@ public sealed class OpenXmlSaxExportBehaviorTests
 
 	private sealed class ThrowingExportRow
 	{
-		public string Value => throw new InvalidOperationException("getter failed");
+		public static string Value => throw new InvalidOperationException("getter failed");
 	}
 
 	private sealed class ThrowingValue
@@ -1040,7 +1020,7 @@ public sealed class OpenXmlSaxExportBehaviorTests
 		table.Columns.Add("Skip");
 		table.Rows.Add("shown", "hidden");
 
-		await CommonNetFuncs.Excel.OpenXml.Export.ExportFromTableSaxAsync(document, worksheetPart, table, new ExportSettings(createTable: true, tableName: "Visible", skipColumnNames: ["Skip"]), TestContext.Current.CancellationToken);
+		await Export.ExportFromTableSaxAsync(document, worksheetPart, table, new ExportSettings(createTable: true, tableName: "Visible", skipColumnNames: ["Skip"]), TestContext.Current.CancellationToken);
 
 		Table tableDefinition = worksheetPart.TableDefinitionParts.Single().Table!;
 		tableDefinition.TableColumns!.Elements<TableColumn>().Select(x => x.Name!.Value).ShouldBe(["Keep"]);
@@ -1054,8 +1034,7 @@ public sealed class OpenXmlSaxExportBehaviorTests
 		WorkbookPart workbookPart = document.InitializeExcelFile();
 		WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
 
-		await Should.NotThrowAsync(() => CommonNetFuncs.Excel.OpenXml.Export.ExportFromTableSaxAsync(
-			document, worksheetPart, new[] { new ThrowingExportRow() }));
+		await Should.NotThrowAsync(() => Export.ExportFromTableSaxAsync(document, worksheetPart, new[] { new ThrowingExportRow() }));
 	}
 
 	[Fact]
@@ -1069,8 +1048,7 @@ public sealed class OpenXmlSaxExportBehaviorTests
 		table.Rows.Add("value");
 		document.Dispose();
 
-		await Should.NotThrowAsync(() =>
-			CommonNetFuncs.Excel.OpenXml.Export.ExportFromTableSaxAsync(document, worksheetPart, table));
+		await Should.NotThrowAsync(() => Export.ExportFromTableSaxAsync(document, worksheetPart, table));
 	}
 
 }

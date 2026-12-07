@@ -774,7 +774,7 @@ public sealed class ExportTests : IDisposable
 		IXLWorksheet ws = wb.AddWorksheet(TestSheetName);
 		List<TestData?> data = [null, fixture.Create<TestData>()];
 
-		bool result = data.ExcelExport<TestData?>(wb, ws, cancellationToken: Current.CancellationToken);
+		bool result = data.ExcelExport(wb, ws, cancellationToken: Current.CancellationToken);
 
 		result.ShouldBeTrue();
 		// Row 2 should be the non-null item (null item was skipped)
@@ -904,12 +904,6 @@ public sealed class ExportTests : IDisposable
 
 public sealed class ClosedXmlExportBehaviorTests
 {
-
-
-
-
-
-
 	private static IEnumerable<ClosedXmlExportRow> ThrowAfterOne()
 	{
 		yield return new ClosedXmlExportRow { Value = "first" };
@@ -937,7 +931,7 @@ public sealed class ClosedXmlExportBehaviorTests
 	[Fact]
 	public async Task GenericExcelExport_DataTableValueSerializationFailure_ReturnsNull()
 	{
-		using System.Data.DataTable table = new();
+		using DataTable table = new();
 		table.Columns.Add("Value", typeof(object));
 		table.Rows.Add(new ThrowingValue());
 
@@ -955,10 +949,8 @@ public sealed class ClosedXmlExportBehaviorTests
 		worksheet.Range(1, 1, 2, 1).Returns(range);
 		worksheet.Column(1).Returns(column);
 		column.AdjustToContents().Returns(_ => throw new InvalidOperationException("font metrics unavailable"));
-		MethodInfo method = typeof(CommonNetFuncs.Excel.ClosedXml.Export)
-			.GetMethod("FinalizeWorksheet", BindingFlags.NonPublic | BindingFlags.Static)!;
+		MethodInfo method = typeof(Export).GetMethod("FinalizeWorksheet", BindingFlags.NonPublic | BindingFlags.Static)!;
 
-		Should.NotThrow(() => method.Invoke(null, [worksheet, false, 2, 1, "Table", CommonNetFuncs.Excel.Common.ETableStyle.TableStyleMedium1]));
+		Should.NotThrow(() => method.Invoke(null, [worksheet, false, 2, 1, "Table", ETableStyle.TableStyleMedium1]));
 	}
-
 }

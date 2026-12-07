@@ -2106,7 +2106,7 @@ public sealed class ManipulationTests : IDisposable
 	[RetryFact(3)]
 	public void ResizeImage_Stream_WithCorruptedData_ReturnsFalse()
 	{
-		using MemoryStream inputStream = new(System.Text.Encoding.UTF8.GetBytes("This is not an image"));
+		using MemoryStream inputStream = new(Encoding.UTF8.GetBytes("This is not an image"));
 		using MemoryStream outputStream = new();
 		bool result = Manipulation.ResizeImage(inputStream, outputStream, 100, 100, SKEncodedImageFormat.Png);
 		result.ShouldBeFalse();
@@ -2115,7 +2115,7 @@ public sealed class ManipulationTests : IDisposable
 	[RetryFact(3)]
 	public async Task ResizeImageAsync_Stream_WithCorruptedData_ReturnsFalse()
 	{
-		using MemoryStream inputStream = new(System.Text.Encoding.UTF8.GetBytes("This is not an image"));
+		using MemoryStream inputStream = new(Encoding.UTF8.GetBytes("This is not an image"));
 		using MemoryStream outputStream = new();
 		bool result = await Manipulation.ResizeImageAsync(inputStream, outputStream, 100, 100, SKEncodedImageFormat.Png);
 		result.ShouldBeFalse();
@@ -2124,7 +2124,7 @@ public sealed class ManipulationTests : IDisposable
 	[RetryFact(3)]
 	public void ReduceImageQuality_Stream_WithCorruptedData_ReturnsFalse()
 	{
-		using MemoryStream inputStream = new(System.Text.Encoding.UTF8.GetBytes("This is not an image"));
+		using MemoryStream inputStream = new(Encoding.UTF8.GetBytes("This is not an image"));
 		using MemoryStream outputStream = new();
 		bool result = Manipulation.ReduceImageQuality(inputStream, outputStream, 75, resizeOptions: null);
 		result.ShouldBeFalse();
@@ -2133,7 +2133,7 @@ public sealed class ManipulationTests : IDisposable
 	[RetryFact(3)]
 	public async Task ReduceImageQualityAsync_Stream_WithCorruptedData_ReturnsFalse()
 	{
-		using MemoryStream inputStream = new(System.Text.Encoding.UTF8.GetBytes("This is not an image"));
+		using MemoryStream inputStream = new(Encoding.UTF8.GetBytes("This is not an image"));
 		using MemoryStream outputStream = new();
 		bool result = await Manipulation.ReduceImageQualityAsync(inputStream, outputStream, 75, resizeOptions: null);
 		result.ShouldBeFalse();
@@ -2142,7 +2142,7 @@ public sealed class ManipulationTests : IDisposable
 	[RetryFact(3)]
 	public void ResizeImage_Span_WithCorruptedData_ReturnsFalse()
 	{
-		ReadOnlySpan<byte> inputSpan = System.Text.Encoding.UTF8.GetBytes("This is not an image");
+		ReadOnlySpan<byte> inputSpan = Encoding.UTF8.GetBytes("This is not an image");
 		using MemoryStream outputStream = new();
 		bool result = Manipulation.ResizeImage(inputSpan, outputStream, 100, 100, SKEncodedImageFormat.Png);
 		result.ShouldBeFalse();
@@ -2151,7 +2151,7 @@ public sealed class ManipulationTests : IDisposable
 	[RetryFact(3)]
 	public void ReduceImageQuality_Span_WithCorruptedData_ReturnsFalse()
 	{
-		byte[] corruptedData = System.Text.Encoding.UTF8.GetBytes("This is not an image");
+		byte[] corruptedData = Encoding.UTF8.GetBytes("This is not an image");
 		using MemoryStream outputStream = new();
 		bool result = Manipulation.ReduceImageQuality(new ReadOnlySpan<byte>(corruptedData), outputStream, 75, resizeOptions: null);
 		result.ShouldBeFalse();
@@ -2243,7 +2243,7 @@ public sealed class ManipulationTests : IDisposable
 	[RetryFact(3)]
 	public void ConvertImageFormat_Stream_WithInvalidData_ReturnsFalse()
 	{
-		using MemoryStream inputStream = new(System.Text.Encoding.UTF8.GetBytes("Not an image"));
+		using MemoryStream inputStream = new(Encoding.UTF8.GetBytes("Not an image"));
 		using MemoryStream outputStream = new();
 		bool result = Manipulation.ConvertImageFormat(inputStream, outputStream, SKEncodedImageFormat.Png);
 		result.ShouldBeFalse();
@@ -2265,7 +2265,7 @@ public sealed class ManipulationTests : IDisposable
 	[RetryFact(3)]
 	public void ConvertImageFormat_Span_WithInvalidData_ReturnsFalse()
 	{
-		ReadOnlySpan<byte> inputSpan = System.Text.Encoding.UTF8.GetBytes("Not an image");
+		ReadOnlySpan<byte> inputSpan = Encoding.UTF8.GetBytes("Not an image");
 		using MemoryStream outputStream = new();
 		bool result = Manipulation.ConvertImageFormat(inputSpan, outputStream, SKEncodedImageFormat.Png);
 		result.ShouldBeFalse();
@@ -2784,7 +2784,7 @@ public sealed class ManipulationTests : IDisposable
 		string outputPath = GetTempFilePath(".bmp");
 		try
 		{
-			File.WriteAllBytes(invalidPath, System.Text.Encoding.UTF8.GetBytes("Definitely not an image"));
+			File.WriteAllBytes(invalidPath, Encoding.UTF8.GetBytes("Definitely not an image"));
 			bool result = Manipulation.ReduceImageQuality(invalidPath, outputPath, SKEncodedImageFormat.Bmp, 70, resizeOptions: null);
 			result.ShouldBeFalse();
 		}

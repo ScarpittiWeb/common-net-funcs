@@ -69,7 +69,7 @@ public sealed class HelpersTests : IDisposable
 		dict.TryAdd(2, 5.5m);
 
 		// Act
-		decimal result = Helpers.GetTotalFps(dict);
+		decimal result = FfmpegHelpers.GetTotalFps(dict);
 
 		// Assert
 		result.ShouldBe(16.0m);
@@ -138,7 +138,7 @@ public sealed class HelpersTests : IDisposable
 			};
 
 		// Act
-		string result = Helpers.GetTotalFileDif(bag);
+		string result = FfmpegHelpers.GetTotalFileDif(bag);
 
 		// Assert
 		result.ShouldContain("0"); // 1 + (-1) = 0
@@ -155,7 +155,7 @@ public sealed class HelpersTests : IDisposable
 		const long endSize = 50;
 
 		// Act
-		await Helpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
+		await FfmpegHelpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
 
 		// Assert
 		bag.ShouldContain(x => x.Contains(fileName) && x.Contains("Success=True"));
@@ -175,7 +175,7 @@ public sealed class HelpersTests : IDisposable
 		const long endSize = 200;
 
 		// Act
-		await Helpers.RecordResults(fileName, success, bag, originalSize, endSize);
+		await FfmpegHelpers.RecordResults(fileName, success, bag, originalSize, endSize);
 
 		// Assert
 		bag.ShouldContain(x => x.Contains(fileName) && x.Contains("Success=False"));
@@ -185,7 +185,7 @@ public sealed class HelpersTests : IDisposable
 	public async Task GetVideoMetadata_ShouldReturnNonNullForValidFile()
 	{
 		// Act
-		string? result = await testVideoPath.GetVideoMetadata(Helpers.EVideoMetadata.Codec_Name);
+		string? result = await testVideoPath.GetVideoMetadata(FfmpegHelpers.EVideoMetadata.Codec_Name);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -197,7 +197,7 @@ public sealed class HelpersTests : IDisposable
 	public async Task GetVideoMetadata_ShouldReturnNullForInvalidFile(string badFileName)
 	{
 		// Act
-		string? result = await badFileName.GetVideoMetadata(Helpers.EVideoMetadata.Codec_Name);
+		string? result = await badFileName.GetVideoMetadata(FfmpegHelpers.EVideoMetadata.Codec_Name);
 
 		// Assert
 		result.ShouldBeNull();
@@ -261,7 +261,7 @@ public sealed class HelpersTests : IDisposable
 	public void EVideoMetadata_ShouldContainExpectedValues()
 	{
 		// Act
-		string[] values = Enum.GetNames<Helpers.EVideoMetadata>();
+		string[] values = Enum.GetNames<FfmpegHelpers.EVideoMetadata>();
 
 		// Assert
 		values.ShouldContain("Codec_Name");
@@ -280,7 +280,7 @@ public sealed class HelpersTests : IDisposable
 		};
 
 		// Act
-		string result = Helpers.GetTotalFileDif(bag);
+		string result = FfmpegHelpers.GetTotalFileDif(bag);
 
 		// Assert
 		result.ShouldContain("0"); // -50 + 50 = 0
@@ -293,7 +293,7 @@ public sealed class HelpersTests : IDisposable
 		ConcurrentBag<string> bag = new();
 
 		// Act
-		string result = Helpers.GetTotalFileDif(bag);
+		string result = FfmpegHelpers.GetTotalFileDif(bag);
 
 		// Assert
 		result.ShouldBe("0 B"); // Note: includes space
@@ -303,7 +303,7 @@ public sealed class HelpersTests : IDisposable
 	public async Task CheckHardwareEncoderByName_ShouldReturnBoolForValidEncoder()
 	{
 		// Act
-		bool result = await Helpers.CheckHardwareEncoderByName("h264_nvenc");
+		bool result = await FfmpegHelpers.CheckHardwareEncoderByName("h264_nvenc");
 
 		// Assert - Should return true or false without throwing
 		result.ShouldBeOfType<bool>();
@@ -313,7 +313,7 @@ public sealed class HelpersTests : IDisposable
 	public async Task CheckHardwareEncoderByName_ShouldReturnFalseForInvalidEncoder()
 	{
 		// Act
-		bool result = await Helpers.CheckHardwareEncoderByName("totally_fake_encoder_12345");
+		bool result = await FfmpegHelpers.CheckHardwareEncoderByName("totally_fake_encoder_12345");
 
 		// Assert
 		result.ShouldBeFalse();
@@ -323,7 +323,7 @@ public sealed class HelpersTests : IDisposable
 	public async Task CheckHardwareEncoderByName_WithEmptyString_ShouldHandleGracefully()
 	{
 		// Act
-		bool result = await Helpers.CheckHardwareEncoderByName(string.Empty);
+		bool result = await FfmpegHelpers.CheckHardwareEncoderByName(string.Empty);
 
 		// Assert - Should return false without throwing
 		result.ShouldBeFalse();
@@ -333,7 +333,7 @@ public sealed class HelpersTests : IDisposable
 	public async Task CheckHardwareEncoderByName_WithNullString_ShouldHandleGracefully()
 	{
 		// Act
-		bool result = await Helpers.CheckHardwareEncoderByName(null!);
+		bool result = await FfmpegHelpers.CheckHardwareEncoderByName(null!);
 
 		// Assert - Should return false without throwing
 		result.ShouldBeFalse();
@@ -343,7 +343,7 @@ public sealed class HelpersTests : IDisposable
 	public async Task CheckHardwareEncoderByName_WithSpecialCharacters_ShouldHandleGracefully()
 	{
 		// Act - Special characters might cause issues in process execution
-		bool result = await Helpers.CheckHardwareEncoderByName("encoder\0with\nnull\rand\tspecial\bchars");
+		bool result = await FfmpegHelpers.CheckHardwareEncoderByName("encoder\0with\nnull\rand\tspecial\bchars");
 
 		// Assert - Should return false without throwing
 		result.ShouldBeFalse();
@@ -353,7 +353,7 @@ public sealed class HelpersTests : IDisposable
 	public async Task IsAnyHardwareAcceleratorAvailable_ShouldReturnBool()
 	{
 		// Act
-		bool result = await Helpers.IsAnyHardwareAcceleratorAvailable();
+		bool result = await FfmpegHelpers.IsAnyHardwareAcceleratorAvailable();
 
 		// Assert - Should return true or false without throwing
 		result.ShouldBeOfType<bool>();
@@ -596,10 +596,8 @@ public sealed class HelpersTests : IDisposable
 		CancellationTokenSource? cancellationTokenSource = null;
 
 		// Act
-		args.LogFfmpegOutput(
-			ref lastOutput, ref lastSummaryOutput, ref conversionFailed, ref sizeFailure,
-			fileToConvert, videoTimespan, conversionIndex, cancelIfLarger, "Task Description", "Additional Text",
-			conversionOutputs, fpsDict, cancellationTokenSource);
+		args.LogFfmpegOutput(ref lastOutput, ref lastSummaryOutput, ref conversionFailed, ref sizeFailure, fileToConvert, videoTimespan, conversionIndex, cancelIfLarger,
+			"Task Description", "Additional Text", conversionOutputs, fpsDict, cancellationTokenSource);
 
 		// Assert - Should process without throwing and update lastOutput
 		lastOutput.ShouldBeGreaterThan(DateTime.UtcNow.AddSeconds(-2));
@@ -710,7 +708,7 @@ public sealed class HelpersTests : IDisposable
 		const long endSize = 100;
 
 		// Act
-		await Helpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
+		await FfmpegHelpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
 
 		// Assert
 		bag.ShouldContain(x => x.Contains(fileName) && !x.Contains("SizeRatio"));
@@ -727,7 +725,7 @@ public sealed class HelpersTests : IDisposable
 		long? endSize = null;
 
 		// Act
-		await Helpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
+		await FfmpegHelpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
 
 		// Assert
 		bag.ShouldContain(x => x.Contains(fileName) && !x.Contains("SizeRatio"));
@@ -744,7 +742,7 @@ public sealed class HelpersTests : IDisposable
 		long? endSize = null;
 
 		// Act
-		await Helpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
+		await FfmpegHelpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
 
 		// Assert
 		bag.ShouldContain(x => x.Contains(fileName) && !x.Contains("SizeRatio"));
@@ -756,7 +754,7 @@ public sealed class HelpersTests : IDisposable
 		DataReceivedEventArgs args = (DataReceivedEventArgs)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DataReceivedEventArgs));
 
 		// Set the Data property using reflection
-		System.Reflection.FieldInfo? dataField = typeof(DataReceivedEventArgs).GetField("_data", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+		FieldInfo? dataField = typeof(DataReceivedEventArgs).GetField("_data", BindingFlags.NonPublic | BindingFlags.Instance);
 		dataField?.SetValue(args, data);
 
 		return args;
@@ -765,15 +763,6 @@ public sealed class HelpersTests : IDisposable
 
 public sealed class FfmpegHelpersBehaviorTests() : ConversionTaskTestsBase("HelpersTests_Behavior")
 {
-
-
-
-
-
-
-
-
-
 	private static T InvokePrivate<T>(Type type, string methodName, params object?[] arguments)
 	{
 		MethodInfo method = type.GetMethod(methodName, BindingFlags.NonPublic | BindingFlags.Static)!;
@@ -783,19 +772,14 @@ public sealed class FfmpegHelpersBehaviorTests() : ConversionTaskTestsBase("Help
 	private static DataReceivedEventArgs CreateDataReceivedEventArgs(string? data)
 	{
 		DataReceivedEventArgs args = (DataReceivedEventArgs)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DataReceivedEventArgs));
-		typeof(DataReceivedEventArgs)
-			.GetField("_data", BindingFlags.NonPublic | BindingFlags.Instance)!
-			.SetValue(args, data);
+		typeof(DataReceivedEventArgs).GetField("_data", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(args, data);
 		return args;
 	}
 
 	[Fact]
 	public void ParseKeyFrameProbe_SkipsInvalidValuesAndPreservesNumericValues()
 	{
-		List<decimal> parsed = InvokePrivate<List<decimal>>(
-			typeof(FfmpegHelpers),
-			"ParseKeyFrameProbe",
-			$"2.5{Environment.NewLine}invalid{Environment.NewLine}1.25");
+		List<decimal> parsed = InvokePrivate<List<decimal>>(typeof(FfmpegHelpers), "ParseKeyFrameProbe", $"2.5{Environment.NewLine}invalid{Environment.NewLine}1.25");
 
 		parsed.ShouldBe([2.5m, 1.25m]);
 	}
@@ -803,11 +787,7 @@ public sealed class FfmpegHelpersBehaviorTests() : ConversionTaskTestsBase("Help
 	[Fact]
 	public void GetAverageFramesToNextKeyFrame_NoUsableIntervals_ReturnsMinusOne()
 	{
-		decimal result = InvokePrivate<decimal>(
-			typeof(FfmpegHelpers),
-			"GetAverageFramesToNextKeyFrame",
-			new List<decimal> { 4m },
-			30m);
+		decimal result = InvokePrivate<decimal>(typeof(FfmpegHelpers), "GetAverageFramesToNextKeyFrame", new List<decimal> { 4m }, 30m);
 
 		result.ShouldBe(-1m);
 	}
@@ -820,23 +800,9 @@ public sealed class FfmpegHelpersBehaviorTests() : ConversionTaskTestsBase("Help
 		DateTime lastSummary = DateTime.UtcNow.AddMinutes(-1);
 		bool conversionFailed = false;
 		bool sizeFailure = false;
-		DataReceivedEventArgs args = CreateDataReceivedEventArgs(
-			"frame=1 fps=invalid size=1kB time=00:00:01.00 bitrate=1kbits/s speed=0.0x");
+		DataReceivedEventArgs args = CreateDataReceivedEventArgs("frame=1 fps=invalid size=1kB time=00:00:01.00 bitrate=1kbits/s speed=0.0x");
 
-		args.LogFfmpegOutput(
-			ref lastOutput,
-			ref lastSummary,
-			ref conversionFailed,
-			ref sizeFailure,
-			new FileInfo(testVideoPath),
-			TimeSpan.FromSeconds(2),
-			9,
-			false,
-			null,
-			null,
-			null,
-			fps,
-			null);
+		args.LogFfmpegOutput(ref lastOutput, ref lastSummary, ref conversionFailed, ref sizeFailure, new FileInfo(testVideoPath), TimeSpan.FromSeconds(2), 9, false, null, null, null, fps, null);
 
 		fps.ShouldBeEmpty();
 		conversionFailed.ShouldBeFalse();
@@ -852,23 +818,9 @@ public sealed class FfmpegHelpersBehaviorTests() : ConversionTaskTestsBase("Help
 		DateTime lastSummary = DateTime.UtcNow.AddMinutes(-1);
 		bool conversionFailed = false;
 		bool sizeFailure = false;
-		DataReceivedEventArgs args = CreateDataReceivedEventArgs(
-			$"frame=1 fps=1.0 size=1kB time={rawTime} bitrate=1kbits/s speed=1.0x");
+		DataReceivedEventArgs args = CreateDataReceivedEventArgs($"frame=1 fps=1.0 size=1kB time={rawTime} bitrate=1kbits/s speed=1.0x");
 
-		args.LogFfmpegOutput(
-			ref lastOutput,
-			ref lastSummary,
-			ref conversionFailed,
-			ref sizeFailure,
-			new FileInfo(testVideoPath),
-			TimeSpan.FromSeconds(2),
-			10,
-			false,
-			"task",
-			"details",
-			new ConcurrentBag<string> { "FileName=x,SizeDif=1536" },
-			fps,
-			null);
+		args.LogFfmpegOutput(ref lastOutput, ref lastSummary, ref conversionFailed, ref sizeFailure, new FileInfo(testVideoPath), TimeSpan.FromSeconds(2), 10, false, "task", "details", new ConcurrentBag<string> { "FileName=x,SizeDif=1536" }, fps, null);
 
 		conversionFailed.ShouldBeFalse();
 		fps[10].ShouldBe(1m);
@@ -887,14 +839,10 @@ public sealed class FfmpegHelpersBehaviorTests() : ConversionTaskTestsBase("Help
 			return;
 		}
 
-		MethodInfo method = compatibilityType.GetMethod(
-			"GetFileSizeFromBytesWithUnits",
-			BindingFlags.Public | BindingFlags.Static,
-			[typeof(long), typeof(int)])!;
+		MethodInfo method = compatibilityType.GetMethod("GetFileSizeFromBytesWithUnits", BindingFlags.Public | BindingFlags.Static, [typeof(long), typeof(int)])!;
 
 		((string)method.Invoke(null, [0L, 1])!).ShouldBe("0 B");
 		((string)method.Invoke(null, [-1536L, 1])!).ShouldBe("-1.5 KiB");
 		((string)method.Invoke(null, [1536L, -2])!).ShouldBe("2 KiB");
 	}
-
 }

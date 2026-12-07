@@ -1,14 +1,13 @@
 ﻿using MessagePack;
-using MessagePack.Formatters;
-using MessagePack.Resolvers;
 using System.Buffers;
 using System.Globalization;
 using System.Numerics;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace CommonNetFuncs.Web.Api.MsgPack;
+
+#pragma warning disable MsgPack104 // These scalar formatters intentionally define their own string/timestamp wire form.
 
 /// <summary>
 /// Normalizes DateTime values with DateTimeKind.Unspecified to UTC before JSON serialization
@@ -32,16 +31,27 @@ public sealed class DateTimeUtcJsonConverter : JsonConverter<DateTime>
 	}
 }
 
+public sealed class DateTimeAsStringFormatter
+{
+	public static readonly DateTimeAsStringFormatter Instance = new();
+
+	public void Serialize(ref MessagePackWriter writer, DateTime value, MessagePackSerializerOptions options)
+		=> writer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
+
+	public DateTime Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+		=> reader.Deserialize<DateTime>(MsgPackSerializerConfig.DateTimesAsStrings);
+}
+
 /// <summary>
 /// Serializes DateTime as an ISO 8601 string instead of the MessagePack Timestamp
 /// extension type (ext -1 / tag 255). This matches how System.Text.Json encodes dates
 /// and what the TypeScript interfaces expect (string).
 /// </summary>
-public sealed class DateTimeAsStringFormatter : IMessagePackFormatter<DateTime>
+public sealed partial class DateTimeAsStringFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, DateTime>
 {
-	public static readonly DateTimeAsStringFormatter Instance = new();
+	public void Initialize(MessagePackFormatterResolver resolver) { }
 
-	public void Serialize(ref MessagePackWriter writer, DateTime value, MessagePackSerializerOptions options)
+	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, DateTime value)
 	{
 		// EF Core returns UTC values from the DB with DateTimeKind.Unspecified, which causes
 		// the "O" format to omit the trailing "Z". JavaScript's new Date() then treats the
@@ -51,32 +61,54 @@ public sealed class DateTimeAsStringFormatter : IMessagePackFormatter<DateTime>
 		{
 			value = DateTime.SpecifyKind(value, DateTimeKind.Utc);
 		}
-		writer.Write(value.ToString("O")); // ISO 8601 round-trip format, e.g. 2026-04-14T12:00:00.0000000Z
+		buffer.WriteString(value.ToString("O")); // ISO 8601 round-trip format, e.g. 2026-04-14T12:00:00.0000000Z
 	}
 
-	public DateTime Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref DateTime value)
 	{
-		return DateTime.Parse(reader.ReadString()!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+		value = DateTime.Parse(buffer.ReadString()!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
 	}
+}
+
+public sealed class TimeSpanAsStringFormatter
+{
+	public static readonly TimeSpanAsStringFormatter Instance = new();
+
+	public void Serialize(ref MessagePackWriter writer, TimeSpan value, MessagePackSerializerOptions options)
+		=> writer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
+
+	public TimeSpan Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+		=> reader.Deserialize<TimeSpan>(MsgPackSerializerConfig.DateTimesAsStrings);
 }
 
 /// <summary>
 /// Serializes TimeSpan as a string in the constant ("c") format, e.g. "01:30:00" for 1 hour 30 minutes.
 /// This is more human-readable and interoperable than the default MessagePack array format.
 /// </summary>
-public sealed class TimeSpanAsStringFormatter : IMessagePackFormatter<TimeSpan>
+public sealed partial class TimeSpanAsStringFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, TimeSpan>
 {
-	public static readonly TimeSpanAsStringFormatter Instance = new();
+	public void Initialize(MessagePackFormatterResolver resolver) { }
 
-	public void Serialize(ref MessagePackWriter writer, TimeSpan value, MessagePackSerializerOptions options)
+	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, TimeSpan value)
 	{
-		writer.Write(value.ToString("c", CultureInfo.InvariantCulture)); // Constant ("c") format, e.g. "01:30:00" for 1 hour 30 minutes
+		buffer.WriteString(value.ToString("c", CultureInfo.InvariantCulture)); // Constant ("c") format, e.g. "01:30:00" for 1 hour 30 minutes
 	}
 
-	public TimeSpan Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref TimeSpan value)
 	{
-		return TimeSpan.Parse(reader.ReadString()!, CultureInfo.InvariantCulture);
+		value = TimeSpan.Parse(buffer.ReadString()!, CultureInfo.InvariantCulture);
 	}
+}
+
+public sealed class DateTimeOffsetAsStringFormatter
+{
+	public static readonly DateTimeOffsetAsStringFormatter Instance = new();
+
+	public void Serialize(ref MessagePackWriter writer, DateTimeOffset value, MessagePackSerializerOptions options)
+		=> writer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
+
+	public DateTimeOffset Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+		=> reader.Deserialize<DateTimeOffset>(MsgPackSerializerConfig.DateTimesAsStrings);
 }
 
 /// <summary>
@@ -85,25 +117,36 @@ public sealed class TimeSpanAsStringFormatter : IMessagePackFormatter<TimeSpan>
 /// MsgPackRequestMiddleware) produces a JSON string instead of a 2-element array,
 /// which System.Text.Json can then deserialize as <see cref="DateTimeOffset"/>.
 /// </summary>
-public sealed class DateTimeOffsetAsStringFormatter : IMessagePackFormatter<DateTimeOffset>
+public sealed partial class DateTimeOffsetAsStringFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, DateTimeOffset>
 {
-	public static readonly DateTimeOffsetAsStringFormatter Instance = new();
+	public void Initialize(MessagePackFormatterResolver resolver) { }
 
-	public void Serialize(ref MessagePackWriter writer, DateTimeOffset value, MessagePackSerializerOptions options)
-		=> writer.Write(value.ToString("O", CultureInfo.InvariantCulture));
+	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, DateTimeOffset value)
+		=> buffer.WriteString(value.ToString("O", CultureInfo.InvariantCulture));
 
-	public DateTimeOffset Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
-		=> DateTimeOffset.Parse(reader.ReadString()!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref DateTimeOffset value)
+		=> value = DateTimeOffset.Parse(buffer.ReadString()!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
 }
 
-public sealed class DateOnlyAsStringFormatter : IMessagePackFormatter<DateOnly>
+public sealed class DateOnlyAsStringFormatter
 {
 	public static readonly DateOnlyAsStringFormatter Instance = new();
 	private DateOnlyAsStringFormatter() { }
 
 	public void Serialize(ref MessagePackWriter writer, DateOnly value, MessagePackSerializerOptions options)
+		=> writer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
+
+	public DateOnly Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+		=> reader.Deserialize<DateOnly>(MsgPackSerializerConfig.DateTimesAsStrings);
+}
+
+public sealed partial class DateOnlyAsStringFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, DateOnly>
+{
+	public void Initialize(MessagePackFormatterResolver resolver) { }
+
+	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, DateOnly value)
 	{
-		writer.Write(value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+		buffer.WriteString(value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 	}
 
 	// Longest realistic input is a JS Date.toString() value (~80 chars); anything longer is rejected up front.
@@ -133,36 +176,35 @@ public sealed class DateOnlyAsStringFormatter : IMessagePackFormatter<DateOnly>
 	/// with the invariant culture (month names, RFC 1123 / JS <c>Date.toUTCString()</c>, JS <c>Date.toString()</c>, etc.).</item>
 	/// </list>
 	/// </summary>
-	public DateOnly Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref DateOnly value)
 	{
-		switch (reader.NextMessagePackType)
+		if (!buffer.TryPeek(out byte code))
+		{
+			throw new MessagePackSerializationException("Cannot deserialize DateOnly from an empty buffer.");
+		}
+
+		switch (MessagePackCode.ToMessagePackType(code))
 		{
 			case MessagePackType.Integer:
-				return DateOnly.FromDayNumber(reader.ReadInt32());
+				value = DateOnly.FromDayNumber(buffer.ReadInt32());
+				return;
 			case MessagePackType.Extension:
-				return DateOnly.FromDateTime(reader.ReadDateTime());
+				value = DateOnly.FromDateTime(buffer.ReadTimestamp());
+				return;
 		}
 
-		if (!reader.TryReadStringSpan(out ReadOnlySpan<byte> utf8))
+		if (buffer.TryReadNil())
 		{
-			// Nil or a string split across buffer segments (rare)
-			string value = reader.ReadString() ?? throw new MessagePackSerializationException("Cannot deserialize nil as DateOnly.");
-			return value.Length <= MaxInputLength ? ParseChars(value) : throw CreateFormatException();
+			throw new MessagePackSerializationException("Cannot deserialize nil as DateOnly.");
 		}
 
-		if (TryParseIsoDatePrefix(utf8, out DateOnly result))
-		{
-			return result;
-		}
-
-		if (utf8.Length > MaxInputLength)
+		string text = buffer.ReadString() ?? throw new MessagePackSerializationException("Cannot deserialize nil as DateOnly.");
+		if (text.Length > MaxInputLength)
 		{
 			throw CreateFormatException();
 		}
 
-		Span<char> chars = stackalloc char[MaxInputLength];
-		int written = Encoding.UTF8.GetChars(utf8, chars);
-		return ParseChars(chars[..written]);
+		value = ParseChars(text);
 	}
 
 	private static DateOnly ParseChars(ReadOnlySpan<char> value)
@@ -328,41 +370,38 @@ public sealed class DateOnlyAsStringFormatter : IMessagePackFormatter<DateOnly>
 	private static FormatException CreateFormatException() => new("The string was not recognized as a valid DateOnly.");
 }
 
-public sealed class DateTimeStringResolver : IFormatterResolver
+public sealed partial class DateTimeStringResolver : MessagePackFormatterFactory
 {
 	public static readonly DateTimeStringResolver Instance = new();
 
-	public IMessagePackFormatter<T>? GetFormatter<T>()
+	public override object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
 	{
-		// Use static generic caching to evaluate the formatter resolution only once per type.
-		// This eliminates the overhead of Type.GetTypeCode() calls on every invocation.
-		return CachedFormatter<T>.Value;
-	}
-
-	// Static generic class ensures the switch is evaluated only once per type at class initialization.
-	// Subsequent calls simply return the cached reference, providing optimal performance for this hot path.
-	private static class CachedFormatter<T>
-	{
-		public static readonly IMessagePackFormatter<T>? Value = GetFormatterInternal();
-
-		private static IMessagePackFormatter<T>? GetFormatterInternal()
+		if (type == typeof(DateTime))
 		{
-			return Type.GetTypeCode(typeof(T)) switch
-			{
-				TypeCode.DateTime => (IMessagePackFormatter<T>)(object)DateTimeAsStringFormatter.Instance,
-				TypeCode.Object when typeof(T) == typeof(DateTimeOffset) => (IMessagePackFormatter<T>)(object)DateTimeOffsetAsStringFormatter.Instance,
-				TypeCode.Object when typeof(T) == typeof(TimeSpan) => (IMessagePackFormatter<T>)(object)TimeSpanAsStringFormatter.Instance,
-				TypeCode.Object when typeof(T) == typeof(DateOnly) => (IMessagePackFormatter<T>)(object)DateOnlyAsStringFormatter.Instance,
-				_ => null,
-			};
+			return new DateTimeAsStringFormatter<TWriteBuffer, TReadBuffer>();
 		}
+		if (type == typeof(DateTimeOffset))
+		{
+			return new DateTimeOffsetAsStringFormatter<TWriteBuffer, TReadBuffer>();
+		}
+		if (type == typeof(TimeSpan))
+		{
+			return new TimeSpanAsStringFormatter<TWriteBuffer, TReadBuffer>();
+		}
+		if (type == typeof(DateOnly))
+		{
+			return new DateOnlyAsStringFormatter<TWriteBuffer, TReadBuffer>();
+		}
+		return null;
 	}
 }
 
 public static class MsgPackSerializerConfig
 {
-	public static readonly MessagePackSerializerOptions DateTimesAsStrings =
-		MessagePackSerializerOptions.Standard
-			.WithSecurity(MessagePackSecurity.UntrustedData)
-			.WithResolver(CompositeResolver.Create(DateTimeStringResolver.Instance, StandardResolver.Instance));
+	public static readonly MessagePackSerializerOptions DateTimesAsStrings = new(
+		MessagePackFormatterFactory.Combine(
+			DateTimeStringResolver.Instance,
+			MessagePackFormatterFactory.Default));
 }
+
+#pragma warning restore MsgPack104

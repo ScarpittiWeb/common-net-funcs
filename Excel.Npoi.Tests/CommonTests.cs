@@ -2845,17 +2845,6 @@ public sealed class CommonTests : IDisposable
 
 public sealed class NpoiCommonBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
 	private static MemoryStream CreateWorkbookStream()
 	{
 		using XSSFWorkbook workbook = new();
@@ -2906,7 +2895,7 @@ public sealed class NpoiCommonBehaviorTests
 	[InlineData("Decimal", -1.29, -1.2)]
 	public void MathCompat_Round_TruncatesAcrossRoundingPartitions(string numericType, double input, double expected)
 	{
-		Type compat = typeof(CommonNetFuncs.Excel.Npoi.Common).Assembly
+		Type compat = typeof(Common).Assembly
 			.GetType("CommonNetFuncs.Excel.Npoi.Internal.MathCompat")!;
 		Type type = numericType == "Double" ? typeof(double) : typeof(decimal);
 		MethodInfo method = compat.GetMethod("Round", BindingFlags.Public | BindingFlags.Static, binder: null, [type, typeof(int)], modifiers: null)!;
@@ -2947,7 +2936,7 @@ public sealed class NpoiCommonBehaviorTests
 	{
 		using MemoryStream stream = CreateWorkbookStream();
 
-		using System.Data.DataTable table = stream.ReadExcelFileToDataTable(hasHeaders: false, startCellReference: "A1", endCellReference: "B2", cancellationToken: TestContext.Current.CancellationToken);
+		using DataTable table = stream.ReadExcelFileToDataTable(hasHeaders: false, startCellReference: "A1", endCellReference: "B2", cancellationToken: TestContext.Current.CancellationToken);
 		table.Columns[0].ColumnName.ShouldBe("Column0");
 		table.Columns[1].ColumnName.ShouldBe("Column1");
 		table.Rows.Count.ShouldBe(2);
@@ -2973,7 +2962,7 @@ public sealed class NpoiCommonBehaviorTests
 		xls.ReadExcelTableToDataTable(cancellationToken: TestContext.Current.CancellationToken).Columns.Count.ShouldBe(0);
 
 		using MemoryStream xlsx = CreateWorkbookStream();
-		using System.Data.DataTable table = xlsx.ReadExcelTableToDataTable("Missing", cancellationToken: TestContext.Current.CancellationToken);
+		using DataTable table = xlsx.ReadExcelTableToDataTable("Missing", cancellationToken: TestContext.Current.CancellationToken);
 		table.Columns.Count.ShouldBe(0);
 	}
 
@@ -2991,7 +2980,7 @@ public sealed class NpoiCommonBehaviorTests
 		workbook.Write(stream, true);
 		stream.Position = 0;
 
-		using System.Data.DataTable table = stream.ReadExcelTableToDataTable("Missing", cancellationToken: TestContext.Current.CancellationToken);
+		using DataTable table = stream.ReadExcelTableToDataTable("Missing", cancellationToken: TestContext.Current.CancellationToken);
 		table.Rows.Count.ShouldBe(1);
 	}
 

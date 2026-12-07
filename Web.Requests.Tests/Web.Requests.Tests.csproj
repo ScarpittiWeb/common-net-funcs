@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="coverlet.MTP" />
+		<PackageReference Include="MessagePack.LZ4" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" />
 		<PackageReference Include="NLog.Extensions.Logging" />
 		<PackageReference Include="xunit.v3" />

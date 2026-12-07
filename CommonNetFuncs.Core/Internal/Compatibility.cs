@@ -111,7 +111,7 @@ internal static class DateTimeCompat
 
 #if NETSTANDARD2_1
 /// <summary>
-/// Shim for <see cref="System.Collections.Generic.CollectionExtensions.AsReadOnly{TKey, TValue}(IDictionary{TKey, TValue})"/> (not available on netstandard2.1).
+/// Shim for <see cref="CollectionExtensions.AsReadOnly{TKey, TValue}(IDictionary{TKey, TValue})"/> (not available on netstandard2.1).
 /// Not needed on the native (net11.0) build, where the real extension method takes precedence.
 /// </summary>
 internal static class DictionaryCompatExtensions

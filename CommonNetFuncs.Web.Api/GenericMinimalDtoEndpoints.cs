@@ -174,7 +174,7 @@ public static class GenericMinimalDtoEndpoints
 	private static async Task<Results<Ok<TOutDto>, NoContent, ValidationProblem>> PatchInternal<TModel, TContext, TOutDto>(TModel? dbModel, JsonPatchDocument<TModel> patch, IBaseDbContextActions<TModel, TContext> baseAppDbContextActions)
 		where TModel : class?, new() where TContext : DbContext where TOutDto : class?, new()
 	{
-		return EndpointUpdateHelper.ToTypedResult(await EndpointUpdateHelper.UpdateAndSave<TModel, TContext, TOutDto>(dbModel, patch.Operations.Count > 0, updateModel => patch.ApplyTo(updateModel), baseAppDbContextActions,
+		return EndpointUpdateHelper.ToTypedResult(await EndpointUpdateHelper.UpdateAndSave(dbModel, patch.Operations.Count > 0, patch.ApplyTo, baseAppDbContextActions,
 			static x => x.FastMap<TModel, TOutDto>()).ConfigureAwait(false));
 	}
 
@@ -229,7 +229,7 @@ public static class GenericMinimalDtoEndpoints
 	private static async Task<Results<Ok<TOutDto>, NoContent, ValidationProblem>> UpdateInternal<TModel, TContext, TInDto, TOutDto>(TModel? dbModel, TInDto? inDto, IBaseDbContextActions<TModel, TContext> baseAppDbContextActions)
 		where TModel : class?, new() where TContext : DbContext where TInDto : class, new() where TOutDto : class?, new()
 	{
-		return EndpointUpdateHelper.ToTypedResult(await EndpointUpdateHelper.UpdateAndSave<TModel, TContext, TOutDto>(dbModel, true, updateModel => inDto.CopyPropertiesTo(updateModel), baseAppDbContextActions,
+		return EndpointUpdateHelper.ToTypedResult(await EndpointUpdateHelper.UpdateAndSave(dbModel, true, updateModel => inDto.CopyPropertiesTo(updateModel), baseAppDbContextActions,
 			static x => x.FastMap<TModel, TOutDto>()).ConfigureAwait(false));
 	}
 }

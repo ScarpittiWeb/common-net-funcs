@@ -142,7 +142,7 @@ internal sealed class DiagnosticInfo(string id, string title, string message, Lo
 	public bool Equals(DiagnosticInfo? other)
 	{
 		return other is not null && (ReferenceEquals(this, other) ||
-			(string.Equals(Id, other.Id) && string.Equals(Title, other.Title) && string.Equals(Message, other.Message) && object.Equals(Location, other.Location)));
+			(string.Equals(Id, other.Id) && string.Equals(Title, other.Title) && string.Equals(Message, other.Message) && Equals(Location, other.Location)));
 	}
 
 	public override bool Equals(object? obj)

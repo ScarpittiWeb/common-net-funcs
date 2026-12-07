@@ -3,6 +3,7 @@ using CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue;
 using System.Diagnostics;
 using xRetry.v3;
 using static Xunit.TestContext;
+
 namespace Web.Api.Tests.TaskQueuing.EndpointQueue;
 
 public sealed class PrioritizedEndpointQueueTests : IDisposable
@@ -1775,7 +1776,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Act - Enqueue a task that completes synchronously
-		int? result = await queue.EnqueueAsync<int?>(_ => Task.FromResult<int?>(42), 1, TaskPriority.Normal, Current.CancellationToken);
+		int? result = await queue.EnqueueAsync(_ => Task.FromResult<int?>(42), 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(42);

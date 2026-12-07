@@ -347,10 +347,7 @@ public sealed class WrapperHelpersTests
 	[Fact]
 	public void PopulateHeaders_ShouldNotOverrideExistingHeaders()
 	{
-		Dictionary<string, string> headers = new()
-		{
-			["Content-Type"] = "custom-type"
-		};
+		Dictionary<string, string> headers = new() { ["Content-Type"] = "custom-type" };
 		RestHelperOptions options = new("test", "api", CompressionOptions: new CompressionOptions
 		{
 			UseCompression = true,
@@ -366,8 +363,7 @@ public sealed class WrapperHelpersTests
 	public void PopulateHeaders_ShouldCombineCustomAndCompressionHeaders()
 	{
 		Dictionary<string, string> headers = [];
-		RestHelperOptions options = new("test", "api",
-			HttpHeaders: new Dictionary<string, string> { ["X-Custom"] = "value" },
+		RestHelperOptions options = new("test", "api", HttpHeaders: new Dictionary<string, string> { ["X-Custom"] = "value" },
 			CompressionOptions: new CompressionOptions
 			{
 				UseCompression = true,
@@ -413,12 +409,8 @@ public sealed class WrapperHelpersTests
 	[Fact]
 	public void PopulateHeaders_ShouldReusePooledDictionary()
 	{
-		Dictionary<string, string> headers = new()
-		{
-			["Old-Header"] = "old-value"
-		};
-		RestHelperOptions options = new("test", "api",
-			HttpHeaders: new Dictionary<string, string> { ["New-Header"] = "new-value" });
+		Dictionary<string, string> headers = new() { ["Old-Header"] = "old-value" };
+		RestHelperOptions options = new("test", "api", HttpHeaders: new Dictionary<string, string> { ["New-Header"] = "new-value" });
 
 		WrapperHelpers.PopulateHeaders(headers, options, isStreaming: false);
 
@@ -430,12 +422,8 @@ public sealed class WrapperHelpersTests
 	[Fact]
 	public void PopulateHeaders_ShouldOverrideExistingCustomHeaders_WhenSameKeyProvided()
 	{
-		Dictionary<string, string> headers = new()
-		{
-			["X-Custom"] = "old-value"
-		};
-		RestHelperOptions options = new("test", "api",
-			HttpHeaders: new Dictionary<string, string> { ["X-Custom"] = "new-value" });
+		Dictionary<string, string> headers = new() { ["X-Custom"] = "old-value" };
+		RestHelperOptions options = new("test", "api", HttpHeaders: new Dictionary<string, string> { ["X-Custom"] = "new-value" });
 
 		WrapperHelpers.PopulateHeaders(headers, options, isStreaming: false);
 
@@ -887,15 +875,14 @@ public sealed class WrapperHelpersTests
 			LogBody = true,
 			JsonSerializerOptions = new System.Text.Json.JsonSerializerOptions(),
 			UseNewtonsoftDeserializer = true,
-			MessagePackSerializerOptions = MessagePackSerializerOptions.Standard
+			MessagePackSerializerOptions = MessagePackSerializerOptions.Default
 		};
 
 		Dictionary<string, string> headers = new() { ["X-Test"] = "value" };
 		Uri baseAddress = new("http://api.test.com/");
 		const string bearerToken = "test-token";
 
-		RequestOptions<string> result = WrapperHelpers.GetRequestOptions(
-			options, baseAddress, headers, HttpMethod.Get, bearerToken, "test-body");
+		RequestOptions<string> result = WrapperHelpers.GetRequestOptions(options, baseAddress, headers, HttpMethod.Get, bearerToken, "test-body");
 
 		result.Url.ShouldBe("http://api.test.com/test-endpoint");
 		result.HttpMethod.ShouldBe(HttpMethod.Get);
@@ -916,8 +903,7 @@ public sealed class WrapperHelpersTests
 		RestHelperOptions options = new("test", "api");
 		Dictionary<string, string> headers = [];
 
-		RequestOptions<string> result = WrapperHelpers.GetRequestOptions(
-			options, new Uri("http://test.com/"), headers, HttpMethod.Post, null, "body-content");
+		RequestOptions<string> result = WrapperHelpers.GetRequestOptions(options, new Uri("http://test.com/"), headers, HttpMethod.Post, null, "body-content");
 
 		result.BodyObject.ShouldBe("body-content");
 	}
@@ -928,8 +914,7 @@ public sealed class WrapperHelpersTests
 		RestHelperOptions options = new("test", "api");
 		Dictionary<string, string> headers = [];
 
-		RequestOptions<string> result = WrapperHelpers.GetRequestOptions(
-			options, new Uri("http://test.com/"), headers, HttpMethod.Put, null, "body-content");
+		RequestOptions<string> result = WrapperHelpers.GetRequestOptions(options, new Uri("http://test.com/"), headers, HttpMethod.Put, null, "body-content");
 
 		result.BodyObject.ShouldBe("body-content");
 	}
@@ -941,8 +926,7 @@ public sealed class WrapperHelpersTests
 		Dictionary<string, string> headers = [];
 		HttpContent patchContent = new StringContent("{}");
 
-		RequestOptions<string> result = WrapperHelpers.GetRequestOptions<string>(
-			options, new Uri("http://test.com/"), headers, HttpMethod.Patch, null, null, patchContent);
+		RequestOptions<string> result = WrapperHelpers.GetRequestOptions<string>(options, new Uri("http://test.com/"), headers, HttpMethod.Patch, null, null, patchContent);
 
 		result.PatchDocument.ShouldBe(patchContent);
 	}
@@ -953,8 +937,7 @@ public sealed class WrapperHelpersTests
 		RestHelperOptions options = new("test", "api");
 		Dictionary<string, string> headers = [];
 
-		RequestOptions<string> result = WrapperHelpers.GetRequestOptions(
-			options, new Uri("http://test.com/"), headers, HttpMethod.Get, null, "body-content");
+		RequestOptions<string> result = WrapperHelpers.GetRequestOptions(options, new Uri("http://test.com/"), headers, HttpMethod.Get, null, "body-content");
 
 		result.BodyObject.ShouldBeNull();
 	}
@@ -1002,13 +985,6 @@ public sealed class WrapperHelpersTests
 
 public sealed class WrapperHelpersBehaviorTests
 {
-
-
-
-
-
-
-
 	private sealed class HelperBody
 	{
 		public string Value { get; set; } = string.Empty;
@@ -1017,9 +993,7 @@ public sealed class WrapperHelpersBehaviorTests
 	[Fact]
 	public void UpdateStreamingHeaders_ConvertsReadOnlyDictionaryAndSetsExactJsonState()
 	{
-		RestHelperOptions options = new("stream", "api",
-			HttpHeaders: new ReadOnlyDictionary<string, string>(
-				new Dictionary<string, string> { ["X-Original"] = "kept" }));
+		RestHelperOptions options = new("stream", "api", HttpHeaders: new ReadOnlyDictionary<string, string>(new Dictionary<string, string> { ["X-Original"] = "kept" }));
 		IDictionary<string, string> original = options.HttpHeaders!;
 
 		WrapperHelpers.UpdateStreamingHeaders(options);
@@ -1035,10 +1009,7 @@ public sealed class WrapperHelpersBehaviorTests
 	public async Task PopulateBearerToken_UsesExactConfiguredDynamicAndCurrentTokenStates()
 	{
 		RestHelperOptions configured = new("endpoint", "api", BearerToken: "configured-token",
-			ResilienceOptions: new ResilienceOptions
-			{
-				GetBearerTokenFunc = (_, _) => ValueTask.FromResult("should-not-run")
-			});
+			ResilienceOptions: new ResilienceOptions { GetBearerTokenFunc = (_, _) => ValueTask.FromResult("should-not-run") });
 		(await WrapperHelpers.PopulateBearerToken(configured, 0, null, "current")).ShouldBe("configured-token");
 
 		List<(string ApiName, bool Refresh)> calls = [];
@@ -1110,8 +1081,7 @@ public sealed class WrapperHelpersBehaviorTests
 		RestHelperOptions options = new("relative/items", "api", LogQuery: false, LogBody: false);
 		Dictionary<string, string> headers = new() { ["X-State"] = "none" };
 
-		RequestOptions<HelperBody> get = WrapperHelpers.GetRequestOptions<HelperBody>(
-			options, null, headers, HttpMethod.Delete, "token", new HelperBody { Value = "ignored" });
+		RequestOptions<HelperBody> get = WrapperHelpers.GetRequestOptions(options, null, headers, HttpMethod.Delete, "token", new HelperBody { Value = "ignored" });
 
 		get.Url.ShouldBe("relative/items");
 		get.HttpMethod.ShouldBe(HttpMethod.Delete);
@@ -1128,18 +1098,14 @@ public sealed class WrapperHelpersBehaviorTests
 	[Fact]
 	public void GetRequestOptions_SetsExactPostPutPatchState()
 	{
-		RestHelperOptions options = new("/items", "api",
-			ResilienceOptions: new ResilienceOptions(RunOnce: true, TimeoutValue: 9));
+		RestHelperOptions options = new("/items", "api", ResilienceOptions: new ResilienceOptions(RunOnce: true, TimeoutValue: 9));
 		Dictionary<string, string> headers = [];
 		HelperBody body = new() { Value = "body" };
 		StringContent patch = new("[]");
 
-		RequestOptions<HelperBody> post = WrapperHelpers.GetRequestOptions(
-			options, new Uri("https://api.unit/base/"), headers, HttpMethod.Post, null, body);
-		RequestOptions<HelperBody> put = WrapperHelpers.GetRequestOptions(
-			options, new Uri("https://api.unit/base"), headers, HttpMethod.Put, null, body);
-		RequestOptions<HelperBody> patchOptions = WrapperHelpers.GetRequestOptions(
-			options, new Uri("https://api.unit/base"), headers, HttpMethod.Patch, null, body, patch);
+		RequestOptions<HelperBody> post = WrapperHelpers.GetRequestOptions(options, new Uri("https://api.unit/base/"), headers, HttpMethod.Post, null, body);
+		RequestOptions<HelperBody> put = WrapperHelpers.GetRequestOptions(options, new Uri("https://api.unit/base"), headers, HttpMethod.Put, null, body);
+		RequestOptions<HelperBody> patchOptions = WrapperHelpers.GetRequestOptions(options, new Uri("https://api.unit/base"), headers, HttpMethod.Patch, null, body, patch);
 
 		post.Url.ShouldBe("https://api.unit/base/items");
 		put.Url.ShouldBe("https://api.unit/base/items");
@@ -1161,12 +1127,10 @@ public sealed class WrapperHelpersBehaviorTests
 		};
 		RestHelperOptions options = new("timeout", "api", ResilienceOptions: resilience);
 
-		RequestOptions<HelperBody> result = WrapperHelpers.GetRequestOptions<HelperBody>(
-			options, new Uri("https://api.unit/"), new Dictionary<string, string>(), HttpMethod.Get, null);
+		RequestOptions<HelperBody> result = WrapperHelpers.GetRequestOptions<HelperBody>(options, new Uri("https://api.unit/"), new Dictionary<string, string>(), HttpMethod.Get, null);
 
 		result.Timeout.ShouldBeNull();
 		result.ExpectTaskCancellation.ShouldBeTrue();
 		result.Url.ShouldBe("https://api.unit/timeout");
 	}
-
 }

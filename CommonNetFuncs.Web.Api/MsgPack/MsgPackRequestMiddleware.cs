@@ -1,6 +1,5 @@
 ﻿using MessagePack;
 using Microsoft.AspNetCore.Http;
-using System.Text;
 
 namespace CommonNetFuncs.Web.Api.MsgPack;
 
@@ -12,14 +11,12 @@ namespace CommonNetFuncs.Web.Api.MsgPack;
 public sealed class MsgPackRequestMiddleware(RequestDelegate next, MessagePackSerializerOptions? options = null)
 {
 	private const string MsgPackMime = "application/x-msgpack";
-	private readonly MessagePackSerializerOptions options = options ?? MessagePackSerializerOptions.Standard;
+	private readonly MessagePackSerializerOptions options = options ?? MessagePackSerializerOptions.Default;
 
 	public Task InvokeAsync(HttpContext context)
 	{
 		string contentType = context.Request.ContentType ?? string.Empty;
-		return contentType.Contains(MsgPackMime, StringComparison.OrdinalIgnoreCase)
-			? TransformThenContinueAsync(context)
-			: next(context);
+		return contentType.Contains(MsgPackMime, StringComparison.OrdinalIgnoreCase) ? TransformThenContinueAsync(context) : next(context);
 	}
 
 	private async Task TransformThenContinueAsync(HttpContext context)
@@ -42,10 +39,10 @@ public sealed class MsgPackRequestMiddleware(RequestDelegate next, MessagePackSe
 			return;
 		}
 
-		// GetBuffer() exposes the underlying array without copying — one fewer
-		// allocation compared to ToArray().
-		string json = MessagePackSerializer.ConvertToJson(ms.GetBuffer().AsMemory(0, written), options, context.RequestAborted);
-		byte[] jsonBytes = Encoding.UTF8.GetBytes(json);
+		// Deserialize through the configured options so whole-message processors such as LZ4
+		// are applied before the untyped MessagePack value is converted to JSON.
+		object? value = MessagePackSerializer.Deserialize<object>(ms.GetBuffer().AsSpan(0, written), options);
+		byte[] jsonBytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(value);
 
 		context.Request.Body = new MemoryStream(jsonBytes, writable: false);
 		context.Request.ContentType = "application/json; charset=utf-8";

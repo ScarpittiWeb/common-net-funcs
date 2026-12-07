@@ -496,7 +496,7 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Assert - Custom logger should have been retrieved from service provider
-		serviceProviderMock.Verify(sp => sp.GetService(typeof(NLog.Logger)), Moq.Times.Once);
+		serviceProviderMock.Verify(sp => sp.GetService(typeof(NLog.Logger)), Times.Once);
 	}
 
 	[Fact]
@@ -656,7 +656,7 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Assert - ServiceProvider.GetService should have been called for NLog.Logger
-		serviceProviderMock.Verify(sp => sp.GetService(typeof(NLog.Logger)), Moq.Times.Once);
+		serviceProviderMock.Verify(sp => sp.GetService(typeof(NLog.Logger)), Times.Once);
 	}
 
 	[Fact]

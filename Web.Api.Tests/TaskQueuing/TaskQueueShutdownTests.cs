@@ -1,4 +1,4 @@
-using CommonNetFuncs.Web.Api.TaskQueuing.ApiQueue;
+﻿using CommonNetFuncs.Web.Api.TaskQueuing.ApiQueue;
 using CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue;
 using System.Diagnostics;
 using System.Threading.Channels;
@@ -70,7 +70,7 @@ public sealed class TaskQueueShutdownTests
 		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("shutdown", new UnboundedChannelOptions());
 		TaskCompletionSource started = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		Task<int> active = queue.EnqueueAsync<int>(async cancellationToken =>
+		Task<int> active = queue.EnqueueAsync(async cancellationToken =>
 		{
 			started.SetResult();
 			await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
@@ -94,7 +94,7 @@ public sealed class TaskQueueShutdownTests
 		PrioritizedEndpointQueue queue = new("shutdown");
 		TaskCompletionSource started = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		Task<int> active = queue.EnqueueAsync<int>(async cancellationToken =>
+		Task<int> active = queue.EnqueueAsync(async cancellationToken =>
 		{
 			started.SetResult();
 			await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);

@@ -24,6 +24,7 @@
 		<PackageReference Include="Microsoft.AspNetCore.JsonPatch" />
 		<PackageReference Include="Microsoft.AspNetCore.TestHost" />
 		<PackageReference Include="MessagePack.AspNetCoreMvcFormatter" />
+		<PackageReference Include="MessagePack.LZ4" />
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
 		<!--<PackageReference Include="Microsoft.AspNetCore.OpenApi" />-->
 		<PackageReference Include="Microsoft.EntityFrameworkCore" />

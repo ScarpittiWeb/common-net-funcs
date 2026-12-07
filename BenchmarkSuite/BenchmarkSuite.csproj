@@ -13,6 +13,7 @@
 	<ItemGroup>
 		<PackageReference Include="BenchmarkDotNet" />
 		<PackageReference Include="Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers" />
+		<PackageReference Include="MessagePack.LZ4" />
 		<PackageReference Include="NLog" />
 		<PackageReference Include="Mapster" />
 		<PackageReference Include="Riok.Mapperly" />

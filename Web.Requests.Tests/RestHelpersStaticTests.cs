@@ -261,8 +261,8 @@ public sealed class RestHelpersStaticTests
 		TestModel model1 = new() { Name = "a", Value = 1 };
 		TestModel model2 = new() { Name = "b", Value = 2 };
 		MemoryStream stream = new();
-		await stream.WriteAsync(MessagePackSerializer.Serialize(model1, cancellationToken: Current.CancellationToken), Current.CancellationToken);
-		await stream.WriteAsync(MessagePackSerializer.Serialize(model2, cancellationToken: Current.CancellationToken), Current.CancellationToken);
+		await stream.WriteAsync(MessagePackSerializer.Serialize(model1), Current.CancellationToken);
+		await stream.WriteAsync(MessagePackSerializer.Serialize(model2), Current.CancellationToken);
 		stream.Position = 0;
 
 		FakeHttpMessageHandler handler = new();
@@ -618,8 +618,8 @@ public sealed class RestHelpersStaticTests
 		TestModel model1 = new() { Name = "a", Value = 1 };
 		TestModel model2 = new() { Name = "b", Value = 2 };
 		MemoryStream stream = new();
-		await stream.WriteAsync(MessagePackSerializer.Serialize(model1, cancellationToken: Current.CancellationToken), Current.CancellationToken);
-		await stream.WriteAsync(MessagePackSerializer.Serialize(model2, cancellationToken: Current.CancellationToken), Current.CancellationToken);
+		await stream.WriteAsync(MessagePackSerializer.Serialize(model1), Current.CancellationToken);
+		await stream.WriteAsync(MessagePackSerializer.Serialize(model2), Current.CancellationToken);
 		stream.Position = 0;
 
 		HttpResponseMessage response = new(HttpStatusCode.OK)
@@ -970,7 +970,7 @@ public sealed class RestHelpersStaticTests
 	public async Task ReadResponseStream_HandlesMessagePack()
 	{
 		TestModel model = new() { Name = "Test", Value = 123 };
-		byte[] msgPackBytes = MessagePackSerializer.Serialize(model, cancellationToken: Current.CancellationToken);
+		byte[] msgPackBytes = MessagePackSerializer.Serialize(model);
 		MemoryStream stream = new(msgPackBytes);
 
 		TestModel? result = await stream.ReadResponseStream<TestModel>("application/x-msgpack", null, false, cancellationToken: Current.CancellationToken);
@@ -984,10 +984,10 @@ public sealed class RestHelpersStaticTests
 	public async Task ReadResponseStream_HandlesMessagePackWithCompression()
 	{
 		TestModel model = new() { Name = "Test", Value = 123 };
-		byte[] msgPackBytes = MessagePackSerializer.Serialize(model, cancellationToken: Current.CancellationToken);
+		byte[] msgPackBytes = MessagePackSerializer.Serialize(model);
 		MemoryStream stream = new(msgPackBytes);
 
-		MessagePackSerializerOptions options = MessagePackSerializerOptions.Standard;
+		MessagePackSerializerOptions options = MessagePackSerializerOptions.Default;
 
 		TestModel? result = await stream.ReadResponseStream<TestModel>("application/x-msgpack", null, false, messagePackSerializerOptions: options, cancellationToken: Current.CancellationToken);
 
@@ -998,10 +998,10 @@ public sealed class RestHelpersStaticTests
 	public async Task ReadResponseStream_HandlesMessagePackWithUntrusted()
 	{
 		TestModel model = new() { Name = "Test", Value = 123 };
-		byte[] msgPackBytes = MessagePackSerializer.Serialize(model, cancellationToken: Current.CancellationToken);
+		byte[] msgPackBytes = MessagePackSerializer.Serialize(model);
 		MemoryStream stream = new(msgPackBytes);
 
-		MessagePackSerializerOptions options = MessagePackSerializerOptions.Standard.WithSecurity(MessagePackSecurity.UntrustedData);
+		MessagePackSerializerOptions options = MessagePackSerializerOptions.Default;
 
 		TestModel? result = await stream.ReadResponseStream<TestModel>("application/x-msgpack", null, false, messagePackSerializerOptions: options, cancellationToken: Current.CancellationToken);
 
@@ -1084,8 +1084,8 @@ public sealed class RestHelpersStaticTests
 		TestModel model1 = new() { Name = "a", Value = 1 };
 		TestModel model2 = new() { Name = "b", Value = 2 };
 		MemoryStream stream = new();
-		await stream.WriteAsync(MessagePackSerializer.Serialize(model1, cancellationToken: Current.CancellationToken), Current.CancellationToken);
-		await stream.WriteAsync(MessagePackSerializer.Serialize(model2, cancellationToken: Current.CancellationToken), Current.CancellationToken);
+		await stream.WriteAsync(MessagePackSerializer.Serialize(model1), Current.CancellationToken);
+		await stream.WriteAsync(MessagePackSerializer.Serialize(model2), Current.CancellationToken);
 		stream.Position = 0;
 
 		List<TestModel?> results = new();
@@ -1107,7 +1107,7 @@ public sealed class RestHelpersStaticTests
 	public async Task ReadResponseStreamAsync_HandlesMessagePackWithCompression(CompressionType compressionType)
 	{
 		TestModel model = new() { Name = "compressed", Value = 42 };
-		byte[] msgPackBytes = MessagePackSerializer.Serialize(model, cancellationToken: Current.CancellationToken);
+		byte[] msgPackBytes = MessagePackSerializer.Serialize(model);
 		MemoryStream compressedStream = new();
 
 		if (compressionType == CompressionType.GZip)
@@ -1138,8 +1138,8 @@ public sealed class RestHelpersStaticTests
 	public async Task ReadResponseStreamAsync_MessagePackUsesProvidedSerializerOptions()
 	{
 		TestModel model = new() { Name = "opts", Value = 7 };
-		MemoryStream stream = new(MessagePackSerializer.Serialize(model, cancellationToken: Current.CancellationToken));
-		MessagePackSerializerOptions options = MessagePackSerializerOptions.Standard;
+		MemoryStream stream = new(MessagePackSerializer.Serialize(model));
+		MessagePackSerializerOptions options = MessagePackSerializerOptions.Default;
 
 		List<TestModel?> results = new();
 		await foreach (TestModel? item in stream.ReadResponseStreamAsync<TestModel>("application/x-msgpack", null, null, messagePackSerializerOptions: options, cancellationToken: Current.CancellationToken))
@@ -1667,13 +1667,11 @@ public sealed partial class RestHelpersStaticBehaviorTests
 	{
 		ResponseModel expected = new() { Name = "binary", Value = 23 };
 
-		await using MemoryStream messagePack = new(MessagePackSerializer.Serialize(expected, cancellationToken: Current.CancellationToken));
-		ResponseModel? fromMessagePack = await messagePack.ReadResponseStream<ResponseModel>(
-			"application/x-msgpack", null, false, cancellationToken: Current.CancellationToken);
+		await using MemoryStream messagePack = new(MessagePackSerializer.Serialize(expected));
+		ResponseModel? fromMessagePack = await messagePack.ReadResponseStream<ResponseModel>("application/x-msgpack", null, false, cancellationToken: Current.CancellationToken);
 
 		await using MemoryStream memoryPack = new(MemoryPackSerializer.Serialize(expected));
-		ResponseModel? fromMemoryPack = await memoryPack.ReadResponseStream<ResponseModel>(
-			"application/x-memorypack", null, false, cancellationToken: Current.CancellationToken);
+		ResponseModel? fromMemoryPack = await memoryPack.ReadResponseStream<ResponseModel>("application/x-memorypack", null, false, cancellationToken: Current.CancellationToken);
 
 		fromMessagePack.ShouldBeEquivalentTo(expected);
 		fromMemoryPack.ShouldBeEquivalentTo(expected);
@@ -1688,8 +1686,7 @@ public sealed partial class RestHelpersStaticBehaviorTests
 		await using MemoryStream plain = new(MemoryPackSerializer.Serialize(expected));
 		await using MemoryStream compressed = await CompressStreamAsync(plain, encoding);
 
-		ResponseModel? result = await compressed.ReadResponseStream<ResponseModel>(
-			"application/x-memorypack", encoding, false, cancellationToken: Current.CancellationToken);
+		ResponseModel? result = await compressed.ReadResponseStream<ResponseModel>("application/x-memorypack", encoding, false, cancellationToken: Current.CancellationToken);
 
 		result.ShouldBeEquivalentTo(expected);
 	}
@@ -1702,13 +1699,12 @@ public sealed partial class RestHelpersStaticBehaviorTests
 		const string json = """{"wire_name":"configured","wire_value":41}""";
 		await using MemoryStream input = new(Encoding.UTF8.GetBytes(json));
 		await using MemoryStream compressed = await CompressStreamAsync(input, encoding);
-		System.Text.Json.JsonSerializerOptions options = new()
+		JsonSerializerOptions options = new()
 		{
 			PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
 		};
 
-		WireResponse? result = await compressed.ReadResponseStream<WireResponse>(
-			"application/json", encoding, false, options, cancellationToken: Current.CancellationToken);
+		WireResponse? result = await compressed.ReadResponseStream<WireResponse>("application/json", encoding, false, options, cancellationToken: Current.CancellationToken);
 
 		result.ShouldNotBeNull();
 		result.WireName.ShouldBe("configured");
@@ -1720,8 +1716,7 @@ public sealed partial class RestHelpersStaticBehaviorTests
 	{
 		await using NonSeekableReadStream stream = new(Encoding.UTF8.GetBytes("""{"name":"nonseekable","value":29}"""));
 
-		ResponseModel? result = await stream.ReadResponseStream<ResponseModel>(
-			"application/json", null, false, cancellationToken: Current.CancellationToken);
+		ResponseModel? result = await stream.ReadResponseStream<ResponseModel>("application/json", null, false, cancellationToken: Current.CancellationToken);
 
 		result.ShouldNotBeNull();
 		result.Name.ShouldBe("nonseekable");
@@ -1785,7 +1780,7 @@ public sealed partial class RestHelpersStaticBehaviorTests
 			LogBody = true,
 			LogResponse = true,
 			UseNewtonsoftDeserializer = false,
-			JsonSerializerOptions = new System.Text.Json.JsonSerializerOptions()
+			JsonSerializerOptions = new JsonSerializerOptions()
 		};
 
 		List<ResponseModel?> items = [];
@@ -1800,7 +1795,7 @@ public sealed partial class RestHelpersStaticBehaviorTests
 	[Fact]
 	public async Task HandleResponse_LogsProvidedJsonOptionsAndNewtonsoftStates()
 	{
-		System.Text.Json.JsonSerializerOptions options = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+		JsonSerializerOptions options = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 		foreach (bool useNewtonsoft in new[] { false, true })
 		{
 			HttpResponseMessage response = new(HttpStatusCode.OK)

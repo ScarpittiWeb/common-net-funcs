@@ -2,7 +2,6 @@
 using MemoryPack.Streaming;
 using MessagePack;
 using Newtonsoft.Json;
-using System.Buffers;
 using System.Collections.Frozen;
 using System.Net;
 using System.Net.Http.Headers;
@@ -411,7 +410,7 @@ public static class RestHelpersStatic
 
 			if (contentType.StrEq(MsgPack)) //Message Pack uses native compression
 			{
-				result = await MessagePackSerializer.DeserializeAsync<TResponse>(responseStream, messagePackSerializerOptions ?? MessagePackSerializerOptions.Standard, cancellationToken: cancellationToken).ConfigureAwait(false);
+				result = await MessagePackSerializer.DeserializeAsync<TResponse>(responseStream, messagePackSerializerOptions ?? MessagePackSerializerOptions.Default, cancellationToken: cancellationToken).ConfigureAwait(false);
 			}
 			else if (contentType.StrEq(MemPack)) // ***Will fail if trying to deserialize null value, ensure NoContent is sent back for nulls***
 			{
@@ -524,11 +523,8 @@ public static class RestHelpersStatic
 
 			if (contentType.StrEq(MsgPack)) //Message Pack uses native compression, but content may still be compressed if the server chose to do so anyway
 			{
-				//MessagePackStreamReader reads one top-level msgpack structure at a time off of a stream containing a concatenated sequence of them
-				using MessagePackStreamReader messagePackStreamReader = new(streamToRead, leaveOpen: true);
-				while (await messagePackStreamReader.ReadAsync(cancellationToken).ConfigureAwait(false) is ReadOnlySequence<byte> msgPackData)
+				await foreach (TResponse? item in MessagePackSerializer.DeserializeMessagesAsync<TResponse>(streamToRead, messagePackSerializerOptions ?? MessagePackSerializerOptions.Default, cancellationToken).ConfigureAwait(false))
 				{
-					TResponse? item = MessagePackSerializer.Deserialize<TResponse>(msgPackData, messagePackSerializerOptions ?? MessagePackSerializerOptions.Standard, cancellationToken);
 					if (item is not null)
 					{
 						yield return item;
@@ -590,7 +586,7 @@ public static class RestHelpersStatic
 			}
 			else if (hasContentType && contentTypeValue.StrEq(MsgPack))
 			{
-				httpRequestMessage.Content = new ByteArrayContent(MessagePackSerializer.Serialize(postObject, messagePackSerializerOptions));
+				httpRequestMessage.Content = new ByteArrayContent(MessagePackSerializer.Serialize(postObject, messagePackSerializerOptions ?? MessagePackSerializerOptions.Default));
 				httpRequestMessage.Content.Headers.ContentType = new(MsgPack);
 			}
 			else

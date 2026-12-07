@@ -417,7 +417,7 @@ public sealed class OptionsClassesTests
 
 		Dictionary<string, string> headers = new() { { "X-Custom", "Value" } };
 		CompressionOptions compressionOptions = new(UseCompression: true);
-		MessagePackSerializerOptions messagePackSerializerOptions = MessagePackSerializerOptions.Standard;
+		MessagePackSerializerOptions messagePackSerializerOptions = MessagePackSerializerOptions.Default;
 		JsonSerializerOptions jsonOptions = new() { PropertyNameCaseInsensitive = true };
 		ResilienceOptions resilienceOptions = new(MaxRetry: 3);
 
@@ -472,7 +472,7 @@ public sealed class OptionsClassesTests
 			LogQuery = false,
 			LogBody = false,
 			CompressionOptions = new CompressionOptions(UseCompression: true),
-			MessagePackSerializerOptions = MessagePackSerializerOptions.Standard,
+			MessagePackSerializerOptions = MessagePackSerializerOptions.Default,
 			JsonSerializerOptions = new JsonSerializerOptions(),
 			ResilienceOptions = new ResilienceOptions()
 		};

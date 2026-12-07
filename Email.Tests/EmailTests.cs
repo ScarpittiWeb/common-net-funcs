@@ -718,7 +718,7 @@ public sealed class EmailAttachmentBehaviorTests
 {
 	private sealed class ThrowingAttachment : IMailAttachment
 	{
-		public string? AttachmentName => throw new InvalidOperationException("Cannot serialize attachment name.");
+		public static string? AttachmentName => throw new InvalidOperationException("Cannot serialize attachment name.");
 
 		string? IMailAttachment.AttachmentName
 		{
@@ -735,17 +735,6 @@ public sealed class EmailAttachmentBehaviorTests
 
 		public Stream? GetStream() => stream;
 	}
-
-
-
-
-
-
-
-
-
-
-
 
 	[Fact]
 	public async Task MailAttachment_DisposeAsyncDisposesOriginalAndCompressedStreams()
@@ -837,7 +826,7 @@ public sealed class EmailAttachmentBehaviorTests
 			new StaticAttachment("   ", new MemoryStream([2]))
 		];
 
-		await CommonNetFuncs.Email.Email.AddAttachments(attachments, builder, zipAttachments: true, Current.CancellationToken);
+		await AddAttachments(attachments, builder, zipAttachments: true, Current.CancellationToken);
 
 		builder.Attachments.Count.ShouldBe(1);
 		((MimePart)builder.Attachments[0]).FileName.ShouldBe("Files.zip");
@@ -859,7 +848,7 @@ public sealed class EmailAttachmentBehaviorTests
 			},
 			new EmailContent("Subject", "Body"));
 
-		bool result = await CommonNetFuncs.Email.Email.SendEmail(config.WithFastSmtpFailure(), Current.CancellationToken);
+		bool result = await SendEmail(config.WithFastSmtpFailure(), Current.CancellationToken);
 
 		result.ShouldBeFalse();
 	}
@@ -880,7 +869,7 @@ public sealed class EmailAttachmentBehaviorTests
 			EmailContent = new EmailContent("Subject", "Body")
 		}.WithFastSmtpFailure();
 
-		bool result = await CommonNetFuncs.Email.Email.SendEmail(config, Current.CancellationToken);
+		bool result = await SendEmail(config, Current.CancellationToken);
 
 		result.ShouldBeFalse();
 	}
@@ -895,7 +884,7 @@ public sealed class EmailAttachmentBehaviorTests
 		config.SmtpSettings.MaxAttempts = 1;
 		config.SmtpSettings.RetryDelay = TimeSpan.Zero;
 
-		bool result = await CommonNetFuncs.Email.Email.SendEmail(config, Current.CancellationToken);
+		bool result = await SendEmail(config, Current.CancellationToken);
 
 		result.ShouldBeFalse();
 	}

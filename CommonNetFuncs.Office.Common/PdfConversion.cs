@@ -151,7 +151,7 @@ public static class PdfConversion
 				CancellationToken token = cancellationToken ?? default;
 				using (token.Register(static state => TryKillProcess((Process)state), process))
 				{
-					await Task.Run(() => process.WaitForExit(), CancellationToken.None).ConfigureAwait(false);
+					await Task.Run(process.WaitForExit, CancellationToken.None).ConfigureAwait(false);
 				}
 				token.ThrowIfCancellationRequested();
 #endif

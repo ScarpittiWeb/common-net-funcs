@@ -256,7 +256,7 @@ public sealed class Base64Tests : IDisposable
 	{
 		// Arrange
 		await using MemoryStream ms = new();
-		await ms.WriteAsync(System.Text.Encoding.UTF8.GetBytes("Not an image"));
+		await ms.WriteAsync(Encoding.UTF8.GetBytes("Not an image"));
 		ms.Position = 0;
 
 		// Act
@@ -453,27 +453,6 @@ public sealed class ImageBase64BehaviorTests
 {
 	private static readonly string TestDataDirectory = Path.Combine(AppContext.BaseDirectory, "TestData");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	private static MemoryStream OpenTestImage() =>
 		new(File.ReadAllBytes(Path.Combine(TestDataDirectory, "test.png")));
 
@@ -554,7 +533,7 @@ public sealed class ImageBase64BehaviorTests
 	[Fact]
 	public void ExtractBase64_ShortNonUrlInput_FollowsCurrentThrowingContract()
 	{
-		Should.Throw<ArgumentOutOfRangeException>(() => "abc".ExtractBase64());
+		Should.Throw<ArgumentOutOfRangeException>("abc".ExtractBase64);
 	}
 
 	[Fact]
@@ -562,5 +541,4 @@ public sealed class ImageBase64BehaviorTests
 	{
 		"?v=".RemoveImageVersionQuery().ShouldBe("?v=");
 	}
-
 }

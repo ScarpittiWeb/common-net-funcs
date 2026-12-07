@@ -556,27 +556,18 @@ public class PatchCreatorTests
 	}
 }
 
-public sealed class PatchCreatorDateBehaviorTests
+public sealed partial class PatchCreatorDateBehaviorTests
 {
 	private static readonly FieldInfo JValueTypeField = typeof(JValue).GetField("_valueType", BindingFlags.Instance | BindingFlags.NonPublic)!;
 	private static readonly FieldInfo JValueValueField = typeof(JValue).GetField("_value", BindingFlags.Instance | BindingFlags.NonPublic)!;
 	private static readonly MethodInfo FillPatchForObjectMethod = typeof(PatchCreator).GetMethod("FillPatchForObject", BindingFlags.Static | BindingFlags.NonPublic)!;
 
-
-
-
-
-
-
-
 	private static ServiceProvider CreateServices(MessagePackSerializerOptions options, bool addSupportedFormatter)
 	{
 		ServiceCollection services = new();
 		MvcOptions mvcOptions = new();
-		mvcOptions.OutputFormatters.Add(addSupportedFormatter
-			? new FormatterWithOptions(options)
-			: new FormatterWithOptions(options, supportsMessagePack: false));
-		services.AddSingleton<IOptions<MvcOptions>>(Options.Create(mvcOptions));
+		mvcOptions.OutputFormatters.Add(addSupportedFormatter ? new FormatterWithOptions(options) : new FormatterWithOptions(options, supportsMessagePack: false));
+		services.AddSingleton(Options.Create(mvcOptions));
 		return services.BuildServiceProvider();
 	}
 
@@ -607,7 +598,7 @@ public sealed class PatchCreatorDateBehaviorTests
 	}
 
 	[MessagePackObject(AllowPrivate = true)]
-	internal sealed class StreamingModel
+	internal sealed partial class StreamingModel
 	{
 		[Key(0)]
 		public int Id { get; set; }

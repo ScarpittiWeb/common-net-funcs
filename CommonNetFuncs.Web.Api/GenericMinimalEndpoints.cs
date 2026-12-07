@@ -215,6 +215,6 @@ public static class GenericMinimalEndpoints
 	/// <returns>Ok if successful, otherwise NoContent</returns>
 	public static async Task<Results<Ok<TEntity>, NoContent, ValidationProblem>> Patch<TEntity, TContext>(TEntity? dbModel, JsonPatchDocument<TEntity> patch, IBaseDbContextActions<TEntity, TContext> baseAppDbContextActions) where TEntity : class?, new() where TContext : DbContext
 	{
-		return EndpointUpdateHelper.ToTypedResult(await EndpointUpdateHelper.UpdateAndSave(dbModel, patch.Operations.Count > 0, updateModel => patch.ApplyTo(updateModel), baseAppDbContextActions, static x => x).ConfigureAwait(false));
+		return EndpointUpdateHelper.ToTypedResult(await EndpointUpdateHelper.UpdateAndSave(dbModel, patch.Operations.Count > 0, patch.ApplyTo, baseAppDbContextActions, static x => x).ConfigureAwait(false));
 	}
 }

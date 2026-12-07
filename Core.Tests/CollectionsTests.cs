@@ -4354,7 +4354,7 @@ public sealed class CollectionsBehaviorTests
 	{
 		public int Readable { get; set; }
 
-		public string WriteOnly
+		public static string WriteOnly
 		{
 			set { }
 		}

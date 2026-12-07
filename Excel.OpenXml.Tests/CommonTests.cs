@@ -1385,7 +1385,7 @@ public sealed class CommonTests : IDisposable
 
 		// Assert
 		WorksheetPart worksheetPart = document.WorkbookPart!.WorksheetParts.First();
-		DocumentFormat.OpenXml.Drawing.Spreadsheet.OneCellAnchor anchor = worksheetPart.DrawingsPart!.WorksheetDrawing!.Elements<DocumentFormat.OpenXml.Drawing.Spreadsheet.OneCellAnchor>().Single();
+		Xdr.OneCellAnchor anchor = worksheetPart.DrawingsPart!.WorksheetDrawing!.Elements<Xdr.OneCellAnchor>().Single();
 		long cx = anchor.Extent!.Cx!.Value;
 		long cy = anchor.Extent.Cy!.Value;
 		((double)cx / cy).ShouldBe((double)bounds.Width / bounds.Height, 0.02);
@@ -6413,7 +6413,7 @@ public sealed class CommonTests : IDisposable
 	public void OpenXml_GetStringValue_WithSharedString_ReturnsSharedStringValue()
 	{
 		using MemoryStream ms = new();
-		using SpreadsheetDocument doc = SpreadsheetDocument.Create(ms, DocumentFormat.OpenXml.SpreadsheetDocumentType.Workbook);
+		using SpreadsheetDocument doc = SpreadsheetDocument.Create(ms, SpreadsheetDocumentType.Workbook);
 		WorkbookPart workbookPart = doc.AddWorkbookPart();
 		workbookPart.Workbook = new Workbook();
 
@@ -6958,27 +6958,6 @@ public sealed class CommonTests : IDisposable
 
 public sealed class OpenXmlCommonBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	private static SpreadsheetDocument CreateDocument(MemoryStream stream, out WorksheetPart worksheetPart)
 	{
 		SpreadsheetDocument document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook);
@@ -7023,14 +7002,16 @@ public sealed class OpenXmlCommonBehaviorTests
 		{
 			row.RowIndex = 1;
 		}
-		Cell cell = new();
-		cell.CellReference = defect switch
+		Cell cell = new()
 		{
-			"NoCellReference" => null,
-			"MalformedCellReference" => "INVALID",
-			_ => "A1"
+			CellReference = defect switch
+			{
+				"NoCellReference" => null,
+				"MalformedCellReference" => "INVALID",
+				_ => "A1"
+			},
+			CellValue = new CellValue("Header")
 		};
-		cell.CellValue = new CellValue("Header");
 		row.AppendChild(cell);
 		worksheetPart.Worksheet = new Worksheet(new SheetData(row));
 		TableDefinitionPart tablePart = worksheetPart.AddNewPart<TableDefinitionPart>();
@@ -7063,7 +7044,7 @@ public sealed class OpenXmlCommonBehaviorTests
 
 	private sealed class ThrowingExportRow
 	{
-		public string Value => throw new InvalidOperationException("getter failed");
+		public static string Value => throw new InvalidOperationException("getter failed");
 	}
 
 	private sealed class ThrowingValue
@@ -7087,7 +7068,7 @@ public sealed class OpenXmlCommonBehaviorTests
 	[Fact]
 	public void MathCompat_Round_TruncatesForNativeAndNetStandardImplementations()
 	{
-		Type compat = typeof(CommonNetFuncs.Excel.OpenXml.Common).Assembly
+		Type compat = typeof(Common).Assembly
 			.GetType("CommonNetFuncs.Excel.OpenXml.Internal.MathCompat")!;
 		MethodInfo method = compat.GetMethod("Round", [typeof(double), typeof(int)])!;
 
@@ -7099,8 +7080,7 @@ public sealed class OpenXmlCommonBehaviorTests
 	{
 		using MemoryStream stream = new();
 		using SpreadsheetDocument document = CreateDocument(stream, out WorksheetPart worksheetPart);
-		worksheetPart.Worksheet!.AppendChild(new Columns(
-			new Column { Min = 1, Max = 1, Hidden = true, Width = 12 }));
+		worksheetPart.Worksheet!.AppendChild(new Columns(new Column { Min = 1, Max = 1, Hidden = true, Width = 12 }));
 
 		GetRangeWidthInPx(worksheetPart, (new CellReference("A1"), new CellReference("A1"))).ShouldBe(0);
 	}
@@ -7128,8 +7108,7 @@ public sealed class OpenXmlCommonBehaviorTests
 			FontName = new FontName { Val = fontName },
 			FontSize = new FontSize { Val = 11 }
 		});
-		worksheetPart.Worksheet!.AppendChild(new Columns(
-			new Column { Min = 1, Max = 1, Width = 8, CustomWidth = true }));
+		worksheetPart.Worksheet!.AppendChild(new Columns(new Column { Min = 1, Max = 1, Width = 8, CustomWidth = true }));
 
 		int width = GetRangeWidthInPx(worksheetPart, (new CellReference("A1"), new CellReference("A1")));
 
@@ -7145,8 +7124,7 @@ public sealed class OpenXmlCommonBehaviorTests
 		DrawingsPart drawingsPart = worksheetPart.AddNewPart<DrawingsPart>();
 		drawingsPart.WorksheetDrawing = new Xdr.WorksheetDrawing();
 
-		CommonNetFuncs.Excel.OpenXml.Common.AddImageToWorksheet(
-			drawingsPart, "rIdImage", new CellReference("A1"), 0, 100_000, 32, 32);
+		AddImageToWorksheet(drawingsPart, "rIdImage", new CellReference("A1"), 0, 100_000, 32, 32);
 
 		Xdr.OneCellAnchor anchor = drawingsPart.WorksheetDrawing.Elements<Xdr.OneCellAnchor>().Single();
 		anchor.FromMarker!.RowId!.Text.ShouldBe("5");
@@ -7211,8 +7189,7 @@ public sealed class OpenXmlCommonBehaviorTests
 	[Fact]
 	public void LazyParsedCellLookup_CellWithoutReference_ReturnsNull()
 	{
-		Type lookupType = typeof(CommonNetFuncs.Excel.OpenXml.Common)
-			.GetNestedType("LazyParsedCellLookup", BindingFlags.NonPublic)!;
+		Type lookupType = typeof(Common).GetNestedType("LazyParsedCellLookup", BindingFlags.NonPublic)!;
 		MethodInfo forRow = lookupType.GetMethod("ForRow", BindingFlags.Public | BindingFlags.Static)!;
 		object lookup = forRow.Invoke(null, [new Row(new Cell()), 1u])!;
 

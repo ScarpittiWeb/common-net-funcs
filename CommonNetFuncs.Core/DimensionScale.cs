@@ -26,7 +26,7 @@ public static class DimensionScale
 	/// <exception cref="ArgumentException">Thrown if any dimension is less than or equal to 0</exception>
 	public static (int newWidth, int newHeight) ScaleDimensionsToConstraint(int originalWidth, int originalHeight, int maxWidth, int maxHeight, bool scaleUpToFit = true)
 	{
-		(decimal newWidth, decimal newHeight) = ScaleDimensionsToConstraint((decimal)originalWidth, originalHeight, maxWidth, maxHeight, scaleUpToFit, 0);
+		(decimal newWidth, decimal newHeight) = ScaleDimensionsToConstraint(originalWidth, originalHeight, maxWidth, maxHeight, scaleUpToFit, 0);
 		return ((int)newWidth, (int)newHeight);
 	}
 
@@ -77,7 +77,7 @@ public static class DimensionScale
 	public static (int newWidth, int newHeight, int newDepth) ScaleDimensionsToConstraint(int originalWidth, int originalHeight, int originalDepth, int maxWidth, int maxHeight,
 			int maxDepth, bool scaleUpToFit = true)
 	{
-		(decimal newWidth, decimal newHeight, decimal newDepth) = ScaleDimensionsToConstraint((decimal)originalWidth, originalHeight, originalDepth, maxWidth, maxHeight, maxDepth, scaleUpToFit, 0);
+		(decimal newWidth, decimal newHeight, decimal newDepth) = ScaleDimensionsToConstraint(originalWidth, originalHeight, originalDepth, maxWidth, maxHeight, maxDepth, scaleUpToFit, 0);
 		return ((int)newWidth, (int)newHeight, (int)newDepth);
 	}
 

@@ -47,14 +47,14 @@ public sealed class RestHelpersWrapper
 	private Task<RestObject<TResponse>?> SendRestObjectWithRetryAsync<TResponse, TBody>(RestHelperOptions options, string requestLabel, string errorLabel, HttpMethod httpMethod, TBody? requestBody,
 		CancellationToken cancellationToken, Func<HttpContent>? createPatchDocument = null)
 	{
-		return SendWithRetryAsync<RestObject<TResponse>, TBody>(options, requestLabel, errorLabel, false, httpMethod, requestBody, createPatchDocument,
+		return SendWithRetryAsync(options, requestLabel, errorLabel, false, httpMethod, requestBody, createPatchDocument,
 			static (client, requestOptions, token) => client.RestObjectRequest<TResponse, TBody>(requestOptions, token), cancellationToken);
 	}
 
 	private Task<StreamingRestObject<TResponse>?> SendStreamingWithRetryAsync<TResponse, TBody>(RestHelperOptions options, string requestLabel, string errorLabel, HttpMethod httpMethod,
 		TBody? requestBody, CancellationToken cancellationToken)
 	{
-		return SendWithRetryAsync<StreamingRestObject<TResponse>, TBody>(options, requestLabel, errorLabel, true, httpMethod, requestBody, null,
+		return SendWithRetryAsync(options, requestLabel, errorLabel, true, httpMethod, requestBody, null,
 			static (client, requestOptions, token) => client.StreamingRestObjectRequest<TResponse, TBody>(requestOptions, token), cancellationToken);
 	}
 

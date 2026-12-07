@@ -1,3 +1,6 @@
+﻿using BenchmarkDotNet.Attributes;
+using CommonNetFuncs.Core.CollectionClasses;
+using FastExpressionCompiler;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -10,9 +13,6 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
-using BenchmarkDotNet.Attributes;
-using CommonNetFuncs.Core.CollectionClasses;
-using FastExpressionCompiler;
 using ZLinq;
 using EHashAlgorithm = CommonNetFuncs.Core.EHashAlgorithm;
 
@@ -55,7 +55,7 @@ public class PcLruGetOrAddHitBenchmarks
 			linked.GetOrAdd(i, Factory);
 		}
 
-		System.Random random = new(42);
+		Random random = new(42);
 		accessOrder = new int[Lookups];
 		for (int i = 0; i < Lookups; i++)
 		{
@@ -97,17 +97,11 @@ public class PcLruGetOrAddHitBenchmarks
 	}
 }
 
-public sealed class PcLruOriginal<TKey, TValue> where TKey : notnull
+public sealed class PcLruOriginal<TKey, TValue>(int capacity) where TKey : notnull
 {
 	private readonly ReaderWriterLockSlim readWriteLock = new();
-	private readonly int capacity;
-	private readonly OrderedDictionary<TKey, TValue?> dictionary;
-
-	public PcLruOriginal(int capacity)
-	{
-		this.capacity = capacity;
-		dictionary = new OrderedDictionary<TKey, TValue?>(capacity);
-	}
+	private readonly int capacity = capacity;
+	private readonly OrderedDictionary<TKey, TValue?> dictionary = new OrderedDictionary<TKey, TValue?>(capacity);
 
 	// Verbatim copy of FixedLruDictionary.GetOrAdd (net11 path)
 	public TValue GetOrAdd(TKey key, Func<TKey, TValue> valueFactory)
@@ -155,17 +149,11 @@ public sealed class PcLruOriginal<TKey, TValue> where TKey : notnull
 	}
 }
 
-public sealed class PcLruIndexed<TKey, TValue> where TKey : notnull
+public sealed class PcLruIndexed<TKey, TValue>(int capacity) where TKey : notnull
 {
 	private readonly ReaderWriterLockSlim readWriteLock = new();
-	private readonly int capacity;
-	private readonly OrderedDictionary<TKey, TValue?> dictionary;
-
-	public PcLruIndexed(int capacity)
-	{
-		this.capacity = capacity;
-		dictionary = new OrderedDictionary<TKey, TValue?>(capacity);
-	}
+	private readonly int capacity = capacity;
+	private readonly OrderedDictionary<TKey, TValue?> dictionary = new OrderedDictionary<TKey, TValue?>(capacity);
 
 	// One hash lookup (IndexOf) instead of TryGetValue + GetAt(last).Key equality + Remove(key) + Add
 	public TValue GetOrAdd(TKey key, Func<TKey, TValue> valueFactory)
@@ -210,18 +198,12 @@ public sealed class PcLruIndexed<TKey, TValue> where TKey : notnull
 	}
 }
 
-public sealed class PcLruLinked<TKey, TValue> where TKey : notnull
+public sealed class PcLruLinked<TKey, TValue>(int capacity) where TKey : notnull
 {
 	private readonly ReaderWriterLockSlim readWriteLock = new();
-	private readonly int capacity;
-	private readonly Dictionary<TKey, LinkedListNode<KeyValuePair<TKey, TValue?>>> lookup;
+	private readonly int capacity = capacity;
+	private readonly Dictionary<TKey, LinkedListNode<KeyValuePair<TKey, TValue?>>> lookup = new Dictionary<TKey, LinkedListNode<KeyValuePair<TKey, TValue?>>>(capacity);
 	private readonly LinkedList<KeyValuePair<TKey, TValue?>> order = new();
-
-	public PcLruLinked(int capacity)
-	{
-		this.capacity = capacity;
-		lookup = new Dictionary<TKey, LinkedListNode<KeyValuePair<TKey, TValue?>>>(capacity);
-	}
 
 	// Verbatim copy of the netstandard2.1 FixedLruDictionary.GetOrAdd path, proposed for every TFM (O(1) move, node reuse => no allocation on hit)
 	public TValue GetOrAdd(TKey key, Func<TKey, TValue> valueFactory)
@@ -340,18 +322,12 @@ public class PcCopyCacheLookupBenchmarks
 }
 
 /// <summary>Self-contained model of the relevant CacheManagerBase members (same lock + same FixedLruDictionary/ConcurrentDictionary storage).</summary>
-public sealed class PcCacheManagerModel<TKey, TValue> where TKey : notnull
+public sealed class PcCacheManagerModel<TKey, TValue>(int limitedCacheSize, bool useLimitedCache) where TKey : notnull
 {
 	private readonly ReaderWriterLockSlim readWriteLock = new();
 	private readonly ConcurrentDictionary<TKey, TValue> cache = new();
-	private readonly FixedLruDictionary<TKey, TValue> limitedCache;
-	private readonly bool useLimitedCache;
-
-	public PcCacheManagerModel(int limitedCacheSize, bool useLimitedCache)
-	{
-		limitedCache = new FixedLruDictionary<TKey, TValue>(limitedCacheSize);
-		this.useLimitedCache = useLimitedCache;
-	}
+	private readonly FixedLruDictionary<TKey, TValue> limitedCache = new FixedLruDictionary<TKey, TValue>(limitedCacheSize);
+	private readonly bool useLimitedCache = useLimitedCache;
 
 	public bool IsUsingLimitedCache()
 	{
@@ -518,17 +494,11 @@ public class PcFifoGetOrAddContentionBenchmarks
 	}
 }
 
-public sealed class PcFifoOriginal<TKey, TValue> where TKey : notnull
+public sealed class PcFifoOriginal<TKey, TValue>(int capacity) where TKey : notnull
 {
 	private readonly ReaderWriterLockSlim readWriteLock = new();
-	private readonly int capacity;
-	private readonly OrderedDictionary<TKey, TValue?> dictionary;
-
-	public PcFifoOriginal(int capacity)
-	{
-		this.capacity = capacity;
-		dictionary = new OrderedDictionary<TKey, TValue?>(capacity);
-	}
+	private readonly int capacity = capacity;
+	private readonly OrderedDictionary<TKey, TValue?> dictionary = new OrderedDictionary<TKey, TValue?>(capacity);
 
 	// Verbatim copy of FixedFifoDictionary.GetOrAdd (net11 path)
 	public TValue GetOrAdd(TKey key, Func<TKey, TValue> valueFactory)
@@ -574,17 +544,11 @@ public sealed class PcFifoOriginal<TKey, TValue> where TKey : notnull
 	}
 }
 
-public sealed class PcFifoReadLock<TKey, TValue> where TKey : notnull
+public sealed class PcFifoReadLock<TKey, TValue>(int capacity) where TKey : notnull
 {
 	private readonly ReaderWriterLockSlim readWriteLock = new();
-	private readonly int capacity;
-	private readonly OrderedDictionary<TKey, TValue?> dictionary;
-
-	public PcFifoReadLock(int capacity)
-	{
-		this.capacity = capacity;
-		dictionary = new OrderedDictionary<TKey, TValue?>(capacity);
-	}
+	private readonly int capacity = capacity;
+	private readonly OrderedDictionary<TKey, TValue?> dictionary = new OrderedDictionary<TKey, TValue?>(capacity);
 
 	public TValue GetOrAdd(TKey key, Func<TKey, TValue> valueFactory)
 	{
@@ -1196,7 +1160,7 @@ public class PcBusinessDaysDateTimeBenchmarks
 	[GlobalSetup]
 	public void Setup()
 	{
-		System.Random random = new(7);
+		Random random = new(7);
 		for (int i = 0; i < Pairs; i++)
 		{
 			starts[i] = new DateTime(2020, 1, 1).AddDays(random.Next(0, 2000));
@@ -1241,7 +1205,7 @@ public class PcBusinessDaysDateOnlyBenchmarks
 	[GlobalSetup]
 	public void Setup()
 	{
-		System.Random random = new(7);
+		Random random = new(7);
 		for (int i = 0; i < Pairs; i++)
 		{
 			starts[i] = new DateOnly(2020, 1, 1).AddDays(random.Next(0, 2000));
@@ -2122,7 +2086,7 @@ public class PcReadStreamAsyncBenchmarks
 	public void Setup()
 	{
 		payload = new byte[PayloadSize];
-		new System.Random(3).NextBytes(payload);
+		new Random(3).NextBytes(payload);
 	}
 
 	[Benchmark(Baseline = true)]
@@ -2414,7 +2378,7 @@ public static class PcData
 
 	public static decimal[] CreateDecimals(int count)
 	{
-		System.Random random = new(5);
+		Random random = new(5);
 		decimal[] values = new decimal[count];
 		for (int i = 0; i < count; i++)
 		{
@@ -2425,7 +2389,7 @@ public static class PcData
 
 	public static int[] CreateInts(int count, int seed)
 	{
-		System.Random random = new(seed);
+		Random random = new(seed);
 		int[] values = new int[count];
 		for (int i = 0; i < count; i++)
 		{
@@ -2560,7 +2524,7 @@ public static class PcVerify
 			PcLruOriginal<int, string> original = new(capacity);
 			PcLruIndexed<int, string> indexed = new(capacity);
 			PcLruLinked<int, string> linked = new(capacity);
-			System.Random random = new(capacity);
+			Random random = new(capacity);
 			int factoryCalls = 0;
 			string Factory(int key)
 			{
@@ -2615,7 +2579,7 @@ public static class PcVerify
 		{
 			PcFifoOriginal<int, string> original = new(capacity);
 			PcFifoReadLock<int, string> readLock = new(capacity);
-			System.Random random = new(capacity);
+			Random random = new(capacity);
 			for (int i = 0; i < 2000; i++)
 			{
 				int key = random.Next(capacity * 2);
@@ -2722,7 +2686,7 @@ public static class PcVerify
 		holidays.Add(new DateTime(1999, 12, 31));
 		List<DateOnly> dateOnlyHolidays = holidays.ConvertAll(DateOnly.FromDateTime);
 
-		System.Random random = new(123);
+		Random random = new(123);
 		for (int i = 0; i < 20_000; i++)
 		{
 			DateTime start = new DateTime(2000, 1, 1).AddDays(random.Next(0, 12_000));
@@ -2784,7 +2748,7 @@ public static class PcVerify
 
 		Assert(PcIndexOfImpl.Original(covariant, "z", null) == PcIndexOfImpl.Optimized(covariant, "z", null), "IndexOf covariant array");
 		Assert(PcIndexOfImpl.Original(Enumerable.Range(0, 100), 99, null) == PcIndexOfImpl.Optimized(Enumerable.Range(0, 100), 99, null), "IndexOf range");
-		AssertSameException(() => PcIndexOfImpl.Original<string>(null!, "a", null), () => PcIndexOfImpl.Optimized<string>(null!, "a", null), "IndexOf null source");
+		AssertSameException(() => PcIndexOfImpl.Original(null!, "a", null), () => PcIndexOfImpl.Optimized(null!, "a", null), "IndexOf null source");
 	}
 
 	private static void VerifyGetCombinations()
@@ -2855,7 +2819,7 @@ public static class PcVerify
 	private static void VerifyCountingStream()
 	{
 		byte[] data = new byte[300];
-		new System.Random(9).NextBytes(data);
+		new Random(9).NextBytes(data);
 
 		using MemoryStream originalInner = new();
 		using MemoryStream optimizedInner = new();
@@ -2892,7 +2856,7 @@ public static class PcVerify
 #pragma warning disable CA2022 // Only the exception thrown after dispose is compared; the byte count is irrelevant
 		AssertSameException(() => original.Read(originalRead, 0, 1), () => optimized.Read(optimizedRead, 0, 1), "CountingStream Read after dispose");
 #pragma warning restore CA2022
-		AssertSameException(() => original.Flush(), () => optimized.Flush(), "CountingStream Flush after dispose");
+		AssertSameException(original.Flush, optimized.Flush, "CountingStream Flush after dispose");
 
 		using MemoryStream readOnlyInner = new(data, writable: false);
 		using PcOriginalCountingStream originalReadOnly = new(readOnlyInner);
@@ -2903,7 +2867,7 @@ public static class PcVerify
 	private static void VerifyReadStreamAsync()
 	{
 		byte[] payload = new byte[10_000];
-		new System.Random(1).NextBytes(payload);
+		new Random(1).NextBytes(payload);
 
 		Func<Stream>[] factories =
 		[

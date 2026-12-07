@@ -269,7 +269,7 @@ public sealed class ValibotSchemaGeneratorTests
 		MethodInfo method = typeof(ValibotSchemaGenerator).GetMethod("GetAttrErrorMessage", BindingFlags.NonPublic | BindingFlags.Static)
 			?? throw new InvalidOperationException("GetAttrErrorMessage method not found via reflection.");
 
-		ReinforcedTypings.Tests.TestModels.ListMaxLengthAttribute withMessage = new(5) { ErrorMessage = "boom" };
+		TestModels.ListMaxLengthAttribute withMessage = new(5) { ErrorMessage = "boom" };
 
 		string? result = (string?)method.Invoke(null, [withMessage]);
 
@@ -282,7 +282,7 @@ public sealed class ValibotSchemaGeneratorTests
 		MethodInfo method = typeof(ValibotSchemaGenerator).GetMethod("GetAttrErrorMessage", BindingFlags.NonPublic | BindingFlags.Static)
 			?? throw new InvalidOperationException("GetAttrErrorMessage method not found via reflection.");
 
-		ReinforcedTypings.Tests.TestModels.ListMaxLengthAttribute withoutMessage = new(5);
+		TestModels.ListMaxLengthAttribute withoutMessage = new(5);
 
 		string? result = (string?)method.Invoke(null, [withoutMessage]);
 
@@ -296,24 +296,6 @@ public sealed class ValibotSchemaGeneratorBehaviorTests
 
 	private static MethodInfo PrivateMethod(string name) => GeneratorType.GetMethod(name, BindingFlags.NonPublic | BindingFlags.Static)
 		?? throw new InvalidOperationException($"{name} was not found.");
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 	[Fact]
 	public void ValibotGenerator_CustomAttributesUseAlternateReflectedPropertyNames()

@@ -596,29 +596,6 @@ public sealed class MathHelpersTests
 
 public sealed class MathHelpersBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	private static DataTable CreateOneRowTable()
 	{
 		DataTable table = new();
@@ -713,7 +690,7 @@ public sealed class MathHelpersBehaviorTests
 	public void GetMedian_GenericOverloadRejectsNullAndEmpty()
 	{
 #if CORE_NATIVE_BUILD
-		Should.Throw<ArgumentException>(() => ((IEnumerable<short>?)null).GetMedian());
+		Should.Throw<ArgumentException>(() => ((IEnumerable<short>?)null)!.GetMedian());
 		Should.Throw<ArgumentException>(() => Array.Empty<short>().GetMedian());
 #endif
 	}
@@ -725,7 +702,7 @@ public sealed class MathHelpersBehaviorTests
 		long numerator = 0;
 		long denominator = 0;
 
-		MathHelpers.GreatestCommonDenominator(ref numerator, ref denominator, out long gcd);
+		GreatestCommonDenominator(ref numerator, ref denominator, out long gcd);
 
 		gcd.ShouldBe(0);
 		numerator.ShouldBe(0);
@@ -737,10 +714,10 @@ public sealed class MathHelpersBehaviorTests
 	public void GenerateRangeAndMedian_GenericOverloadsCoverOddAndEvenLengths()
 	{
 #if CORE_NATIVE_BUILD
-		MathHelpers.GenerateRange<short>(2, 4).ShouldBe(new short[] { 2, 3, 4 });
+		GenerateRange<short>(2, 4).ShouldBe(new short[] { 2, 3, 4 });
 		new short[] { 8, 2, 4 }.GetMedian().ShouldBe((short)4);
 		new short[] { 9, 1, 3, 7 }.GetMedian().ShouldBe((short)5);
-		Should.Throw<ArgumentException>(() => MathHelpers.GenerateRange<short>(2, 1));
+		Should.Throw<ArgumentException>(() => GenerateRange<short>(2, 1));
 #endif
 	}
 

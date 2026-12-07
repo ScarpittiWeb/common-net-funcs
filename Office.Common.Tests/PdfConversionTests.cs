@@ -1,5 +1,4 @@
-﻿using CommonNetFuncs.Office.Common;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Text;
 using xRetry.v3;
 using static CommonNetFuncs.Office.Common.PdfConversion;
@@ -1353,8 +1352,7 @@ public sealed class PdfConversionTests //: IDisposable
 	/// Returns a real executable that accepts any arguments and exits immediately with a non-zero exit code,
 	/// used to exercise the retry/throw paths in the conversion methods without requiring LibreOffice to fail.
 	/// </summary>
-	private static string FakeFailingExecutable =>
-		RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+	private static string FakeFailingExecutable => RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
 			? "where.exe"   // Windows: where.exe exits non-zero when the LibreOffice args are unrecognized patterns
 			: "/bin/false"; // Unix: always exits with code 1, ignores all arguments
 
@@ -1370,8 +1368,7 @@ public sealed class PdfConversionTests //: IDisposable
 		{
 			// Act - maxRetries=0 so the loop runs exactly once, hits ExitCode != 0, and throws at max retries
 #pragma warning disable S6966 // Awaitable method should be used
-			LibreOfficeFailedException ex = Should.Throw<LibreOfficeFailedException>(() =>
-				ConvertToPdf(FakeFailingExecutable, sourceFile, maxRetries: 0));
+			LibreOfficeFailedException ex = Should.Throw<LibreOfficeFailedException>(() => ConvertToPdf(FakeFailingExecutable, sourceFile, maxRetries: 0));
 #pragma warning restore S6966 // Awaitable method should be used
 
 			// Assert - the outer catch wraps the "LibreOffice has failed with {exitCode}" inner exception
@@ -1401,8 +1398,7 @@ public sealed class PdfConversionTests //: IDisposable
 			// Act - maxRetries=1 so i=0 triggers Console.WriteLine (i < maxRetries) and
 			// i=1 triggers the throw (i == maxRetries)
 #pragma warning disable S6966 // Awaitable method should be used
-			LibreOfficeFailedException ex = Should.Throw<LibreOfficeFailedException>(() =>
-				ConvertToPdf(FakeFailingExecutable, sourceFile, maxRetries: 1));
+			LibreOfficeFailedException ex = Should.Throw<LibreOfficeFailedException>(() => ConvertToPdf(FakeFailingExecutable, sourceFile, maxRetries: 1));
 #pragma warning restore S6966 // Awaitable method should be used
 
 			// Assert
@@ -1428,8 +1424,7 @@ public sealed class PdfConversionTests //: IDisposable
 		try
 		{
 			// Act - maxRetries=0: exits non-zero, throws at max retries (inner exception = "LibreOffice has failed with")
-			LibreOfficeFailedException ex = await Should.ThrowAsync<LibreOfficeFailedException>(() =>
-				ConvertToPdfAsync(FakeFailingExecutable, sourceFile, maxRetries: 0));
+			LibreOfficeFailedException ex = await Should.ThrowAsync<LibreOfficeFailedException>(() => ConvertToPdfAsync(FakeFailingExecutable, sourceFile, maxRetries: 0));
 
 			// Assert
 			ex.Message.ShouldContain("Failed to run LibreOffice!");
@@ -1456,8 +1451,7 @@ public sealed class PdfConversionTests //: IDisposable
 		try
 		{
 			// Act - maxRetries=1: i=0 triggers Console.WriteLine, i=1 triggers the throw
-			LibreOfficeFailedException ex = await Should.ThrowAsync<LibreOfficeFailedException>(() =>
-				ConvertToPdfAsync(FakeFailingExecutable, sourceFile, maxRetries: 1));
+			LibreOfficeFailedException ex = await Should.ThrowAsync<LibreOfficeFailedException>(() => ConvertToPdfAsync(FakeFailingExecutable, sourceFile, maxRetries: 1));
 
 			// Assert
 			ex.Message.ShouldContain("Failed to run LibreOffice!");
@@ -1515,10 +1509,6 @@ public sealed class PdfConversionTests //: IDisposable
 
 public sealed class PdfConversionBehaviorTests
 {
-
-
-
-
 	private static string CreateWorkDirectory()
 	{
 		string path = Combine(GetTempPath(), $"office_fake_{Guid.NewGuid():N}");
@@ -1539,17 +1529,13 @@ public sealed class PdfConversionBehaviorTests
 		if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 		{
 			executable = Combine(directory, "fake-soffice.cmd");
-			string writePdf = createPdf
-				? "for %%F in (\"%~3\") do > \"%~5\\%%~nF.pdf\" echo fake pdf"
-				: "rem no pdf intentionally";
+			string writePdf = createPdf ? "for %%F in (\"%~3\") do > \"%~5\\%%~nF.pdf\" echo fake pdf" : "rem no pdf intentionally";
 			File.WriteAllText(executable, $"@echo off\r\n{writePdf}\r\n@exit /b {exitCode}\r\n", Encoding.ASCII);
 		}
 		else
 		{
 			executable = Combine(directory, "fake-soffice.sh");
-			string writePdf = createPdf
-				? "name=\"${3##*/}\"; name=\"${name%.*}\"; printf 'fake pdf' > \"$5/$name.pdf\""
-				: ":";
+			string writePdf = createPdf ? "name=\"${3##*/}\"; name=\"${name%.*}\"; printf 'fake pdf' > \"$5/$name.pdf\"" : ":";
 			File.WriteAllText(executable, $"#!/bin/sh\n{writePdf}\nexit {exitCode}\n", Encoding.ASCII);
 			File.SetUnixFileMode(executable, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
 		}
@@ -1565,8 +1551,7 @@ public sealed class PdfConversionBehaviorTests
 
 		try
 		{
-			PdfConversion.ConvertToPdf(executable, source, work, maxRetries: 0);
-
+			ConvertToPdf(executable, source, work, maxRetries: 0);
 			File.Exists(Combine(work, "source.pdf")).ShouldBeFalse();
 		}
 		finally
@@ -1586,12 +1571,7 @@ public sealed class PdfConversionBehaviorTests
 
 		try
 		{
-			await PdfConversion.ConvertToPdfAsync(
-				executable,
-				source,
-				work,
-				maxRetries: 0,
-				overwriteExistingFile: true);
+			await ConvertToPdfAsync(executable, source, work, maxRetries: 0, overwriteExistingFile: true);
 
 			File.ReadAllText(output).Trim().ShouldBe("fake pdf");
 		}
@@ -1612,8 +1592,7 @@ public sealed class PdfConversionBehaviorTests
 
 		try
 		{
-			PdfConversion.LibreOfficeFailedException exception = Should.Throw<PdfConversion.LibreOfficeFailedException>(() =>
-				PdfConversion.ConvertToPdf(executable, source, work, maxRetries: 0, overwriteExistingFile: false));
+			LibreOfficeFailedException exception = Should.Throw<LibreOfficeFailedException>(() => ConvertToPdf(executable, source, work, maxRetries: 0, overwriteExistingFile: false));
 
 			exception.InnerException.ShouldBeOfType<IOException>();
 			File.ReadAllText(output).ShouldBe("old");
@@ -1633,8 +1612,7 @@ public sealed class PdfConversionBehaviorTests
 
 		try
 		{
-			PdfConversion.LibreOfficeFailedException exception = Should.Throw<PdfConversion.LibreOfficeFailedException>(() =>
-				PdfConversion.ConvertToPdf(executable, source, work, maxRetries: 2));
+			LibreOfficeFailedException exception = Should.Throw<LibreOfficeFailedException>(() => ConvertToPdf(executable, source, work, maxRetries: 2));
 
 			exception.InnerException?.Message.ShouldBe("LibreOffice has failed with 7");
 		}

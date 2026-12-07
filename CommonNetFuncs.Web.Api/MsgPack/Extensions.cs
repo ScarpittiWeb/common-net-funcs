@@ -14,10 +14,10 @@ public static class Extensions
 	/// <param name="app">The application builder.</param>
 	/// <param name="options">
 	/// MsgPack serializer options used when converting the request body from MsgPack to JSON.
-	/// Defaults to <see cref="MessagePackSerializer.DefaultOptions"/> when <see langword="null"/>.
+	/// Defaults to <see cref="MessagePackSerializerOptions.Default"/> when <see langword="null"/>.
 	/// </param>
 	public static IApplicationBuilder UseMsgPackRequestBody(this IApplicationBuilder app, MessagePackSerializerOptions? options = null)
-		=> app.UseMiddleware<MsgPackRequestMiddleware>(options ?? MessagePackSerializerOptions.Standard);
+		=> app.UseMiddleware<MsgPackRequestMiddleware>(options ?? MessagePackSerializerOptions.Default);
 
 	/// <summary>
 	/// Attaches <see cref="MsgPackOutputFilter"/> to an endpoint or route group so
@@ -26,9 +26,9 @@ public static class Extensions
 	/// </summary>
 	/// <param name="builder">The endpoint or group builder to extend.</param>
 	/// <param name="options">
-	/// MsgPack serializer options.  Defaults to <see cref="MessagePackSerializerOptions.Standard"/>
+	/// MsgPack serializer options.  Defaults to <see cref="MessagePackSerializerOptions.Default"/>
 	/// when <see langword="null"/>.
 	/// </param>
 	public static TBuilder WithMsgPackOutput<TBuilder>(this TBuilder builder, MessagePackSerializerOptions? options = null) where TBuilder : IEndpointConventionBuilder
-		=> builder.AddEndpointFilter(new MsgPackOutputFilter(options ?? MessagePackSerializerOptions.Standard));
+		=> builder.AddEndpointFilter(new MsgPackOutputFilter(options ?? MessagePackSerializerOptions.Default));
 }

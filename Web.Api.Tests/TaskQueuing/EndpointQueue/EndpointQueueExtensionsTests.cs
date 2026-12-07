@@ -478,18 +478,6 @@ public class EndpointQueueExtensionsTests
 
 public sealed class EndpointQueueExtensionsDefaultBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
-
 	private static async Task<WebApplication> CreateApp(Action<WebApplication> configure)
 	{
 		WebApplicationBuilder builder = WebApplication.CreateBuilder();
@@ -516,25 +504,17 @@ public sealed class EndpointQueueExtensionsDefaultBehaviorTests
 		ControllerBase controller = new CoverageController();
 		Mock<IEndpointQueueService> service = new();
 		using CancellationTokenSource requestAbort = new();
-		DefaultHttpContext httpContext = new();
-		httpContext.RequestAborted = requestAbort.Token;
+		DefaultHttpContext httpContext = new()
+		{
+			RequestAborted = requestAbort.Token
+		};
 		controller.ControllerContext = new ControllerContext
 		{
 			HttpContext = httpContext,
 			ActionDescriptor = new ControllerActionDescriptor { ActionName = "Run" }
 		};
-		service.Setup(x => x.ExecuteAsync(
-				"Coverage.Run",
-				It.IsAny<Func<CancellationToken, Task<int>>>(),
-				It.IsAny<BoundedChannelOptions>(),
-				requestAbort.Token))
-			.ReturnsAsync(11);
-		service.Setup(x => x.ExecuteAsync(
-				"Coverage.Run",
-				It.IsAny<Func<CancellationToken, Task<int>>>(),
-				It.IsAny<UnboundedChannelOptions>(),
-				requestAbort.Token))
-			.ReturnsAsync(12);
+		service.Setup(x => x.ExecuteAsync("Coverage.Run", It.IsAny<Func<CancellationToken, Task<int>>>(), It.IsAny<BoundedChannelOptions>(), requestAbort.Token)).ReturnsAsync(11);
+		service.Setup(x => x.ExecuteAsync("Coverage.Run", It.IsAny<Func<CancellationToken, Task<int>>>(), It.IsAny<UnboundedChannelOptions>(), requestAbort.Token)).ReturnsAsync(12);
 
 		int bounded = await controller.ExecuteQueuedAsync(service.Object, _ => Task.FromResult(0), new BoundedChannelOptions(1));
 		int unbounded = await controller.ExecuteQueuedAsync(service.Object, _ => Task.FromResult(0), new UnboundedChannelOptions());

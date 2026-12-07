@@ -56,8 +56,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -81,8 +80,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.BadRequest)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 1));
 
@@ -111,7 +109,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 		};
 
 		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.ReturnsNextFromSequence(Task.FromResult(failedResponse), Task.FromResult(successResponse));
+			.ReturnsNextFromSequence(Task.FromResult(failedResponse), Task.FromResult(successResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 2, RetryDelay: 10));
 
@@ -121,8 +119,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 		// Assert
 		result.ShouldNotBeNull();
 		result.Id.ShouldBe(1);
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.MustHaveHappened(2, Times.Exactly);
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).MustHaveHappened(2, Times.Exactly);
 	}
 
 	[Fact]
@@ -135,8 +132,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", UseBearerToken: true, BearerToken: "test-token");
 
@@ -145,8 +141,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 
 		// Assert
 		result.ShouldNotBeNull();
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(
-				A<RequestOptions<TestModel>>.That.Matches(r => r.BearerToken == "test-token"), A<CancellationToken>._))
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>.That.Matches(r => r.BearerToken == "test-token"), A<CancellationToken>._))
 				.MustHaveHappenedOnceExactly();
 	}
 
@@ -166,19 +161,16 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
-		RestHelperOptions options = new("test-endpoint", "TestApi", UseBearerToken: true,
-				ResilienceOptions: new ResilienceOptions(GetBearerTokenFunc: getBearerTokenFunc));
+		RestHelperOptions options = new("test-endpoint", "TestApi", UseBearerToken: true, ResilienceOptions: new ResilienceOptions(GetBearerTokenFunc: getBearerTokenFunc));
 
 		// Act
 		TestModel? result = await wrapper.Get<TestModel>(options, Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(
-				A<RequestOptions<TestModel>>.That.Matches(r => r.BearerToken == expectedToken), A<CancellationToken>._))
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>.That.Matches(r => r.BearerToken == expectedToken), A<CancellationToken>._))
 				.MustHaveHappenedOnceExactly();
 	}
 
@@ -212,8 +204,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
 				.ReturnsNextFromSequence(Task.FromResult(unauthorizedResponse), Task.FromResult(successResponse));
 
-		RestHelperOptions options = new("test-endpoint", "TestApi", UseBearerToken: true,
-				ResilienceOptions: new ResilienceOptions(MaxRetry: 2, RetryDelay: 10, GetBearerTokenFunc: getBearerTokenFunc));
+		RestHelperOptions options = new("test-endpoint", "TestApi", UseBearerToken: true, ResilienceOptions: new ResilienceOptions(MaxRetry: 2, RetryDelay: 10, GetBearerTokenFunc: getBearerTokenFunc));
 
 		// Act
 		TestModel? result = await wrapper.Get<TestModel>(options, Current.CancellationToken);
@@ -227,8 +218,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	public async Task Get_ShouldThrowHttpRequestException_OnException()
 	{
 		// Arrange
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Throws(new InvalidOperationException("Test exception"));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Throws(new InvalidOperationException("Test exception"));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -246,8 +236,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: null);
 
@@ -279,8 +268,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-			.Returns(Task.FromResult(streamingResponse));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(streamingResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -307,8 +295,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-			.Returns(Task.FromResult(streamingResponse));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(streamingResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", CompressionOptions: new CompressionOptions(UseMemPack: true));
 
@@ -321,8 +308,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 		// Assert
 		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(
 				A<RequestOptions<TestModel>>.That.Matches(r => r.HttpHeaders != null && r.HttpHeaders["Content-Type"] == MemPack && r.HttpHeaders["Accept"] == MemPack),
-				A<CancellationToken>._))
-			.MustHaveHappenedOnceExactly();
+				A<CancellationToken>._)).MustHaveHappenedOnceExactly();
 	}
 
 	[RetryFact(3)]
@@ -335,8 +321,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-			.Returns(Task.FromResult(streamingResponse));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(streamingResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", CompressionOptions: new CompressionOptions(UseMsgPack: true));
 
@@ -349,8 +334,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 		// Assert
 		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(
 				A<RequestOptions<TestModel>>.That.Matches(r => r.HttpHeaders != null && r.HttpHeaders["Content-Type"] == MsgPack && r.HttpHeaders["Accept"] == MsgPack),
-				A<CancellationToken>._))
-			.MustHaveHappenedOnceExactly();
+				A<CancellationToken>._)).MustHaveHappenedOnceExactly();
 	}
 
 	[Fact]
@@ -363,8 +347,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.BadRequest)
 		};
 
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-			.Returns(Task.FromResult(streamingResponse));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(streamingResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 1));
 
@@ -383,8 +366,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	public async Task GetStreaming_ShouldThrowHttpRequestException_OnException()
 	{
 		// Arrange
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Throws(new InvalidOperationException("Test exception"));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Throws(new InvalidOperationException("Test exception"));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -414,8 +396,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-			.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -439,8 +420,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.BadRequest)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-			.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 1));
 
@@ -456,13 +436,12 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	{
 		// Arrange
 		TestModel postObject = new() { Id = 1, Name = "Test" };
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-			.Throws(new InvalidOperationException("Test exception"));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Throws(new InvalidOperationException("Test exception"));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
 		// Act & Assert
-		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.PostRequest(options, postObject));
+		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.PostRequest(options, postObject, Current.CancellationToken));
 	}
 
 	#endregion
@@ -486,8 +465,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(streamingResponse));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(streamingResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -515,8 +493,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(streamingResponse));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(streamingResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", CompressionOptions: new CompressionOptions(UseMemPack: true));
 
@@ -565,15 +542,14 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	{
 		// Arrange
 		TestModel postObject = new() { Id = 1, Name = "Test" };
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Throws(new InvalidOperationException("Test exception"));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Throws(new InvalidOperationException("Test exception"));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
 		// Act & Assert
 		await Should.ThrowAsync<HttpRequestException>(async () =>
 		{
-			await foreach (TestModel? item in wrapper.PostRequestStreaming(options, postObject))
+			await foreach (TestModel? item in wrapper.PostRequestStreaming(options, postObject, Current.CancellationToken))
 			{
 				// Should not reach here
 			}
@@ -596,8 +572,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -620,8 +595,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.BadRequest)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 1));
 
@@ -637,13 +611,12 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	{
 		// Arrange
 		TestModel postObject = new() { Id = 1, Name = "Test" };
-		A.CallTo(() => fakeRestClient.RestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Throws(new InvalidOperationException("Test exception"));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Throws(new InvalidOperationException("Test exception"));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
 		// Act & Assert
-		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.GenericPostRequest<string, TestModel>(options, postObject));
+		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.GenericPostRequest<string, TestModel>(options, postObject, Current.CancellationToken));
 	}
 
 	#endregion
@@ -663,8 +636,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(streamingResponse));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(streamingResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -692,8 +664,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(streamingResponse));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(streamingResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", CompressionOptions: new CompressionOptions(UseMsgPack: true));
 
@@ -706,8 +677,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 		// Assert
 		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<string, TestModel>(
 				A<RequestOptions<TestModel>>.That.Matches(r => r.HttpHeaders != null && r.HttpHeaders["Content-Type"] == MsgPack && r.HttpHeaders["Accept"] == MsgPack),
-				A<CancellationToken>._))
-			.MustHaveHappenedOnceExactly();
+				A<CancellationToken>._)).MustHaveHappenedOnceExactly();
 	}
 
 	[Fact]
@@ -721,8 +691,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.BadRequest)
 		};
 
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(streamingResponse));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(streamingResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 1));
 
@@ -742,15 +711,14 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	{
 		// Arrange
 		TestModel postObject = new() { Id = 1, Name = "Test" };
-		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Throws(new InvalidOperationException("Test exception"));
+		A.CallTo(() => fakeRestClient.StreamingRestObjectRequest<string, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Throws(new InvalidOperationException("Test exception"));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
 		// Act & Assert
 		await Should.ThrowAsync<HttpRequestException>(async () =>
 		{
-			await foreach (string? item in wrapper.GenericPostRequestStreaming<string, TestModel>(options, postObject))
+			await foreach (string? item in wrapper.GenericPostRequestStreaming<string, TestModel>(options, postObject, Current.CancellationToken))
 			{
 				// Should not reach here
 			}
@@ -796,8 +764,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.BadRequest)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<string?, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<string?, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 1));
 
@@ -813,13 +780,12 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	{
 		// Arrange
 		TestModel postObject = new() { Id = 1, Name = "Test" };
-		A.CallTo(() => fakeRestClient.RestObjectRequest<string?, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Throws(new InvalidOperationException("Test exception"));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<string?, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Throws(new InvalidOperationException("Test exception"));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
 		// Act & Assert
-		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.StringPostRequest(options, postObject));
+		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.StringPostRequest(options, postObject, Current.CancellationToken));
 	}
 
 	#endregion
@@ -838,8 +804,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -865,8 +830,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 		// Assert
 		result.ShouldNotBeNull();
 		result.ShouldBe(model);
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.MustNotHaveHappened();
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).MustNotHaveHappened();
 	}
 
 	[Fact]
@@ -881,8 +845,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.BadRequest)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 1));
 
@@ -899,13 +862,12 @@ public sealed class RestHelpersWrapperTests : IDisposable
 		// Arrange
 		TestModel oldModel = new() { Id = 1, Name = "Old" };
 		TestModel newModel = new() { Id = 1, Name = "New" };
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Throws(new InvalidOperationException("Test exception"));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Throws(new InvalidOperationException("Test exception"));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
 		// Act & Assert
-		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.PatchRequest(options, newModel, oldModel));
+		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.PatchRequest(options, newModel, oldModel, Current.CancellationToken));
 	}
 
 	#endregion
@@ -948,8 +910,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.BadRequest)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 1));
 
@@ -965,13 +926,12 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	{
 		// Arrange
 		TestModel replacementModel = new() { Id = 1, Name = "Updated" };
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Throws(new InvalidOperationException("Test exception"));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Throws(new InvalidOperationException("Test exception"));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
 		// Act & Assert
-		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.PutRequest(options, replacementModel));
+		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.PutRequest(options, replacementModel, Current.CancellationToken));
 	}
 
 	#endregion
@@ -989,8 +949,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -1012,8 +971,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.BadRequest)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 1));
 
@@ -1028,13 +986,12 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	public async Task DeleteRequest_ShouldThrowHttpRequestException_OnException()
 	{
 		// Arrange
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Throws(new InvalidOperationException("Test exception"));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Throws(new InvalidOperationException("Test exception"));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
 		// Act & Assert
-		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.DeleteRequest<TestModel>(options));
+		await Should.ThrowAsync<HttpRequestException>(async () => await wrapper.DeleteRequest<TestModel>(options, Current.CancellationToken));
 	}
 
 	#endregion
@@ -1068,8 +1025,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -1094,8 +1050,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi");
 
@@ -1120,8 +1075,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.InternalServerError)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-			.Returns(Task.FromResult(failedResponse));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(failedResponse));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(MaxRetry: 3, RetryDelay: 10));
 
@@ -1130,8 +1084,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 
 		// Assert
 		result.ShouldBeNull();
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-			.MustHaveHappened(3, Times.Exactly);
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).MustHaveHappened(3, Times.Exactly);
 	}
 
 	[Fact]
@@ -1163,8 +1116,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 
 		// Assert
 		result.ShouldNotBeNull();
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-			.MustHaveHappened(2, Times.Exactly);
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).MustHaveHappened(2, Times.Exactly);
 	}
 
 	#endregion
@@ -1176,7 +1128,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	{
 		// Arrange - wrapper has no default config
 		JsonSerializerOptions originalJsonOptions = new();
-		MessagePackSerializerOptions originalMessagePackOptions = MessagePackSerializerOptions.Standard;
+		MessagePackSerializerOptions originalMessagePackOptions = MessagePackSerializerOptions.Default;
 		CompressionOptions originalCompressionOptions = new();
 
 		RestObject<TestModel> restObject = new()
@@ -1185,13 +1137,9 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
 
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
-		RestHelperOptions options = new("test-endpoint", "TestApi",
-				JsonSerializerOptions: originalJsonOptions,
-				MessagePackSerializerOptions: originalMessagePackOptions,
-				CompressionOptions: originalCompressionOptions);
+		RestHelperOptions options = new("test-endpoint", "TestApi", JsonSerializerOptions: originalJsonOptions, MessagePackSerializerOptions: originalMessagePackOptions, CompressionOptions: originalCompressionOptions);
 
 		// Act
 		await wrapper.Get<TestModel>(options, Current.CancellationToken);
@@ -1218,8 +1166,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi"); // ResilienceOptions is null
 
@@ -1250,8 +1197,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi"); // No GetBearerTokenFunc
 
@@ -1286,11 +1232,9 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
-		RestHelperOptions options = new("test-endpoint", "TestApi",
-				ResilienceOptions: new ResilienceOptions(GetBearerTokenFunc: optionsFunc));
+		RestHelperOptions options = new("test-endpoint", "TestApi", ResilienceOptions: new ResilienceOptions(GetBearerTokenFunc: optionsFunc));
 
 		// Act
 		await wrapperWithDefaults.Get<TestModel>(options, Current.CancellationToken);
@@ -1320,8 +1264,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi"); // UseBearerToken defaults to false
 
@@ -1330,8 +1273,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 
 		// Assert - UseBearerToken was overridden to true by the default config
 		options.UseBearerToken.ShouldBeTrue();
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(
-				A<RequestOptions<TestModel>>.That.Matches(r => r.BearerToken == "some-token"), A<CancellationToken>._))
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>.That.Matches(r => r.BearerToken == "some-token"), A<CancellationToken>._))
 				.MustHaveHappenedOnceExactly();
 	}
 
@@ -1353,8 +1295,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi"); // UseBearerToken = false
 
@@ -1385,8 +1326,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi"); // JsonSerializerOptions is null
 
@@ -1418,8 +1358,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", JsonSerializerOptions: optionsJsonOptions);
 
@@ -1434,7 +1373,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	public async Task FillDefaultOptions_ShouldFillMessagePackSerializerOptions_WhenNotSetOnOptions()
 	{
 		// Arrange
-		MessagePackSerializerOptions defaultMessagePackSerializerOptions = MessagePackSerializerOptions.Standard;
+		MessagePackSerializerOptions defaultMessagePackSerializerOptions = MessagePackSerializerOptions.Default;
 
 		IRestClientFactory localFactory = A.Fake<IRestClientFactory>();
 		IRestClient localClient = A.Fake<IRestClient>();
@@ -1450,8 +1389,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi"); // MessagePackSerializerOptions is null
 
@@ -1466,8 +1404,8 @@ public sealed class RestHelpersWrapperTests : IDisposable
 	public async Task FillDefaultOptions_ShouldNotOverrideMessagePackSerializerOptions_WhenAlreadySetOnOptions()
 	{
 		// Arrange
-		MessagePackSerializerOptions defaultMessagePackSerializerOptions = MessagePackSerializerOptions.Standard;
-		MessagePackSerializerOptions optionsMessagePackSerializerOptions = MessagePackSerializerOptions.Standard;
+		MessagePackSerializerOptions defaultMessagePackSerializerOptions = MessagePackSerializerOptions.Default;
+		MessagePackSerializerOptions optionsMessagePackSerializerOptions = MessagePackSerializerOptions.Default;
 
 		IRestClientFactory localFactory = A.Fake<IRestClientFactory>();
 		IRestClient localClient = A.Fake<IRestClient>();
@@ -1483,8 +1421,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", MessagePackSerializerOptions: optionsMessagePackSerializerOptions);
 
@@ -1515,8 +1452,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi"); // CompressionOptions is null
 
@@ -1548,8 +1484,7 @@ public sealed class RestHelpersWrapperTests : IDisposable
 			Result = new TestModel { Id = 1 },
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._))
-				.Returns(Task.FromResult(restObject));
+		A.CallTo(() => localClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>._, A<CancellationToken>._)).Returns(Task.FromResult(restObject));
 
 		RestHelperOptions options = new("test-endpoint", "TestApi", CompressionOptions: optionsCompressionOptions);
 
@@ -1588,10 +1523,8 @@ public sealed class RestHelpersWrapperTests : IDisposable
 
 		// Assert
 		result.ShouldNotBeNull();
-		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(
-			A<RequestOptions<TestModel>>.That.Matches(r => r.HttpHeaders != null && r.HttpHeaders.ContainsKey("X-Custom-Header")),
-			A<CancellationToken>._)
-		).MustHaveHappenedOnceExactly();
+		A.CallTo(() => fakeRestClient.RestObjectRequest<TestModel, TestModel>(A<RequestOptions<TestModel>>.That.Matches(r => r.HttpHeaders != null && r.HttpHeaders.ContainsKey("X-Custom-Header")),
+			A<CancellationToken>._)).MustHaveHappenedOnceExactly();
 	}
 
 	#endregion
@@ -1599,11 +1532,6 @@ public sealed class RestHelpersWrapperTests : IDisposable
 
 public sealed class RestHelpersWrapperBehaviorTests
 {
-
-
-
-
-
 	private static (IRestClientFactory Factory, IRestClient Client) CreateFakes()
 	{
 		IRestClientFactory factory = A.Fake<IRestClientFactory>();
@@ -1613,9 +1541,7 @@ public sealed class RestHelpersWrapperBehaviorTests
 		return (factory, client);
 	}
 
-	private static RestHelperOptions OptionsWithZeroAttempts() =>
-		new("zero-attempts", "coverage-api",
-			ResilienceOptions: new ResilienceOptions(MaxRetry: 0, RetryDelay: 1, UseJitter: false));
+	private static RestHelperOptions OptionsWithZeroAttempts() => new("zero-attempts", "coverage-api", ResilienceOptions: new ResilienceOptions(MaxRetry: 0, RetryDelay: 1, UseJitter: false));
 
 	private static async Task<List<T?>> Collect<T>(IAsyncEnumerable<T?> source)
 	{
@@ -1688,15 +1614,10 @@ public sealed class RestHelpersWrapperBehaviorTests
 			Result = expected,
 			Response = new HttpResponseMessage(HttpStatusCode.OK)
 		};
-		A.CallTo(() => client.RestObjectRequest<WrapperResult, WrapperModel>(
-				A<RequestOptions<WrapperModel>>._, A<CancellationToken>._))
-			.Returns(response);
+		A.CallTo(() => client.RestObjectRequest<WrapperResult, WrapperModel>(A<RequestOptions<WrapperModel>>._, A<CancellationToken>._)).Returns(response);
 		RestHelpersWrapper wrapper = new(factory);
 		using CancellationTokenSource source = new();
-		RestHelperOptions options = new(
-			"/v1/items?mode=exact",
-			"coverage-api",
-			HttpHeaders: new Dictionary<string, string> { ["X-Exact"] = "yes" },
+		RestHelperOptions options = new("/v1/items?mode=exact", "coverage-api", HttpHeaders: new Dictionary<string, string> { ["X-Exact"] = "yes" },
 			ResilienceOptions: new ResilienceOptions(MaxRetry: 1, TimeoutValue: 17, RetryDelay: 1, UseJitter: false));
 
 		WrapperResult? result = await wrapper.GenericPostRequest<WrapperResult, WrapperModel>(options, body, source.Token);
@@ -1721,21 +1642,15 @@ public sealed class RestHelpersWrapperBehaviorTests
 			Result = null,
 			Response = new HttpResponseMessage(HttpStatusCode.BadGateway)
 		};
-		A.CallTo(() => client.StreamingRestObjectRequest<WrapperModel, WrapperModel>(
-				A<RequestOptions<WrapperModel>>._, A<CancellationToken>._))
-			.Returns(noStream);
+		A.CallTo(() => client.StreamingRestObjectRequest<WrapperModel, WrapperModel>(A<RequestOptions<WrapperModel>>._, A<CancellationToken>._)).Returns(noStream);
 		RestHelpersWrapper wrapper = new(factory);
-		RestHelperOptions options = new("stream", "coverage-api",
-			ResilienceOptions: new ResilienceOptions(MaxRetry: 1, RetryDelay: 1, UseJitter: false,
-				ShouldRetryByStatusFunc: _ => false));
+		RestHelperOptions options = new("stream", "coverage-api", ResilienceOptions: new ResilienceOptions(MaxRetry: 1, RetryDelay: 1, UseJitter: false, ShouldRetryByStatusFunc: _ => false));
 
 		(await Collect(wrapper.GetStreaming<WrapperModel>(options, Current.CancellationToken))).ShouldBeEmpty();
 		(await Collect(wrapper.PostRequestStreaming(options, new WrapperModel(), Current.CancellationToken))).ShouldBeEmpty();
 		(await Collect(wrapper.GenericPostRequestStreaming<WrapperModel, WrapperModel>(options, new WrapperModel(), Current.CancellationToken))).ShouldBeEmpty();
 
-		A.CallTo(() => client.StreamingRestObjectRequest<WrapperModel, WrapperModel>(
-				A<RequestOptions<WrapperModel>>._, A<CancellationToken>._))
-			.MustHaveHappened(3, Times.Exactly);
+		A.CallTo(() => client.StreamingRestObjectRequest<WrapperModel, WrapperModel>(A<RequestOptions<WrapperModel>>._, A<CancellationToken>._)).MustHaveHappened(3, Times.Exactly);
 	}
 
 	[Fact]
@@ -1743,15 +1658,11 @@ public sealed class RestHelpersWrapperBehaviorTests
 	{
 		(IRestClientFactory factory, IRestClient client) = CreateFakes();
 		StreamingRestObject<WrapperModel> noResponse = new() { Result = null, Response = null };
-		A.CallTo(() => client.StreamingRestObjectRequest<WrapperModel, WrapperModel>(
-				A<RequestOptions<WrapperModel>>._, A<CancellationToken>._))
-			.Returns(noResponse);
+		A.CallTo(() => client.StreamingRestObjectRequest<WrapperModel, WrapperModel>(A<RequestOptions<WrapperModel>>._, A<CancellationToken>._)).Returns(noResponse);
 		RestHelpersWrapper wrapper = new(factory);
-		RestHelperOptions options = new("stream", "coverage-api",
-			ResilienceOptions: new ResilienceOptions(MaxRetry: 1, RetryDelay: 1, UseJitter: false));
+		RestHelperOptions options = new("stream", "coverage-api", ResilienceOptions: new ResilienceOptions(MaxRetry: 1, RetryDelay: 1, UseJitter: false));
 
-		List<WrapperModel?> result = await Collect(wrapper.GenericPostRequestStreaming<WrapperModel, WrapperModel>(
-			options, new WrapperModel(), Current.CancellationToken));
+		List<WrapperModel?> result = await Collect(wrapper.GenericPostRequestStreaming<WrapperModel, WrapperModel>(options, new WrapperModel(), Current.CancellationToken));
 
 		result.ShouldBeEmpty();
 	}

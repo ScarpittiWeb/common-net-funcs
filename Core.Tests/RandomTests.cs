@@ -3,7 +3,6 @@ using System.Reflection;
 using static CommonNetFuncs.Core.MathHelpers;
 using static CommonNetFuncs.Core.Random;
 using static Xunit.TestContext;
-using RandomHelpers = CommonNetFuncs.Core.Random;
 
 namespace Core.Tests;
 
@@ -774,7 +773,7 @@ public sealed class RandomTests
 	[InlineData(1, 100)]
 	public void GetRepeatableRandomInt_WithRangeAndRnd_ReturnsNumberInRange(int minValue, int maxValue)
 	{
-		System.Random rnd = new(42);
+		Random rnd = new(42);
 		int result = GetRepeatableRandomInt(minValue, maxValue, rnd);
 		result.ShouldBeGreaterThanOrEqualTo(minValue);
 		result.ShouldBeLessThan(maxValue);
@@ -786,8 +785,8 @@ public sealed class RandomTests
 	[InlineData(1, 100)]
 	public void GetRepeatableRandomInt_WithRangeAndRnd_IsRepeatable(int minValue, int maxValue)
 	{
-		System.Random rnd1 = new(42);
-		System.Random rnd2 = new(42);
+		Random rnd1 = new(42);
+		Random rnd2 = new(42);
 		int result1 = GetRepeatableRandomInt(minValue, maxValue, rnd1);
 		int result2 = GetRepeatableRandomInt(minValue, maxValue, rnd2);
 		result1.ShouldBe(result2);
@@ -798,7 +797,7 @@ public sealed class RandomTests
 	[InlineData(100, 100)]
 	public void GetRepeatableRandomInt_WithRangeAndRnd_WhenMinEqualsMax_ReturnsMinValue(int minValue, int maxValue)
 	{
-		int result = GetRepeatableRandomInt(minValue, maxValue, new System.Random(1));
+		int result = GetRepeatableRandomInt(minValue, maxValue, new Random(1));
 		result.ShouldBe(minValue);
 	}
 
@@ -807,14 +806,14 @@ public sealed class RandomTests
 	[InlineData(-1)]
 	public void GetRepeatableRandomInt_WithRangeAndRnd_WhenMaxValueInvalid_ThrowsException(int maxValue)
 	{
-		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomInt(0, maxValue, new System.Random(1)));
+		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomInt(0, maxValue, new Random(1)));
 		exception.ParamName.ShouldBe("maxValue");
 	}
 
 	[Fact]
 	public void GetRepeatableRandomInt_WithRangeAndRnd_WhenMinValueGreaterThanMaxValue_ThrowsException()
 	{
-		ArgumentException exception = Should.Throw<ArgumentException>(() => GetRepeatableRandomInt(10, 5, new System.Random(1)));
+		ArgumentException exception = Should.Throw<ArgumentException>(() => GetRepeatableRandomInt(10, 5, new Random(1)));
 		exception.Message.ShouldContain("minValue must be less than or equal to maxValue");
 		exception.ParamName.ShouldBe("minValue");
 	}
@@ -844,7 +843,7 @@ public sealed class RandomTests
 	[InlineData(100)]
 	public void GetRepeatableRandomInt_WithMaxValueAndRnd_ReturnsInRange(int maxValue)
 	{
-		int result = GetRepeatableRandomInt(maxValue, new System.Random(42));
+		int result = GetRepeatableRandomInt(maxValue, new Random(42));
 		result.ShouldBeGreaterThanOrEqualTo(0);
 		result.ShouldBeLessThan(maxValue);
 	}
@@ -854,8 +853,8 @@ public sealed class RandomTests
 	[InlineData(100)]
 	public void GetRepeatableRandomInt_WithMaxValueAndRnd_IsRepeatable(int maxValue)
 	{
-		int result1 = GetRepeatableRandomInt(maxValue, new System.Random(42));
-		int result2 = GetRepeatableRandomInt(maxValue, new System.Random(42));
+		int result1 = GetRepeatableRandomInt(maxValue, new Random(42));
+		int result2 = GetRepeatableRandomInt(maxValue, new Random(42));
 		result1.ShouldBe(result2);
 	}
 
@@ -878,7 +877,7 @@ public sealed class RandomTests
 	[Fact]
 	public void GetRepeatableRandomInt_WithRndOnly_ReturnsNonNegativeNumber()
 	{
-		int result = GetRepeatableRandomInt(new System.Random(42));
+		int result = GetRepeatableRandomInt(new Random(42));
 		result.ShouldBeGreaterThanOrEqualTo(0);
 		result.ShouldBeLessThan(int.MaxValue);
 	}
@@ -886,8 +885,8 @@ public sealed class RandomTests
 	[Fact]
 	public void GetRepeatableRandomInt_WithRndOnly_IsRepeatable()
 	{
-		int result1 = GetRepeatableRandomInt(new System.Random(42));
-		int result2 = GetRepeatableRandomInt(new System.Random(42));
+		int result1 = GetRepeatableRandomInt(new Random(42));
+		int result2 = GetRepeatableRandomInt(new Random(42));
 		result1.ShouldBe(result2);
 	}
 
@@ -920,7 +919,7 @@ public sealed class RandomTests
 	[InlineData(10, -50, 50)]
 	public void GetRepeatableRandomInts_WithRnd_GeneratesCorrectCountAndRange(int count, int min, int max)
 	{
-		List<int> results = GetRepeatableRandomInts(count, new System.Random(42), min, max, Current.CancellationToken).ToList();
+		List<int> results = GetRepeatableRandomInts(count, new Random(42), min, max, Current.CancellationToken).ToList();
 		results.Count.ShouldBe(count);
 		results.ShouldAllBe(x => x >= min && x < max);
 	}
@@ -930,8 +929,8 @@ public sealed class RandomTests
 	[InlineData(10, -50, 50)]
 	public void GetRepeatableRandomInts_WithRnd_IsRepeatable(int count, int min, int max)
 	{
-		List<int> results1 = GetRepeatableRandomInts(count, new System.Random(42), min, max, Current.CancellationToken).ToList();
-		List<int> results2 = GetRepeatableRandomInts(count, new System.Random(42), min, max, Current.CancellationToken).ToList();
+		List<int> results1 = GetRepeatableRandomInts(count, new Random(42), min, max, Current.CancellationToken).ToList();
+		List<int> results2 = GetRepeatableRandomInts(count, new Random(42), min, max, Current.CancellationToken).ToList();
 		results1.SequenceEqual(results2).ShouldBeTrue();
 	}
 
@@ -950,7 +949,7 @@ public sealed class RandomTests
 	[InlineData(-1)]
 	public void GetRepeatableRandomInts_WithRnd_WhenNumberToGenerateInvalid_ThrowsException(int numberToGenerate)
 	{
-		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomInts(numberToGenerate, new System.Random(1)).ToList());
+		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomInts(numberToGenerate, new Random(1)).ToList());
 		exception.Message.ShouldContain("Number to generate must be greater than 0");
 		exception.ParamName.ShouldBe("numberToGenerate");
 	}
@@ -978,7 +977,7 @@ public sealed class RandomTests
 	[Fact]
 	public void GetRepeatableRandomDouble_WithRnd_ReturnsValueInRange()
 	{
-		double result = GetRepeatableRandomDouble(new System.Random(42));
+		double result = GetRepeatableRandomDouble(new Random(42));
 		result.ShouldBeGreaterThanOrEqualTo(0);
 		result.ShouldBeLessThan(1);
 	}
@@ -986,8 +985,8 @@ public sealed class RandomTests
 	[Fact]
 	public void GetRepeatableRandomDouble_WithRnd_IsRepeatable()
 	{
-		double result1 = GetRepeatableRandomDouble(new System.Random(42));
-		double result2 = GetRepeatableRandomDouble(new System.Random(42));
+		double result1 = GetRepeatableRandomDouble(new Random(42));
+		double result2 = GetRepeatableRandomDouble(new Random(42));
 		result1.ShouldBe(result2);
 	}
 
@@ -1020,7 +1019,7 @@ public sealed class RandomTests
 	[InlineData(15)]
 	public void GetRepeatableRandomDouble_WithDecimalPlacesAndRnd_ReturnsCorrectPrecision(int decimalPlaces)
 	{
-		double result = GetRepeatableRandomDouble(decimalPlaces, new System.Random(42));
+		double result = GetRepeatableRandomDouble(decimalPlaces, new Random(42));
 		result.ShouldBeGreaterThanOrEqualTo(0);
 		result.ShouldBeLessThan(1);
 		result.GetPrecision().ShouldBeLessThanOrEqualTo(decimalPlaces);
@@ -1032,8 +1031,8 @@ public sealed class RandomTests
 	[InlineData(15)]
 	public void GetRepeatableRandomDouble_WithDecimalPlacesAndRnd_IsRepeatable(int decimalPlaces)
 	{
-		double result1 = GetRepeatableRandomDouble(decimalPlaces, new System.Random(42));
-		double result2 = GetRepeatableRandomDouble(decimalPlaces, new System.Random(42));
+		double result1 = GetRepeatableRandomDouble(decimalPlaces, new Random(42));
+		double result2 = GetRepeatableRandomDouble(decimalPlaces, new Random(42));
 		result1.ShouldBe(result2);
 	}
 
@@ -1051,7 +1050,7 @@ public sealed class RandomTests
 	[InlineData(20)]
 	public void GetRepeatableRandomDouble_WithDecimalPlacesGreaterThan15AndRnd_ThrowsException(int decimalPlaces)
 	{
-		Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomDouble(decimalPlaces, new System.Random(42)));
+		Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomDouble(decimalPlaces, new Random(42)));
 	}
 
 	// -------------------------------------------------------------------------
@@ -1084,7 +1083,7 @@ public sealed class RandomTests
 	[InlineData(10, 10)]
 	public void GetRepeatableRandomDoubles_WithRnd_GeneratesCorrectCountAndPrecision(int count, int decimalPlaces)
 	{
-		List<double> results = GetRepeatableRandomDoubles(count, new System.Random(42), decimalPlaces, Current.CancellationToken).ToList();
+		List<double> results = GetRepeatableRandomDoubles(count, new Random(42), decimalPlaces, Current.CancellationToken).ToList();
 		results.Count.ShouldBe(count);
 		results.ShouldAllBe(x => x >= 0 && x < 1);
 		results.ShouldAllBe(x => x.GetPrecision() <= decimalPlaces);
@@ -1095,8 +1094,8 @@ public sealed class RandomTests
 	[InlineData(10, 10)]
 	public void GetRepeatableRandomDoubles_WithRnd_IsRepeatable(int count, int decimalPlaces)
 	{
-		List<double> results1 = GetRepeatableRandomDoubles(count, new System.Random(42), decimalPlaces, Current.CancellationToken).ToList();
-		List<double> results2 = GetRepeatableRandomDoubles(count, new System.Random(42), decimalPlaces, Current.CancellationToken).ToList();
+		List<double> results1 = GetRepeatableRandomDoubles(count, new Random(42), decimalPlaces, Current.CancellationToken).ToList();
+		List<double> results2 = GetRepeatableRandomDoubles(count, new Random(42), decimalPlaces, Current.CancellationToken).ToList();
 		results1.SequenceEqual(results2).ShouldBeTrue();
 	}
 
@@ -1115,7 +1114,7 @@ public sealed class RandomTests
 	[InlineData(-1)]
 	public void GetRepeatableRandomDoubles_WithRnd_WhenNumberToGenerateInvalid_ThrowsException(int numberToGenerate)
 	{
-		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomDoubles(numberToGenerate, new System.Random(1)).ToList());
+		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomDoubles(numberToGenerate, new Random(1)).ToList());
 		exception.Message.ShouldContain("Number to generate must be greater than 0");
 		exception.ParamName.ShouldBe("numberToGenerate");
 	}
@@ -1143,7 +1142,7 @@ public sealed class RandomTests
 	[Fact]
 	public void GetRepeatableRandomDecimal_WithRnd_ReturnsValueInRange()
 	{
-		decimal result = GetRepeatableRandomDecimal(new System.Random(42));
+		decimal result = GetRepeatableRandomDecimal(new Random(42));
 		result.ShouldBeGreaterThanOrEqualTo(0);
 		result.ShouldBeLessThan(1);
 	}
@@ -1151,8 +1150,8 @@ public sealed class RandomTests
 	[Fact]
 	public void GetRepeatableRandomDecimal_WithRnd_IsRepeatable()
 	{
-		decimal result1 = GetRepeatableRandomDecimal(new System.Random(42));
-		decimal result2 = GetRepeatableRandomDecimal(new System.Random(42));
+		decimal result1 = GetRepeatableRandomDecimal(new Random(42));
+		decimal result2 = GetRepeatableRandomDecimal(new Random(42));
 		result1.ShouldBe(result2);
 	}
 
@@ -1185,7 +1184,7 @@ public sealed class RandomTests
 	[InlineData(28)]
 	public void GetRepeatableRandomDecimal_WithDecimalPlacesAndRnd_ReturnsCorrectPrecision(int decimalPlaces)
 	{
-		decimal result = GetRepeatableRandomDecimal(decimalPlaces, new System.Random(42));
+		decimal result = GetRepeatableRandomDecimal(decimalPlaces, new Random(42));
 		result.ShouldBeGreaterThanOrEqualTo(0);
 		result.ShouldBeLessThan(1);
 		result.GetPrecision().ShouldBeLessThanOrEqualTo(decimalPlaces);
@@ -1197,8 +1196,8 @@ public sealed class RandomTests
 	[InlineData(28)]
 	public void GetRepeatableRandomDecimal_WithDecimalPlacesAndRnd_IsRepeatable(int decimalPlaces)
 	{
-		decimal result1 = GetRepeatableRandomDecimal(decimalPlaces, new System.Random(42));
-		decimal result2 = GetRepeatableRandomDecimal(decimalPlaces, new System.Random(42));
+		decimal result1 = GetRepeatableRandomDecimal(decimalPlaces, new Random(42));
+		decimal result2 = GetRepeatableRandomDecimal(decimalPlaces, new Random(42));
 		result1.ShouldBe(result2);
 	}
 
@@ -1217,7 +1216,7 @@ public sealed class RandomTests
 	[InlineData(-1)]
 	public void GetRepeatableRandomDecimal_WithDecimalPlacesAndRnd_WhenDecimalPlacesInvalid_ThrowsException(int decimalPlaces)
 	{
-		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomDecimal(decimalPlaces, new System.Random(1)));
+		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomDecimal(decimalPlaces, new Random(1)));
 		exception.Message.ShouldContain("decimalPlaces must be greater than 0");
 		exception.ParamName.ShouldBe("decimalPlaces");
 	}
@@ -1261,7 +1260,7 @@ public sealed class RandomTests
 	[InlineData(10, 10)]
 	public void GetRepeatableRandomDecimals_WithRnd_GeneratesCorrectCountAndPrecision(int count, int decimalPlaces)
 	{
-		List<decimal> results = GetRepeatableRandomDecimals(count, new System.Random(42), decimalPlaces, Current.CancellationToken).ToList();
+		List<decimal> results = GetRepeatableRandomDecimals(count, new Random(42), decimalPlaces, Current.CancellationToken).ToList();
 		results.Count.ShouldBe(count);
 		results.ShouldAllBe(x => x >= 0 && x < 1);
 		results.ShouldAllBe(x => x.GetPrecision() <= decimalPlaces);
@@ -1272,8 +1271,8 @@ public sealed class RandomTests
 	[InlineData(10, 10)]
 	public void GetRepeatableRandomDecimals_WithRnd_IsRepeatable(int count, int decimalPlaces)
 	{
-		List<decimal> results1 = GetRepeatableRandomDecimals(count, new System.Random(42), decimalPlaces, Current.CancellationToken).ToList();
-		List<decimal> results2 = GetRepeatableRandomDecimals(count, new System.Random(42), decimalPlaces, Current.CancellationToken).ToList();
+		List<decimal> results1 = GetRepeatableRandomDecimals(count, new Random(42), decimalPlaces, Current.CancellationToken).ToList();
+		List<decimal> results2 = GetRepeatableRandomDecimals(count, new Random(42), decimalPlaces, Current.CancellationToken).ToList();
 		results1.SequenceEqual(results2).ShouldBeTrue();
 	}
 
@@ -1292,7 +1291,7 @@ public sealed class RandomTests
 	[InlineData(-1)]
 	public void GetRepeatableRandomDecimals_WithRnd_WhenNumberToGenerateInvalid_ThrowsException(int numberToGenerate)
 	{
-		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomDecimals(numberToGenerate, new System.Random(1)).ToList());
+		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetRepeatableRandomDecimals(numberToGenerate, new Random(1)).ToList());
 		exception.Message.ShouldContain("Number to generate must be greater than 0");
 		exception.ParamName.ShouldBe("numberToGenerate");
 	}
@@ -1326,7 +1325,7 @@ public sealed class RandomTests
 	{
 		List<int> original = Enumerable.Range(1, 100).ToList();
 		List<int> copy = original.ToList();
-		copy.RepeatableShuffleListInPlace(new System.Random(42), Current.CancellationToken);
+		copy.RepeatableShuffleListInPlace(new Random(42), Current.CancellationToken);
 		copy.Count.ShouldBe(original.Count);
 		copy.Order().SequenceEqual(original.Order()).ShouldBeTrue();
 	}
@@ -1336,8 +1335,8 @@ public sealed class RandomTests
 	{
 		List<int> list1 = Enumerable.Range(1, 100).ToList();
 		List<int> list2 = Enumerable.Range(1, 100).ToList();
-		list1.RepeatableShuffleListInPlace(new System.Random(42), Current.CancellationToken);
-		list2.RepeatableShuffleListInPlace(new System.Random(42), Current.CancellationToken);
+		list1.RepeatableShuffleListInPlace(new Random(42), Current.CancellationToken);
+		list2.RepeatableShuffleListInPlace(new Random(42), Current.CancellationToken);
 		list1.SequenceEqual(list2).ShouldBeTrue();
 	}
 
@@ -1353,7 +1352,7 @@ public sealed class RandomTests
 	public void RepeatableShuffleListInPlace_WithRnd_WithEmptyList_ReturnsEmptyList()
 	{
 		List<int> emptyList = new();
-		IList<int> result = emptyList.RepeatableShuffleListInPlace(new System.Random(42), Current.CancellationToken);
+		IList<int> result = emptyList.RepeatableShuffleListInPlace(new Random(42), Current.CancellationToken);
 		result.ShouldBeEmpty();
 	}
 
@@ -1370,7 +1369,7 @@ public sealed class RandomTests
 	public void RepeatableShuffleListInPlace_WithRnd_WithSingleElement_ReturnsSameElement()
 	{
 		List<int> singleItem = new() { 42 };
-		IList<int> result = singleItem.RepeatableShuffleListInPlace(new System.Random(1), Current.CancellationToken);
+		IList<int> result = singleItem.RepeatableShuffleListInPlace(new Random(1), Current.CancellationToken);
 		result.Count.ShouldBe(1);
 		result[0].ShouldBe(42);
 	}
@@ -1401,7 +1400,7 @@ public sealed class RandomTests
 	public void GetRepeatableRandomElement_WithRnd_ReturnsValidElement()
 	{
 		List<int> items = Enumerable.Range(1, 100).ToList();
-		int? result = items.GetRepeatableRandomElement(new System.Random(42));
+		int? result = items.GetRepeatableRandomElement(new Random(42));
 		result.ShouldNotBeNull();
 		items.ShouldContain(result.Value);
 	}
@@ -1410,8 +1409,8 @@ public sealed class RandomTests
 	public void GetRepeatableRandomElement_WithRnd_IsRepeatable()
 	{
 		List<int> items = Enumerable.Range(1, 100).ToList();
-		int? result1 = items.GetRepeatableRandomElement(new System.Random(42));
-		int? result2 = items.GetRepeatableRandomElement(new System.Random(42));
+		int? result1 = items.GetRepeatableRandomElement(new Random(42));
+		int? result2 = items.GetRepeatableRandomElement(new Random(42));
 		result1.ShouldBe(result2);
 	}
 
@@ -1450,7 +1449,7 @@ public sealed class RandomTests
 	public void GetRepeatableRandomElements_WithRnd_ReturnsCorrectQuantityAndValidElements(int quantity)
 	{
 		List<int> items = Enumerable.Range(1, 100).ToList();
-		List<int> results = items.GetRepeatableRandomElements(new System.Random(42), quantity).ToList();
+		List<int> results = items.GetRepeatableRandomElements(new Random(42), quantity).ToList();
 		results.Count.ShouldBe(quantity);
 		results.ShouldAllBe(x => items.Contains(x));
 	}
@@ -1462,8 +1461,8 @@ public sealed class RandomTests
 	public void GetRepeatableRandomElements_WithRnd_IsRepeatable(int quantity)
 	{
 		List<int> items = Enumerable.Range(1, 100).ToList();
-		List<int> results1 = items.GetRepeatableRandomElements(new System.Random(42), quantity).ToList();
-		List<int> results2 = items.GetRepeatableRandomElements(new System.Random(42), quantity).ToList();
+		List<int> results1 = items.GetRepeatableRandomElements(new Random(42), quantity).ToList();
+		List<int> results2 = items.GetRepeatableRandomElements(new Random(42), quantity).ToList();
 		results1.SequenceEqual(results2).ShouldBeTrue();
 	}
 
@@ -1488,7 +1487,7 @@ public sealed class RandomTests
 	public void GetRepeatableUniqueRandomElements_WithRnd_WhenSelectQuantityInvalid_ThrowsException(int selectQuantity)
 	{
 		List<int> items = new() { 1, 2, 3 };
-		ArgumentException exception = Should.Throw<ArgumentException>(() => items.GetRepeatableUniqueRandomElements(new System.Random(1), selectQuantity).ToList());
+		ArgumentException exception = Should.Throw<ArgumentException>(() => items.GetRepeatableUniqueRandomElements(new Random(1), selectQuantity).ToList());
 		exception.Message.ShouldContain("selectQuantity must be greater than 0");
 		exception.ParamName.ShouldBe("selectQuantity");
 	}
@@ -1509,7 +1508,7 @@ public sealed class RandomTests
 	public void GetRepeatableUniqueRandomElements_WithRnd_WhenItemsIsEmpty_ReturnsEmpty(int[]? items)
 	{
 		IEnumerable<int> inputItems = items ?? Enumerable.Empty<int>();
-		List<int> result = inputItems.GetRepeatableUniqueRandomElements(new System.Random(1), 1).ToList();
+		List<int> result = inputItems.GetRepeatableUniqueRandomElements(new Random(1), 1).ToList();
 		result.ShouldBeEmpty();
 	}
 
@@ -1539,7 +1538,7 @@ public sealed class RandomTests
 	[InlineData(new[] { 1, 2, 3, 4, 5 }, 1)]
 	public void GetRepeatableUniqueRandomElements_WithRnd_ReturnsUniqueElementsFromSource(int[] items, int selectQuantity)
 	{
-		List<int> result = items.GetRepeatableUniqueRandomElements(new System.Random(42), selectQuantity).ToList();
+		List<int> result = items.GetRepeatableUniqueRandomElements(new Random(42), selectQuantity).ToList();
 		result.Count.ShouldBe(selectQuantity);
 		result.ShouldAllBe(x => items.Contains(x));
 		result.Distinct().Count().ShouldBe(selectQuantity);
@@ -1550,8 +1549,8 @@ public sealed class RandomTests
 	[InlineData(new[] { 1, 2, 3, 4, 5 }, 1)]
 	public void GetRepeatableUniqueRandomElements_WithRnd_IsRepeatable(int[] items, int selectQuantity)
 	{
-		List<int> result1 = items.GetRepeatableUniqueRandomElements(new System.Random(42), selectQuantity).ToList();
-		List<int> result2 = items.GetRepeatableUniqueRandomElements(new System.Random(42), selectQuantity).ToList();
+		List<int> result1 = items.GetRepeatableUniqueRandomElements(new Random(42), selectQuantity).ToList();
+		List<int> result2 = items.GetRepeatableUniqueRandomElements(new Random(42), selectQuantity).ToList();
 		result1.SequenceEqual(result2).ShouldBeTrue();
 	}
 
@@ -1572,7 +1571,7 @@ public sealed class RandomTests
 	public void GetRepeatableUniqueRandomElements_WithRnd_WhenSelectQuantityGeUniqueCount_ReturnsAllUniqueItemsShuffled(int[] items, int selectQuantity)
 	{
 		List<int> uniqueItems = items.Distinct().ToList();
-		List<int> result = items.GetRepeatableUniqueRandomElements(new System.Random(42), selectQuantity).ToList();
+		List<int> result = items.GetRepeatableUniqueRandomElements(new Random(42), selectQuantity).ToList();
 		result.Count.ShouldBe(uniqueItems.Count);
 		result.ShouldBeSubsetOf(uniqueItems);
 	}
@@ -1626,7 +1625,7 @@ public sealed class RandomTests
 	[InlineData(10, -1, "seed3")]
 	public void GenerateRepeatableRandomString_WithRnd_RespectsLengthBounds(int maxLength, int minLength, string seed)
 	{
-		string result = GenerateRepeatableRandomString(maxLength, new System.Random(seed.GetHashCode()), minLength, cancellationToken: Current.CancellationToken);
+		string result = GenerateRepeatableRandomString(maxLength, new Random(seed.GetHashCode()), minLength, cancellationToken: Current.CancellationToken);
 		result.Length.ShouldBeGreaterThanOrEqualTo(minLength == -1 ? maxLength : minLength);
 		result.Length.ShouldBeLessThanOrEqualTo(maxLength);
 	}
@@ -1636,8 +1635,8 @@ public sealed class RandomTests
 	[InlineData(20, 15)]
 	public void GenerateRepeatableRandomString_WithRnd_IsRepeatable(int maxLength, int minLength)
 	{
-		string result1 = GenerateRepeatableRandomString(maxLength, new System.Random(42), minLength, cancellationToken: Current.CancellationToken);
-		string result2 = GenerateRepeatableRandomString(maxLength, new System.Random(42), minLength, cancellationToken: Current.CancellationToken);
+		string result1 = GenerateRepeatableRandomString(maxLength, new Random(42), minLength, cancellationToken: Current.CancellationToken);
+		string result2 = GenerateRepeatableRandomString(maxLength, new Random(42), minLength, cancellationToken: Current.CancellationToken);
 		result1.ShouldBe(result2);
 	}
 
@@ -1647,7 +1646,7 @@ public sealed class RandomTests
 	[InlineData(10, -1, 48, 57)]  // numbers
 	public void GenerateRepeatableRandomString_WithRnd_RespectsAsciiRange(int maxLength, int minLength, int lower, int upper)
 	{
-		string result = GenerateRepeatableRandomString(maxLength, new System.Random(42), minLength, lower, upper, cancellationToken: Current.CancellationToken);
+		string result = GenerateRepeatableRandomString(maxLength, new Random(42), minLength, lower, upper, cancellationToken: Current.CancellationToken);
 		result.All(c => c >= lower && c <= upper).ShouldBeTrue();
 	}
 
@@ -1655,7 +1654,7 @@ public sealed class RandomTests
 	public void GenerateRepeatableRandomString_WithRnd_RespectsBlacklist()
 	{
 		HashSet<char> blacklist = ['a', 'e', 'i', 'o', 'u'];
-		string result = GenerateRepeatableRandomString(100, new System.Random(42), blacklistedCharacters: blacklist, cancellationToken: Current.CancellationToken);
+		string result = GenerateRepeatableRandomString(100, new Random(42), blacklistedCharacters: blacklist, cancellationToken: Current.CancellationToken);
 		result.Any(blacklist.Contains).ShouldBeFalse();
 	}
 
@@ -1672,7 +1671,7 @@ public sealed class RandomTests
 	[InlineData(0)]
 	public void GenerateRepeatableRandomString_WithRnd_WhenMaxLengthInvalid_ThrowsException(int maxLength)
 	{
-		Should.Throw<ArgumentOutOfRangeException>(() => GenerateRepeatableRandomString(maxLength, new System.Random(1)));
+		Should.Throw<ArgumentOutOfRangeException>(() => GenerateRepeatableRandomString(maxLength, new Random(1)));
 	}
 
 	[Theory]
@@ -1694,7 +1693,7 @@ public sealed class RandomTests
 	public void GenerateRepeatableRandomString_WithRnd_WhenAsciiBoundsInvalid_ThrowsException(int lower, int upper)
 	{
 		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() =>
-			GenerateRepeatableRandomString(10, new System.Random(1), lowerAsciiBound: lower, upperAsciiBound: upper));
+			GenerateRepeatableRandomString(10, new Random(1), lowerAsciiBound: lower, upperAsciiBound: upper));
 		exception.Message.ShouldContain("Bounds must be between 0 and 127, and lowerBound must be less than upperBound");
 		exception.ParamName.ShouldBe("upperAsciiBound");
 	}
@@ -1716,7 +1715,7 @@ public sealed class RandomTests
 		HashSet<char> blacklist = new();
 		for (int i = 65; i <= 90; i++) { blacklist.Add((char)i); }
 		ArgumentException exception = Should.Throw<ArgumentException>(() =>
-			GenerateRepeatableRandomString(10, new System.Random(1), lowerAsciiBound: 65, upperAsciiBound: 90, blacklistedCharacters: blacklist));
+			GenerateRepeatableRandomString(10, new Random(1), lowerAsciiBound: 65, upperAsciiBound: 90, blacklistedCharacters: blacklist));
 		exception.Message.ShouldContain("Black list contains all available values");
 		exception.ParamName.ShouldBe("blacklistedCharacters");
 	}
@@ -1750,7 +1749,7 @@ public sealed class RandomTests
 	[InlineData(10, 20)]
 	public void GenerateRepeatableRandomStrings_WithRnd_GeneratesCorrectCount(int count, int length)
 	{
-		List<string> results = GenerateRepeatableRandomStrings(count, length, new System.Random(42), cancellationToken: Current.CancellationToken).ToList();
+		List<string> results = GenerateRepeatableRandomStrings(count, length, new Random(42), cancellationToken: Current.CancellationToken).ToList();
 		results.Count.ShouldBe(count);
 		results.ShouldAllBe(x => x.Length == length);
 	}
@@ -1760,8 +1759,8 @@ public sealed class RandomTests
 	[InlineData(10, 20)]
 	public void GenerateRepeatableRandomStrings_WithRnd_IsRepeatable(int count, int length)
 	{
-		List<string> results1 = GenerateRepeatableRandomStrings(count, length, new System.Random(42), cancellationToken: Current.CancellationToken).ToList();
-		List<string> results2 = GenerateRepeatableRandomStrings(count, length, new System.Random(42), cancellationToken: Current.CancellationToken).ToList();
+		List<string> results1 = GenerateRepeatableRandomStrings(count, length, new Random(42), cancellationToken: Current.CancellationToken).ToList();
+		List<string> results2 = GenerateRepeatableRandomStrings(count, length, new Random(42), cancellationToken: Current.CancellationToken).ToList();
 		results1.SequenceEqual(results2).ShouldBeTrue();
 	}
 
@@ -1807,7 +1806,7 @@ public sealed class RandomTests
 	public void GenerateRepeatableRandomStringByCharSet_WithRnd_UsesProvidedCharSet(int length)
 	{
 		HashSet<char> charSet = ['A', 'B', 'C', '1', '2', '3'];
-		string result = GenerateRepeatableRandomStringByCharSet(length, new System.Random(42), charSet, Current.CancellationToken);
+		string result = GenerateRepeatableRandomStringByCharSet(length, new Random(42), charSet, Current.CancellationToken);
 		result.Length.ShouldBe(length);
 		result.All(charSet.Contains).ShouldBeTrue();
 	}
@@ -1818,8 +1817,8 @@ public sealed class RandomTests
 	public void GenerateRepeatableRandomStringByCharSet_WithRnd_IsRepeatable(int length)
 	{
 		HashSet<char> charSet = ['A', 'B', 'C', '1', '2', '3'];
-		string result1 = GenerateRepeatableRandomStringByCharSet(length, new System.Random(42), charSet, Current.CancellationToken);
-		string result2 = GenerateRepeatableRandomStringByCharSet(length, new System.Random(42), charSet, Current.CancellationToken);
+		string result1 = GenerateRepeatableRandomStringByCharSet(length, new Random(42), charSet, Current.CancellationToken);
+		string result2 = GenerateRepeatableRandomStringByCharSet(length, new Random(42), charSet, Current.CancellationToken);
 		result1.ShouldBe(result2);
 	}
 
@@ -1828,7 +1827,7 @@ public sealed class RandomTests
 	[InlineData(20)]
 	public void GenerateRepeatableRandomStringByCharSet_WithRnd_UsesDefaultCharSetWhenNullProvided(int length)
 	{
-		string result = GenerateRepeatableRandomStringByCharSet(length, new System.Random(42), cancellationToken: Current.CancellationToken);
+		string result = GenerateRepeatableRandomStringByCharSet(length, new Random(42), cancellationToken: Current.CancellationToken);
 		result.Length.ShouldBe(length);
 		result.All(DefaultCharSet.Contains).ShouldBeTrue();
 	}
@@ -2488,12 +2487,12 @@ public sealed class RandomTests
 	private static ulong InvokeMix(ulong value, ulong seed, int round)
 	{
 		// Get the CommonNetFuncs.Core assembly and find the Random type
-		Assembly assembly = System.Reflection.Assembly.Load("CommonNetFuncs.Core");
+		Assembly assembly = Assembly.Load("CommonNetFuncs.Core");
 		Type? randomType = assembly.GetType("CommonNetFuncs.Core.Random");
 		randomType.ShouldNotBeNull("Could not find CommonNetFuncs.Core.Random type");
 
 		MethodInfo? method = randomType.GetMethod("Mix",
-			System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
+			BindingFlags.NonPublic | BindingFlags.Static,
 			null,
 			new[] { typeof(ulong), typeof(ulong), typeof(int) },
 			null);
@@ -2510,15 +2509,11 @@ public sealed class RandomTests
 	private static ulong InvokeEncrypt(ulong x, int half, ulong mask, ulong seed, int rounds)
 	{
 		// Get the CommonNetFuncs.Core assembly and find the Random type
-		Assembly assembly = System.Reflection.Assembly.Load("CommonNetFuncs.Core");
+		Assembly assembly = Assembly.Load("CommonNetFuncs.Core");
 		Type? randomType = assembly.GetType("CommonNetFuncs.Core.Random");
 		randomType.ShouldNotBeNull("Could not find CommonNetFuncs.Core.Random type");
 
-		MethodInfo? method = randomType.GetMethod("Encrypt",
-			System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
-			null,
-			new[] { typeof(ulong), typeof(int), typeof(ulong), typeof(ulong), typeof(int) },
-			null);
+		MethodInfo? method = randomType.GetMethod("Encrypt", BindingFlags.NonPublic | BindingFlags.Static, null, new[] { typeof(ulong), typeof(int), typeof(ulong), typeof(ulong), typeof(int) }, null);
 
 		method.ShouldNotBeNull("Could not find Encrypt method");
 		object? result = method.Invoke(null, new object[] { x, half, mask, seed, rounds });
@@ -2533,15 +2528,11 @@ public sealed class RandomTests
 	private static int InvokeBitLength(ulong value)
 	{
 		// Get the CommonNetFuncs.Core assembly and find the Random type
-		Assembly assembly = System.Reflection.Assembly.Load("CommonNetFuncs.Core");
+		Assembly assembly = Assembly.Load("CommonNetFuncs.Core");
 		Type? randomType = assembly.GetType("CommonNetFuncs.Core.Random");
 		randomType.ShouldNotBeNull("Could not find CommonNetFuncs.Core.Random type");
 
-		MethodInfo? method = randomType.GetMethod("BitLength",
-			System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
-			null,
-			new[] { typeof(ulong) },
-			null);
+		MethodInfo? method = randomType.GetMethod("BitLength", BindingFlags.NonPublic | BindingFlags.Static, null, new[] { typeof(ulong) }, null);
 
 		method.ShouldNotBeNull("Could not find BitLength method");
 		object? result = method.Invoke(null, new object[] { value });
@@ -2559,19 +2550,19 @@ public sealed class RandomBehaviorTests
 	[Fact]
 	public void GenerateRepeatableRandomString_RejectsInvalidLengthBoundsAndFullBlacklist()
 	{
-		Should.Throw<ArgumentOutOfRangeException>(() => RandomHelpers.GenerateRepeatableRandomString(2, new System.Random(1), 3));
-		Should.Throw<ArgumentOutOfRangeException>(() => RandomHelpers.GenerateRepeatableRandomString(2, new System.Random(1), lowerAsciiBound: 5, upperAsciiBound: 5));
-		Should.Throw<ArgumentException>(() => RandomHelpers.GenerateRepeatableRandomString(2, new System.Random(1), lowerAsciiBound: 65, upperAsciiBound: 66, blacklistedCharacters: new HashSet<char> { 'A', 'B' }));
+		Should.Throw<ArgumentOutOfRangeException>(() => GenerateRepeatableRandomString(2, new Random(1), 3));
+		Should.Throw<ArgumentOutOfRangeException>(() => GenerateRepeatableRandomString(2, new Random(1), lowerAsciiBound: 5, upperAsciiBound: 5));
+		Should.Throw<ArgumentException>(() => GenerateRepeatableRandomString(2, new Random(1), lowerAsciiBound: 65, upperAsciiBound: 66, blacklistedCharacters: new HashSet<char> { 'A', 'B' }));
 	}
 
 	[Fact]
 	public void GenerateRandomStringByCharSet_HandlesEmptyNegativeAndLargeCharacterSets()
 	{
-		Should.Throw<ArgumentOutOfRangeException>(() => RandomHelpers.GenerateRandomStringByCharSet(-1));
-		RandomHelpers.GenerateRandomStringByCharSet(0, new HashSet<char>(), Current.CancellationToken).ShouldBeEmpty();
+		Should.Throw<ArgumentOutOfRangeException>(() => GenerateRandomStringByCharSet(-1));
+		GenerateRandomStringByCharSet(0, new HashSet<char>(), Current.CancellationToken).ShouldBeEmpty();
 
 		HashSet<char> chars = Enumerable.Range(0, 300).Select(i => (char)(0x100 + i)).ToHashSet();
-		string value = RandomHelpers.GenerateRandomStringByCharSet(300, chars, Current.CancellationToken);
+		string value = GenerateRandomStringByCharSet(300, chars, Current.CancellationToken);
 
 		value.Length.ShouldBe(300);
 		value.ShouldAllBe(c => chars.Contains(c));
@@ -2583,7 +2574,7 @@ public sealed class RandomBehaviorTests
 		using CancellationTokenSource source = new();
 		source.Cancel();
 
-		Should.Throw<OperationCanceledException>(() => RandomHelpers.GenerateRandomStringByCharSet(1, cancellationToken: source.Token));
+		Should.Throw<OperationCanceledException>(() => GenerateRandomStringByCharSet(1, cancellationToken: source.Token));
 	}
 
 }

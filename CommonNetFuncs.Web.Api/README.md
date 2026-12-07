@@ -347,7 +347,7 @@ using System.Buffers;
 using MessagePack;
 
 app.UseMsgPackRequestBody();
-app.UseMsgPackRequestBody(MessagePackSerializerOptions.Standard);
+app.UseMsgPackRequestBody(MessagePackSerializerOptions.Default);
 
 app.MapPost("/items", (ItemWriteDto dto) => Results.Ok(dto));
 ```
@@ -356,7 +356,7 @@ Direct middleware construction and invocation are also public:
 
 ```csharp
 MsgPackRequestMiddleware middleware =
-    new(async context => await next(context), MessagePackSerializerOptions.Standard);
+    new(async context => await next(context), MessagePackSerializerOptions.Default);
 await middleware.InvokeAsync(httpContext);
 ```
 
@@ -379,7 +379,7 @@ The filter constructor and `InvokeAsync` remain available for direct use:
 
 ```csharp
 MsgPackOutputFilter filter =
-    new(MessagePackSerializerOptions.Standard);
+    new(MessagePackSerializerOptions.Default);
 object? filtered = await filter.InvokeAsync(invocationContext, next);
 ```
 
@@ -394,40 +394,23 @@ using CommonNetFuncs.Web.Api.MsgPack;
 using MessagePack;
 
 MessagePackSerializerOptions options =
-    MessagePackSerializerOptions.Standard.WithResolver(
-        CompositeResolver.Create(
+    new MessagePackSerializerOptions(
+        MessagePackFormatterFactory.Combine(
             FlexibleDecimalResolver.Instance,
-            StandardResolver.Instance));
+            MessagePackFormatterFactory.Default));
 
 decimal money = MessagePackSerializer.Deserialize<decimal>(
     MessagePackSerializer.Serialize(12.345m, options), options);
-
-IMessagePackFormatter<decimal>? decimalFormatter =
-    FlexibleDecimalResolver.Instance.GetFormatter<decimal>();
-IMessagePackFormatter<decimal?>? nullableFormatter =
-    FlexibleDecimalResolver.Instance.GetFormatter<decimal?>();
-
-decimal decimalRoundTrip = RoundTrip(
-    DecimalFormatter.Instance, 12.345m, options);
-decimal? nullableRoundTrip = RoundTrip(
-    NullableDecimalFormatter.Instance, (decimal?)4.25m, options);
-
-static T RoundTrip<T>(
-    IMessagePackFormatter<T> formatter,
-    T value,
-    MessagePackSerializerOptions formatterOptions)
-{
-    ArrayBufferWriter<byte> buffer = new();
-    MessagePackWriter writer = new(buffer);
-    formatter.Serialize(ref writer, value, formatterOptions);
-    writer.Flush();
-
-    MessagePackReader reader = new(buffer.WrittenMemory);
-    return formatter.Deserialize(ref reader, formatterOptions);
-}
 ```
 
-The concrete formatter constructors are private; use their singleton `Instance`. Register `FlexibleDecimalResolver` before `StandardResolver` so its decimal registrations take precedence.
+`FlexibleDecimalResolver` is a `MessagePackFormatterFactory`. Put it before
+`MessagePackFormatterFactory.Default` so its decimal registrations take
+precedence. Reuse the resulting options/resolver so MessagePack can cache its
+generated formatters.
+The legacy non-generic `DecimalFormatter.Instance` and
+`NullableDecimalFormatter.Instance` direct-call entry points remain available;
+new code should register the factory and serialize through
+`MessagePackSerializerOptions`.
 
 ### Date/time formatters and resolver
 
@@ -444,10 +427,10 @@ The resolver provides:
 using CommonNetFuncs.Web.Api.MsgPack;
 
 MessagePackSerializerOptions dates =
-    MessagePackSerializerOptions.Standard.WithResolver(
-        CompositeResolver.Create(
+    new MessagePackSerializerOptions(
+        MessagePackFormatterFactory.Combine(
             DateTimeStringResolver.Instance,
-            StandardResolver.Instance));
+            MessagePackFormatterFactory.Default));
 
 DateTime dt = MessagePackSerializer.Deserialize<DateTime>(
     MessagePackSerializer.Serialize(DateTime.UtcNow, dates), dates);
@@ -457,47 +440,6 @@ DateTimeOffset dto = MessagePackSerializer.Deserialize<DateTimeOffset>(
     MessagePackSerializer.Serialize(DateTimeOffset.Now, dates), dates);
 DateOnly day = MessagePackSerializer.Deserialize<DateOnly>(
     MessagePackSerializer.Serialize(DateOnly.Today, dates), dates);
-
-IMessagePackFormatter<DateTime>? dateFormatter =
-    DateTimeStringResolver.Instance.GetFormatter<DateTime>();
-```
-
-Direct formatter calls show each public operation:
-
-```csharp
-using System.Buffers;
-
-void RoundTripDateTime()
-{
-    ArrayBufferWriter<byte> buffer = new();
-    MessagePackWriter writer = new(buffer);
-    DateTimeAsStringFormatter.Instance.Serialize(
-        ref writer, DateTime.UtcNow, dates);
-    writer.Flush();
-    MessagePackReader reader = new(buffer.WrittenMemory);
-    DateTime read = DateTimeAsStringFormatter.Instance.Deserialize(
-        ref reader, dates);
-}
-
-void RoundTripOtherValues()
-{
-    RoundTrip(TimeSpanAsStringFormatter.Instance, TimeSpan.FromMinutes(5), dates);
-    RoundTrip(DateTimeOffsetAsStringFormatter.Instance, DateTimeOffset.UtcNow, dates);
-    RoundTrip(DateOnlyAsStringFormatter.Instance, DateOnly.Today, dates);
-}
-
-static void RoundTrip<T>(
-    IMessagePackFormatter<T> formatter,
-    T value,
-    MessagePackSerializerOptions formatterOptions)
-{
-    ArrayBufferWriter<byte> buffer = new();
-    MessagePackWriter writer = new(buffer);
-    formatter.Serialize(ref writer, value, formatterOptions);
-    writer.Flush();
-    MessagePackReader reader = new(buffer.WrittenMemory);
-    T _ = formatter.Deserialize(ref reader, formatterOptions);
-}
 ```
 
 `DateTimeUtcJsonConverter` supplies matching System.Text.Json behavior: `Unspecified` values are serialized as UTC with a `Z`, and read with `RoundtripKind`.
@@ -509,12 +451,17 @@ string jsonDate = JsonSerializer.Serialize(DateTime.UtcNow, json);
 DateTime readDate = JsonSerializer.Deserialize<DateTime>(jsonDate, json);
 ```
 
-`MsgPackSerializerConfig.DateTimesAsStrings` is a prebuilt `MessagePackSerializerOptions` using untrusted-data security and `DateTimeStringResolver` before `StandardResolver`:
+`MsgPackSerializerConfig.DateTimesAsStrings` is a cached `MessagePackSerializerOptions` using `DateTimeStringResolver` before the v4 default formatter factory:
 
 ```csharp
 MessagePackSerializerOptions preconfigured =
     MsgPackSerializerConfig.DateTimesAsStrings;
 ```
+
+The legacy non-generic date/time formatter singleton and direct
+`MessagePackWriter`/`MessagePackReader` entry points remain available. New v4
+formatter registrations use the generic buffer implementations through
+`DateTimeStringResolver`.
 
 ## OpenAPI transformers
 

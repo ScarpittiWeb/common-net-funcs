@@ -2142,7 +2142,7 @@ public static partial class Strings
 			EHashAlgorithm.MD5 => System.Security.Cryptography.MD5.HashData(data, hash),
 			_ => System.Security.Cryptography.SHA512.HashData(data, hash),
 		};
-		return Convert.ToHexStringLower(hash[..hashLength]);
+		return ToHexStringLower(hash[..hashLength]);
 #else
 		byte[] bytes = algorithm switch
 		{
@@ -3183,7 +3183,7 @@ public static partial class Strings
 					buffer[position++] = c;
 				}
 			}
-			return ((ReadOnlySpan<char>)buffer[..position]).Trim().ToString();
+			return buffer[..position].Trim().ToString();
 		}
 		finally
 		{

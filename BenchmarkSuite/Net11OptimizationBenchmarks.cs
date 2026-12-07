@@ -1,3 +1,5 @@
+﻿using BenchmarkDotNet.Attributes;
+using FastExpressionCompiler;
 using System;
 using System.Buffers;
 using System.Collections.Concurrent;
@@ -13,8 +15,6 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using BenchmarkDotNet.Attributes;
-using FastExpressionCompiler;
 using ZLinq;
 
 namespace BenchmarkSuite;
@@ -39,7 +39,7 @@ public class OptCryptoRandomIntBenchmarks
 	}
 
 	[Benchmark]
-	public int Net11_GetInt32()
+	public static int Net11_GetInt32()
 	{
 		return RandomNumberGenerator.GetInt32(0, 1000);
 	}
@@ -339,14 +339,14 @@ public class OptIsEqualCacheKeyBenchmarks
 	private static readonly Func<object, object, IEnumerable<string>, bool> Comparer = static (_, _, _) => true;
 
 	[GlobalSetup]
-	public void Setup()
+	public static void Setup()
 	{
 		TupleCache[Tuple.Create(typeof(SimpleClass), false, true)] = Comparer;
 		ValueTupleCache[(typeof(SimpleClass), false, true)] = Comparer;
 	}
 
 	[Benchmark(Baseline = true)]
-	public Func<object, object, IEnumerable<string>, bool>? Original_TupleKey()
+	public static Func<object, object, IEnumerable<string>, bool>? Original_TupleKey()
 	{
 		Tuple<Type, bool, bool> key = Tuple.Create(typeof(SimpleClass), false, true);
 		TupleCache.TryGetValue(key, out Func<object, object, IEnumerable<string>, bool>? compareDelegate);
@@ -354,7 +354,7 @@ public class OptIsEqualCacheKeyBenchmarks
 	}
 
 	[Benchmark]
-	public Func<object, object, IEnumerable<string>, bool>? Shared_ValueTupleKey()
+	public static Func<object, object, IEnumerable<string>, bool>? Shared_ValueTupleKey()
 	{
 		ValueTupleCache.TryGetValue((typeof(SimpleClass), false, true), out Func<object, object, IEnumerable<string>, bool>? compareDelegate);
 		return compareDelegate;
@@ -743,22 +743,22 @@ public class OptLibraryBeforeAfterBenchmarks
 	private readonly List<int> list = Enumerable.Range(0, 1000).ToList();
 
 	[Benchmark]
-	public int GetRandomInt() => CommonNetFuncs.Core.Random.GetRandomInt(0, 1000);
+	public static int GetRandomInt() => CommonNetFuncs.Core.Random.GetRandomInt(0, 1000);
 
 	[Benchmark]
-	public string GenerateRandomStringByCharSet_32() => CommonNetFuncs.Core.Random.GenerateRandomStringByCharSet(32);
+	public static string GenerateRandomStringByCharSet_32() => CommonNetFuncs.Core.Random.GenerateRandomStringByCharSet(32);
 
 	[Benchmark]
-	public string GenerateRandomString_32() => CommonNetFuncs.Core.Random.GenerateRandomString(32);
+	public static string GenerateRandomString_32() => CommonNetFuncs.Core.Random.GenerateRandomString(32);
 
 	[Benchmark]
 	public int GetRandomElement_List() => CommonNetFuncs.Core.Random.GetRandomElement(list);
 
 	[Benchmark]
-	public string ParsePascalCase() => CommonNetFuncs.Core.Strings.ParsePascalCase("ThisIsAPascalCaseStringWithSeveralWords");
+	public static string ParsePascalCase() => CommonNetFuncs.Core.Strings.ParsePascalCase("ThisIsAPascalCaseStringWithSeveralWords");
 
 	[Benchmark]
-	public string? GetOnlyNumbers() => CommonNetFuncs.Core.Strings.GetOnlyNumbers("  Order #12345 shipped on 2026-11-12 for $1,234.56 total  ");
+	public static string? GetOnlyNumbers() => CommonNetFuncs.Core.Strings.GetOnlyNumbers("  Order #12345 shipped on 2026-11-12 for $1,234.56 total  ");
 
 	[Benchmark]
 	public bool IsEqual_Equal() => CommonNetFuncs.Core.Inspect.IsEqual(equalA, equalB);

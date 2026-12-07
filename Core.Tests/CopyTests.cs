@@ -3145,7 +3145,7 @@ public sealed class CopyBehaviorTests
 			.CopyPropertiesToNewRecursive<GapAssignableSource, GapAssignableDestination>(useCache: true);
 
 		result.Item.ShouldNotBeSameAs(value);
-		result.Item.Value.ShouldBe("kept");
+		result.Item?.Value.ShouldBe("kept");
 	}
 
 	[Fact]
@@ -3177,7 +3177,7 @@ public sealed class CopyBehaviorTests
 			source.CopyPropertiesToNewRecursive<GapNullableDictionarySource, GapNullableDictionaryDestination>(useCache: false);
 
 		result.Values["null"].ShouldBeNull();
-		result.Values["value"].Number.ShouldBe(5);
+		result.Values["value"]?.Number.ShouldBe(5);
 	}
 
 	[Theory]
