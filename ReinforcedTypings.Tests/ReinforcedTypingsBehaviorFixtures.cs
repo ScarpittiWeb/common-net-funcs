@@ -2,13 +2,10 @@
 using CommonNetFuncs.ReinforcedTypings.Constants;
 using Reinforced.Typings.Attributes;
 
-namespace ReinforcedTypings.Tests
+[TsConst]
+public static class GlobalCoverageConsts
 {
-	[TsConst]
-	public static class GlobalCoverageConsts
-	{
-		public const string Value = "global";
-	}
+	public const string Value = "global";
 }
 
 namespace ReinforcedTypings.Tests
