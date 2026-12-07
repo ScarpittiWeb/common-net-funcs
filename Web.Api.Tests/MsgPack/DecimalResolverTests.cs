@@ -1,9 +1,6 @@
 ﻿using CommonNetFuncs.Web.Api.MsgPack;
 using MessagePack;
-using MessagePack.Formatters;
-using System.Buffers;
 using System.Globalization;
-using static Xunit.TestContext;
 
 namespace Web.Api.Tests.MsgPack;
 
@@ -11,7 +8,7 @@ public sealed class FlexibleDecimalFormatterTests
 {
 	private static readonly MessagePackSerializerOptions Options = new(
 		MessagePackFormatterFactory.Combine(
-			FlexibleDecimalResolver.Instance,
+			DecimalFormatterFactory.Instance,
 			MessagePackFormatterFactory.Default));
 
 	// -----------------------------------------------------------------------
@@ -99,11 +96,11 @@ public sealed class FlexibleDecimalFormatterTests
 		MessagePackWriter writer = new();
 		try
 		{
-			DecimalFormatter.Instance.Serialize(ref writer, expected, Options);
+			DecimalFormatter.Serialize(ref writer, expected, Options);
 			MessagePackReader reader = new(writer.ToArray());
 
 			DecimalFormatter.Instance.ShouldBeSameAs(DecimalFormatter.Instance);
-			DecimalFormatter.Instance.Deserialize(ref reader, Options).ShouldBe(expected);
+			DecimalFormatter.Deserialize(ref reader, Options).ShouldBe(expected);
 		}
 		finally
 		{
@@ -115,19 +112,15 @@ public sealed class FlexibleDecimalFormatterTests
 	// Helpers
 	// -----------------------------------------------------------------------
 
-	private static byte[] Serialize(decimal value)
-		=> MessagePackSerializer.Serialize(value, Options);
+	private static byte[] Serialize(decimal value) => MessagePackSerializer.Serialize(value, Options);
 
-	private static decimal Deserialize(byte[] bytes)
-		=> MessagePackSerializer.Deserialize<decimal>(bytes, Options);
+	private static decimal Deserialize(byte[] bytes) => MessagePackSerializer.Deserialize<decimal>(bytes, Options);
 }
 
 public sealed class FlexibleNullableDecimalFormatterTests
 {
 	private static readonly MessagePackSerializerOptions Options = new(
-		MessagePackFormatterFactory.Combine(
-			FlexibleDecimalResolver.Instance,
-			MessagePackFormatterFactory.Default));
+		MessagePackFormatterFactory.Combine(DecimalFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 
 	// -----------------------------------------------------------------------
 	// Serialize – null
@@ -235,11 +228,11 @@ public sealed class FlexibleNullableDecimalFormatterTests
 		MessagePackWriter writer = new();
 		try
 		{
-			NullableDecimalFormatter.Instance.Serialize(ref writer, expected, Options);
+			NullableDecimalFormatter.Serialize(ref writer, expected, Options);
 			MessagePackReader reader = new(writer.ToArray());
 
 			NullableDecimalFormatter.Instance.ShouldBeSameAs(NullableDecimalFormatter.Instance);
-			NullableDecimalFormatter.Instance.Deserialize(ref reader, Options).ShouldBe(expected);
+			NullableDecimalFormatter.Deserialize(ref reader, Options).ShouldBe(expected);
 		}
 		finally
 		{
@@ -269,7 +262,7 @@ public sealed class FlexibleDecimalResolverTests
 	{
 		const decimal value = 12.5m;
 		MessagePackSerializerOptions options = new(
-			MessagePackFormatterFactory.Combine(FlexibleDecimalResolver.Instance, MessagePackFormatterFactory.Default));
+			MessagePackFormatterFactory.Combine(DecimalFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 		MessagePackSerializer.Deserialize<string>(MessagePackSerializer.Serialize(value, options)).ShouldBe("12.5");
 	}
 
@@ -278,7 +271,7 @@ public sealed class FlexibleDecimalResolverTests
 	{
 		decimal? value = 7.25m;
 		MessagePackSerializerOptions options = new(
-			MessagePackFormatterFactory.Combine(FlexibleDecimalResolver.Instance, MessagePackFormatterFactory.Default));
+			MessagePackFormatterFactory.Combine(DecimalFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 		MessagePackSerializer.Deserialize<string>(MessagePackSerializer.Serialize(value, options)).ShouldBe("7.25");
 	}
 
@@ -286,7 +279,7 @@ public sealed class FlexibleDecimalResolverTests
 	public void GetFormatter_ForUnrelatedType_ReturnsNull()
 	{
 		MessagePackSerializerOptions options = new(
-			MessagePackFormatterFactory.Combine(FlexibleDecimalResolver.Instance, MessagePackFormatterFactory.Default));
+			MessagePackFormatterFactory.Combine(DecimalFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 		MessagePackSerializer.Deserialize<string>(MessagePackSerializer.Serialize("value", options)).ShouldBe("value");
 	}
 
@@ -294,7 +287,7 @@ public sealed class FlexibleDecimalResolverTests
 	public void GetFormatter_ForInt_ReturnsNull()
 	{
 		MessagePackSerializerOptions options = new(
-			MessagePackFormatterFactory.Combine(FlexibleDecimalResolver.Instance, MessagePackFormatterFactory.Default));
+			MessagePackFormatterFactory.Combine(DecimalFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 		MessagePackSerializer.Deserialize<int>(MessagePackSerializer.Serialize(42, options)).ShouldBe(42);
 	}
 
@@ -305,7 +298,7 @@ public sealed class FlexibleDecimalResolverTests
 	[Fact]
 	public void Instance_IsSingleton()
 	{
-		FlexibleDecimalResolver.Instance.ShouldBeSameAs(FlexibleDecimalResolver.Instance);
+		DecimalFormatterFactory.Instance.ShouldBeSameAs(DecimalFormatterFactory.Instance);
 	}
 
 	// -----------------------------------------------------------------------
@@ -316,7 +309,7 @@ public sealed class FlexibleDecimalResolverTests
 	public void EndToEnd_DecimalRoundTrip_WithCompositeResolver()
 	{
 		MessagePackSerializerOptions options = new(
-			MessagePackFormatterFactory.Combine(FlexibleDecimalResolver.Instance, MessagePackFormatterFactory.Default));
+			MessagePackFormatterFactory.Combine(DecimalFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 
 		const decimal original = 123.456m;
 		byte[] bytes = MessagePackSerializer.Serialize(original, options);
@@ -329,7 +322,7 @@ public sealed class FlexibleDecimalResolverTests
 	public void EndToEnd_NullableDecimalRoundTrip_WithCompositeResolver()
 	{
 		MessagePackSerializerOptions options = new(
-			MessagePackFormatterFactory.Combine(FlexibleDecimalResolver.Instance, MessagePackFormatterFactory.Default));
+			MessagePackFormatterFactory.Combine(DecimalFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 
 		decimal? original = 99.9m;
 		byte[] bytes = MessagePackSerializer.Serialize(original, options);
@@ -342,7 +335,7 @@ public sealed class FlexibleDecimalResolverTests
 	public void EndToEnd_NullableDecimalNull_WithCompositeResolver()
 	{
 		MessagePackSerializerOptions options = new(
-			MessagePackFormatterFactory.Combine(FlexibleDecimalResolver.Instance, MessagePackFormatterFactory.Default));
+			MessagePackFormatterFactory.Combine(DecimalFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 
 		decimal? original = null;
 		byte[] bytes = MessagePackSerializer.Serialize(original, options);

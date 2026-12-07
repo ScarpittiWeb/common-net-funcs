@@ -156,11 +156,11 @@ public sealed class DateTimeAsStringFormatterTests
 		MessagePackWriter writer = new();
 		try
 		{
-			DateTimeAsStringFormatter.Instance.Serialize(ref writer, expected, Options);
+			DateTimeAsStringFormatter.Serialize(ref writer, expected, Options);
 			MessagePackReader reader = new(writer.ToArray());
 
 			DateTimeAsStringFormatter.Instance.ShouldBeSameAs(DateTimeAsStringFormatter.Instance);
-			DateTimeAsStringFormatter.Instance.Deserialize(ref reader, Options).ShouldBe(expected);
+			DateTimeAsStringFormatter.Deserialize(ref reader, Options).ShouldBe(expected);
 		}
 		finally
 		{
@@ -210,11 +210,11 @@ public sealed class TimeSpanAsStringFormatterTests
 		MessagePackWriter writer = new();
 		try
 		{
-			TimeSpanAsStringFormatter.Instance.Serialize(ref writer, expected, Options);
+			TimeSpanAsStringFormatter.Serialize(ref writer, expected, Options);
 			MessagePackReader reader = new(writer.ToArray());
 
 			TimeSpanAsStringFormatter.Instance.ShouldBeSameAs(TimeSpanAsStringFormatter.Instance);
-			TimeSpanAsStringFormatter.Instance.Deserialize(ref reader, Options).ShouldBe(expected);
+			TimeSpanAsStringFormatter.Deserialize(ref reader, Options).ShouldBe(expected);
 		}
 		finally
 		{
@@ -371,11 +371,11 @@ public sealed class DateOnlyAsStringFormatterTests
 		MessagePackWriter writer = new();
 		try
 		{
-			DateOnlyAsStringFormatter.Instance.Serialize(ref writer, expected, Options);
+			DateOnlyAsStringFormatter.Serialize(ref writer, expected, Options);
 			MessagePackReader reader = new(writer.ToArray());
 
 			DateOnlyAsStringFormatter.Instance.ShouldBeSameAs(DateOnlyAsStringFormatter.Instance);
-			DateOnlyAsStringFormatter.Instance.Deserialize(ref reader, Options).ShouldBe(expected);
+			DateOnlyAsStringFormatter.Deserialize(ref reader, Options).ShouldBe(expected);
 		}
 		finally
 		{
@@ -423,11 +423,11 @@ public sealed class DateTimeOffsetAsStringFormatterTests
 		MessagePackWriter writer = new();
 		try
 		{
-			DateTimeOffsetAsStringFormatter.Instance.Serialize(ref writer, expected, Options);
+			DateTimeOffsetAsStringFormatter.Serialize(ref writer, expected, Options);
 			MessagePackReader reader = new(writer.ToArray());
 
 			DateTimeOffsetAsStringFormatter.Instance.ShouldBeSameAs(DateTimeOffsetAsStringFormatter.Instance);
-			DateTimeOffsetAsStringFormatter.Instance.Deserialize(ref reader, Options).ShouldBe(expected);
+			DateTimeOffsetAsStringFormatter.Deserialize(ref reader, Options).ShouldBe(expected);
 		}
 		finally
 		{
@@ -436,7 +436,7 @@ public sealed class DateTimeOffsetAsStringFormatterTests
 	}
 }
 
-public sealed class DateTimeStringResolverTests
+public sealed class DateTimeFormatterFactoryTests
 {
 	[Fact]
 	public void GetFormatter_DateTime_ReturnsDateTimeAsStringFormatter()
@@ -487,7 +487,7 @@ public sealed class DateTimeStringResolverTests
 	[Fact]
 	public void Instance_IsSingleton()
 	{
-		DateTimeStringResolver.Instance.ShouldBeSameAs(DateTimeStringResolver.Instance);
+		DateTimeFormatterFactory.Instance.ShouldBeSameAs(DateTimeFormatterFactory.Instance);
 	}
 }
 

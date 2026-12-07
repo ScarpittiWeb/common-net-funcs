@@ -394,13 +394,9 @@ using CommonNetFuncs.Web.Api.MsgPack;
 using MessagePack;
 
 MessagePackSerializerOptions options =
-    new MessagePackSerializerOptions(
-        MessagePackFormatterFactory.Combine(
-            FlexibleDecimalResolver.Instance,
-            MessagePackFormatterFactory.Default));
+    new MessagePackSerializerOptions(MessagePackFormatterFactory.Combine(FlexibleDecimalResolver.Instance,MessagePackFormatterFactory.Default));
 
-decimal money = MessagePackSerializer.Deserialize<decimal>(
-    MessagePackSerializer.Serialize(12.345m, options), options);
+decimal money = MessagePackSerializer.Deserialize<decimal>(MessagePackSerializer.Serialize(12.345m, options), options);
 ```
 
 `FlexibleDecimalResolver` is a `MessagePackFormatterFactory`. Put it before
@@ -427,19 +423,12 @@ The resolver provides:
 using CommonNetFuncs.Web.Api.MsgPack;
 
 MessagePackSerializerOptions dates =
-    new MessagePackSerializerOptions(
-        MessagePackFormatterFactory.Combine(
-            DateTimeStringResolver.Instance,
-            MessagePackFormatterFactory.Default));
+    new MessagePackSerializerOptions(MessagePackFormatterFactory.Combine(DateTimeFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 
-DateTime dt = MessagePackSerializer.Deserialize<DateTime>(
-    MessagePackSerializer.Serialize(DateTime.UtcNow, dates), dates);
-TimeSpan ts = MessagePackSerializer.Deserialize<TimeSpan>(
-    MessagePackSerializer.Serialize(TimeSpan.FromHours(2), dates), dates);
-DateTimeOffset dto = MessagePackSerializer.Deserialize<DateTimeOffset>(
-    MessagePackSerializer.Serialize(DateTimeOffset.Now, dates), dates);
-DateOnly day = MessagePackSerializer.Deserialize<DateOnly>(
-    MessagePackSerializer.Serialize(DateOnly.Today, dates), dates);
+DateTime dt = MessagePackSerializer.Deserialize<DateTime>(MessagePackSerializer.Serialize(DateTime.UtcNow, dates), dates);
+TimeSpan ts = MessagePackSerializer.Deserialize<TimeSpan>(MessagePackSerializer.Serialize(TimeSpan.FromHours(2), dates), dates);
+DateTimeOffset dto = MessagePackSerializer.Deserialize<DateTimeOffset>(MessagePackSerializer.Serialize(DateTimeOffset.Now, dates), dates);
+DateOnly day = MessagePackSerializer.Deserialize<DateOnly>(MessagePackSerializer.Serialize(DateOnly.Today, dates), dates);
 ```
 
 `DateTimeUtcJsonConverter` supplies matching System.Text.Json behavior: `Unspecified` values are serialized as UTC with a `Z`, and read with `RoundtripKind`.
@@ -451,17 +440,16 @@ string jsonDate = JsonSerializer.Serialize(DateTime.UtcNow, json);
 DateTime readDate = JsonSerializer.Deserialize<DateTime>(jsonDate, json);
 ```
 
-`MsgPackSerializerConfig.DateTimesAsStrings` is a cached `MessagePackSerializerOptions` using `DateTimeStringResolver` before the v4 default formatter factory:
+`MsgPackSerializerConfig.DateTimesAsStrings` is a cached `MessagePackSerializerOptions` using `DateTimeFormatterFactory` before the v4 default formatter factory:
 
 ```csharp
-MessagePackSerializerOptions preconfigured =
-    MsgPackSerializerConfig.DateTimesAsStrings;
+MessagePackSerializerOptions preconfigured = MsgPackSerializerConfig.DateTimesAsStrings;
 ```
 
 The legacy non-generic date/time formatter singleton and direct
 `MessagePackWriter`/`MessagePackReader` entry points remain available. New v4
 formatter registrations use the generic buffer implementations through
-`DateTimeStringResolver`.
+`DateTimeFormatterFactory`.
 
 ## OpenAPI transformers
 
@@ -478,8 +466,7 @@ builder.Services.AddOpenApi(options =>
 });
 
 HeaderTransformer headerTransformer = new();
-await headerTransformer.TransformAsync(
-    operation, operationContext, cancellationToken);
+await headerTransformer.TransformAsync(operation, operationContext, cancellationToken);
 ```
 
 `BearerSecuritySchemeOptions.AuthenticationSchemeName` defaults to `Bearer`. `BearerSecuritySchemeTransformer` replaces/sets `document.Components.SecuritySchemes` with a `Bearer` HTTP scheme only when:
@@ -490,12 +477,9 @@ await headerTransformer.TransformAsync(
 It does not add a security requirement to individual operations; use endpoint/OpenAPI metadata separately if the operation is protected.
 
 ```csharp
-builder.Services.Configure<BearerSecuritySchemeOptions>(
-    options => options.AuthenticationSchemeName = "ApiBearer");
+builder.Services.Configure<BearerSecuritySchemeOptions>(options => options.AuthenticationSchemeName = "ApiBearer");
 
-BearerSecuritySchemeTransformer bearer = new(
-    authenticationSchemeProvider,
-    options: bearerOptions);
+BearerSecuritySchemeTransformer bearer = new(authenticationSchemeProvider, options: bearerOptions);
 await bearer.TransformAsync(document, documentContext, cancellationToken);
 
 BearerSecuritySchemeOptions bearerConfig = new()
@@ -608,8 +592,7 @@ SequentialTaskProcessor bounded = new(
     },
     processTimeWindow: 500);
 
-SequentialTaskProcessor unbounded = new(
-    new UnboundedChannelOptions(), processTimeWindow: 500);
+SequentialTaskProcessor unbounded = new(new UnboundedChannelOptions(), processTimeWindow: 500);
 
 int? result = await bounded.EnqueueAsync(
     async token =>
@@ -641,10 +624,8 @@ builder.Services.AddSingleton<ISequentialTaskService, SequentialTaskService>();
 The service delegates to `EnqueueAsync`:
 
 ```csharp
-ISequentialTaskService service =
-    provider.GetRequiredService<ISequentialTaskService>();
-int? queuedResult = await service.ExecuteAsync(
-    token => Task.FromResult<int?>(7), cancellationToken);
+ISequentialTaskService service = provider.GetRequiredService<ISequentialTaskService>();
+int? queuedResult = await service.ExecuteAsync(token => Task.FromResult<int?>(7), cancellationToken);
 ```
 
 Disposal completes the writer, stops the background service non-blockingly, lets the active task finish, and cancels pending completion sources. Exceptions from queued functions reach the caller through the completion task and increment failed stats.
@@ -659,10 +640,8 @@ app.EndpointQueueMetrics();
 ### Prioritized API processor
 
 ```csharp
-PrioritizedSequentialTaskProcessor prioritizedBounded = new(
-    new BoundedChannelOptions(100), processTimeWindow: 500);
-PrioritizedSequentialTaskProcessor prioritizedUnbounded =
-    new(new UnboundedChannelOptions());
+PrioritizedSequentialTaskProcessor prioritizedBounded = new(new BoundedChannelOptions(100), processTimeWindow: 500);
+PrioritizedSequentialTaskProcessor prioritizedUnbounded = new(new UnboundedChannelOptions());
 
 int? priorityResult =
     await prioritizedBounded.EnqueueWithPriorityAsync(
@@ -672,8 +651,7 @@ int? priorityResult =
         timeout: TimeSpan.FromSeconds(5),
         cancellationToken);
 
-PrioritizedQueueStats priorityStats =
-    await prioritizedBounded.GetAllQueueStatsAsync();
+PrioritizedQueueStats priorityStats = await prioritizedBounded.GetAllQueueStatsAsync();
 prioritizedBounded.Dispose();
 ```
 
@@ -687,8 +665,7 @@ Important current limitations:
 `IPrioritizedSequentialTaskService` exposes the same parameters as its `PrioritizedSequentialTaskService` implementation:
 
 ```csharp
-IPrioritizedSequentialTaskService priorityService =
-    new PrioritizedSequentialTaskService(prioritizedUnbounded);
+IPrioritizedSequentialTaskService priorityService = new PrioritizedSequentialTaskService(prioritizedUnbounded);
 int? serviceResult = await priorityService.ExecuteAsync(
     _ => Task.FromResult<int?>(9),
     priority: 3,
@@ -701,8 +678,7 @@ Its metrics endpoint is `GET /api/prioritized-sequential-api-tasks-metrics`:
 
 ```csharp
 using CommonNetFuncs.Web.Api.TaskQueuing.ApiQueue;
-CommonNetFuncs.Web.Api.TaskQueuing.ApiQueue
-    .PrioritizedSequentialTaskExtensions.EndpointQueueMetrics(app);
+CommonNetFuncs.Web.Api.TaskQueuing.ApiQueue.PrioritizedSequentialTaskExtensions.EndpointQueueMetrics(app);
 ```
 
 ### Per-endpoint queues
@@ -710,10 +686,8 @@ CommonNetFuncs.Web.Api.TaskQueuing.ApiQueue
 `EndpointQueue` creates its processing task in each constructor and supports bounded or unbounded channels. `EnqueueAsync` returns only after that queue item completes. The active task receives the queue cancellation token, which is canceled on disposal.
 
 ```csharp
-EndpointQueue boundedQueue = new(
-    "Items.Index", new BoundedChannelOptions(50), 1000);
-EndpointQueue unboundedQueue = new(
-    "Items.Export", new UnboundedChannelOptions(), 1000);
+EndpointQueue boundedQueue = new("Items.Index", new BoundedChannelOptions(50), 1000);
+EndpointQueue unboundedQueue = new("Items.Export", new UnboundedChannelOptions(), 1000);
 
 int? value = await boundedQueue.EnqueueAsync(
     async token =>
@@ -732,21 +706,13 @@ The service supports three constructors and both channel option overloads:
 ```csharp
 EndpointQueueService defaultService = new();
 EndpointQueueService intervalService = new(TimeSpan.FromMinutes(10));
-EndpointQueueService configuredService = new(
-    cleanupInterval: TimeSpan.FromMinutes(2),
-    cutoffTimeMinutes: 15);
+EndpointQueueService configuredService = new(cleanupInterval: TimeSpan.FromMinutes(2), cutoffTimeMinutes: 15);
 
-int? boundedResult = await configuredService.ExecuteAsync(
-    "Items.Index", token => Task.FromResult<int?>(1),
-    new BoundedChannelOptions(10), cancellationToken);
-int? unboundedResult = await configuredService.ExecuteAsync(
-    "Items.Export", token => Task.FromResult<int?>(2),
-    new UnboundedChannelOptions(), cancellationToken);
+int? boundedResult = await configuredService.ExecuteAsync("Items.Index", token => Task.FromResult<int?>(1), new BoundedChannelOptions(10), cancellationToken);
+int? unboundedResult = await configuredService.ExecuteAsync("Items.Export", token => Task.FromResult<int?>(2), new UnboundedChannelOptions(), cancellationToken);
 
-QueueStats oneStats =
-    await configuredService.GetQueueStatsAsync("Items.Index");
-Dictionary<string, QueueStats> allEndpointStats =
-    await configuredService.GetAllQueueStatsAsync();
+QueueStats oneStats = await configuredService.GetQueueStatsAsync("Items.Index");
+Dictionary<string, QueueStats> allEndpointStats = await configuredService.GetAllQueueStatsAsync();
 configuredService.Dispose();
 ```
 
@@ -755,17 +721,9 @@ The cleanup timer removes processed queues whose `LastProcessedAt` is older than
 The controller extensions derive a key as `ControllerName.ActionName` or accept `customKey`. Both bounded and unbounded overloads use `HttpContext.RequestAborted`:
 
 ```csharp
-int? controllerValue = await this.ExecuteQueuedAsync(
-    queueService,
-    token => Task.FromResult<int?>(1),
-    new BoundedChannelOptions(10),
-    customKey: "Items.Index");
+int? controllerValue = await this.ExecuteQueuedAsync(queueService, token => Task.FromResult<int?>(1), new BoundedChannelOptions(10), customKey: "Items.Index");
 
-int? otherValue = await this.ExecuteQueuedAsync(
-    queueService,
-    token => Task.FromResult<int?>(2),
-    new UnboundedChannelOptions(),
-    customKey: "Items.Export");
+int? otherValue = await this.ExecuteQueuedAsync(queueService, token => Task.FromResult<int?>(2), new UnboundedChannelOptions(), customKey: "Items.Export");
 ```
 
 The metrics extension maps:
@@ -793,8 +751,7 @@ int? queuedValue = await endpointPriority.EnqueueAsync(
     priorityLevel: TaskPriority.Emergency,
     cancellationToken);
 
-bool cancelled = await endpointPriority.CancelTasksByPriorityAsync(
-    TaskPriority.Low);
+bool cancelled = await endpointPriority.CancelTasksByPriorityAsync(TaskPriority.Low);
 PrioritizedQueueStats endpointPriorityStats = endpointPriority.Stats;
 string endpointPriorityKey = endpointPriority.EndpointKey;
 endpointPriority.Dispose();
@@ -806,25 +763,16 @@ endpointPriority.Dispose();
 
 ```csharp
 PrioritizedEndpointQueueService p1 = new(provider);
-PrioritizedEndpointQueueService p2 =
-    new(provider, TimeSpan.FromMinutes(10));
-PrioritizedEndpointQueueService p3 =
-    new(provider, TimeSpan.FromMinutes(2), cutoffTimeMinutes: 15);
+PrioritizedEndpointQueueService p2 = new(provider, TimeSpan.FromMinutes(10));
+PrioritizedEndpointQueueService p3 = new(provider, TimeSpan.FromMinutes(2), cutoffTimeMinutes: 15);
 
-int? byLevel = await p3.ExecuteAsync(
-    "Items.Index", token => Task.FromResult<int?>(1),
-    TaskPriority.Critical, cancellationToken);
+int? byLevel = await p3.ExecuteAsync("Items.Index", token => Task.FromResult<int?>(1), TaskPriority.Critical, cancellationToken);
 
-int? byNumber = await p3.ExecuteAsync(
-    "Items.Index", token => Task.FromResult<int?>(2),
-    customPriority: 25, cancellationToken);
+int? byNumber = await p3.ExecuteAsync("Items.Index", token => Task.FromResult<int?>(2), customPriority: 25, cancellationToken);
 
-PrioritizedQueueStats onePriorityStats =
-    await p3.GetQueueStatsAsync("Items.Index");
-Dictionary<string, PrioritizedQueueStats> everyPriorityStats =
-    await p3.GetAllQueueStatsAsync();
-bool cancelledLow =
-    await p3.CancelTasksAsync("Items.Index", TaskPriority.Low);
+PrioritizedQueueStats onePriorityStats = await p3.GetQueueStatsAsync("Items.Index");
+Dictionary<string, PrioritizedQueueStats> everyPriorityStats = await p3.GetAllQueueStatsAsync();
+bool cancelledLow = await p3.CancelTasksAsync("Items.Index", TaskPriority.Low);
 p3.Dispose();
 ```
 
@@ -848,8 +796,7 @@ The prioritized metrics extension uses the same `/api/endpoint-queue-metrics` pa
 
 ```csharp
 using CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue;
-CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue
-    .PrioritizedEndpointQueueExtensions.EndpointQueueMetrics(app);
+CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.PrioritizedEndpointQueueExtensions.EndpointQueueMetrics(app);
 ```
 
 Endpoint and API queues use different shutdown behavior:

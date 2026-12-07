@@ -8,14 +8,14 @@ namespace CommonNetFuncs.Web.Api.MsgPack;
 public sealed class DecimalFormatter
 {
 	public static readonly DecimalFormatter Instance = new();
-	private static readonly MessagePackSerializerOptions Options = new(MessagePackFormatterFactory.Combine(FlexibleDecimalResolver.Instance, MessagePackFormatterFactory.Default));
+	private static readonly MessagePackSerializerOptions Options = new(MessagePackFormatterFactory.Combine(DecimalFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 
 	private DecimalFormatter() { }
 
-	public void Serialize(ref MessagePackWriter writer, decimal value, MessagePackSerializerOptions options)
+	public static void Serialize(ref MessagePackWriter writer, decimal value, MessagePackSerializerOptions options)
 		=> writer.Serialize(value, Options);
 
-	public decimal Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public static decimal Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
 		=> reader.Deserialize<decimal>(Options);
 }
 
@@ -32,9 +32,7 @@ public sealed partial class DecimalFormatter<TWriteBuffer, TReadBuffer> : IMessa
 
 	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref decimal value)
 	{
-		MessagePackType type = buffer.TryPeek(out byte code)
-			? MessagePackCode.ToMessagePackType(code)
-			: throw new MessagePackSerializationException("Cannot deserialize decimal from an empty buffer.");
+		MessagePackType type = buffer.TryPeek(out byte code) ? MessagePackCode.ToMessagePackType(code) : throw new MessagePackSerializationException("Cannot deserialize decimal from an empty buffer.");
 		if (type == MessagePackType.Float)
 		{
 			value = DoubleToDecimal(buffer.ReadDouble());
@@ -57,17 +55,14 @@ public sealed partial class DecimalFormatter<TWriteBuffer, TReadBuffer> : IMessa
 public sealed class NullableDecimalFormatter
 {
 	public static readonly NullableDecimalFormatter Instance = new();
-	private static readonly MessagePackSerializerOptions Options = new(
-		MessagePackFormatterFactory.Combine(
-			FlexibleDecimalResolver.Instance,
-			MessagePackFormatterFactory.Default));
+	private static readonly MessagePackSerializerOptions Options = new(MessagePackFormatterFactory.Combine(DecimalFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 
 	private NullableDecimalFormatter() { }
 
-	public void Serialize(ref MessagePackWriter writer, decimal? value, MessagePackSerializerOptions options)
+	public static void Serialize(ref MessagePackWriter writer, decimal? value, MessagePackSerializerOptions options)
 		=> writer.Serialize(value, Options);
 
-	public decimal? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public static decimal? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
 		=> reader.Deserialize<decimal?>(Options);
 }
 
@@ -98,9 +93,7 @@ public sealed partial class NullableDecimalFormatter<TWriteBuffer, TReadBuffer> 
 			return;
 		}
 
-		MessagePackType type = buffer.TryPeek(out byte code)
-			? MessagePackCode.ToMessagePackType(code)
-			: throw new MessagePackSerializationException("Cannot deserialize decimal from an empty buffer.");
+		MessagePackType type = buffer.TryPeek(out byte code) ? MessagePackCode.ToMessagePackType(code) : throw new MessagePackSerializationException("Cannot deserialize decimal from an empty buffer.");
 		if (type == MessagePackType.Float)
 		{
 			value = DecimalFormatter<TWriteBuffer, TReadBuffer>.DoubleToDecimal(buffer.ReadDouble());
@@ -122,10 +115,10 @@ public sealed partial class NullableDecimalFormatter<TWriteBuffer, TReadBuffer> 
 /// instead of the standard <see cref="MessagePack.Formatters.DecimalFormatter"/> (which rejects numeric msgpack codes).
 /// Combine this factory before <see cref="MessagePackFormatterFactory.Default"/>.
 /// </summary>
-public sealed partial class FlexibleDecimalResolver : MessagePackFormatterFactory
+public sealed partial class DecimalFormatterFactory : MessagePackFormatterFactory
 {
-	public static readonly FlexibleDecimalResolver Instance = new();
-	private FlexibleDecimalResolver() { }
+	public static readonly DecimalFormatterFactory Instance = new();
+	private DecimalFormatterFactory() { }
 
 	public override object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
 	{
