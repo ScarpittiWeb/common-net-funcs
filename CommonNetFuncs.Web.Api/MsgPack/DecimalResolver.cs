@@ -12,11 +12,9 @@ public sealed class DecimalFormatter
 
 	private DecimalFormatter() { }
 
-	public static void Serialize(ref MessagePackWriter writer, decimal value, MessagePackSerializerOptions options)
-		=> writer.Serialize(value, Options);
+	public static void Serialize(ref MessagePackWriter writer, decimal value, MessagePackSerializerOptions _) => writer.Serialize(value, Options);
 
-	public static decimal Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
-		=> reader.Deserialize<decimal>(Options);
+	public static decimal Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions _) => reader.Deserialize<decimal>(Options);
 }
 
 /// <summary>
@@ -27,8 +25,7 @@ public sealed partial class DecimalFormatter<TWriteBuffer, TReadBuffer> : IMessa
 {
 	public void Initialize(MessagePackFormatterResolver resolver) { }
 
-	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, decimal value)
-		=> buffer.WriteString(value.ToString(CultureInfo.InvariantCulture));
+	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, decimal value) => buffer.WriteString(value.ToString(CultureInfo.InvariantCulture));
 
 	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref decimal value)
 	{
@@ -48,8 +45,7 @@ public sealed partial class DecimalFormatter<TWriteBuffer, TReadBuffer> : IMessa
 	}
 
 	// .NET 11 made (decimal)double exact (2.71 -> 2.7099999999999999644728632120m); parse the shortest round-trip text instead to match what the client sent.
-	internal static decimal DoubleToDecimal(double value) =>
-		decimal.Parse(value.ToString("R", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
+	internal static decimal DoubleToDecimal(double value) => decimal.Parse(value.ToString("R", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
 }
 
 public sealed class NullableDecimalFormatter
