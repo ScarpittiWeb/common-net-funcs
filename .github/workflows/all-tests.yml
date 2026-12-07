@@ -378,8 +378,8 @@ jobs:
           dotnet build common-net-funcs.slnx --no-incremental
           dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
 
-# # This workflow will build a .NET project
-# # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-net
+# This workflow will build a .NET project
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-net
 
 # name: All Tests
 # permissions:
