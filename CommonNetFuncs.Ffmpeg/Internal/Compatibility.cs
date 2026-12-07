@@ -11,7 +11,7 @@ internal static class ProcessCompatExtensions
 {
 	public static Task WaitForExitAsync(this Process process, CancellationToken cancellationToken = default)
 	{
-		return Task.Run(() => process.WaitForExit(), cancellationToken);
+		return Task.Run(process.WaitForExit, cancellationToken);
 	}
 }
 #endif
@@ -54,7 +54,7 @@ internal static class FileSizeCompatExtensions
 		}
 
 		long multiplier = inputBytes < 0 ? -1L : 1L;
-		decimal result = Math.Round((decimal)(multiplier * bytes) / (decimal)Math.Pow(k, i), dm, MidpointRounding.AwayFromZero);
+		decimal result = Math.Round(multiplier * bytes / (decimal)Math.Pow(k, i), dm, MidpointRounding.AwayFromZero);
 		return $"{result} {ByteUnits[i]}";
 	}
 

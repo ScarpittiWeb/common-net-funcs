@@ -1501,12 +1501,6 @@ public sealed class CommonTests : IDisposable
 
 public sealed class ClosedXmlCommonBehaviorTests
 {
-
-
-
-
-
-
 	private static IEnumerable<ClosedXmlExportRow> ThrowAfterOne()
 	{
 		yield return new ClosedXmlExportRow { Value = "first" };
@@ -1563,8 +1557,7 @@ public sealed class ClosedXmlCommonBehaviorTests
 	public void RoundToZero_TruncatesAcrossRoundingPartitions(string numericType, double input, double expected)
 	{
 		Type type = numericType == "Double" ? typeof(double) : typeof(decimal);
-		MethodInfo method = typeof(CommonNetFuncs.Excel.ClosedXml.Common)
-			.GetMethod("RoundToZero", BindingFlags.NonPublic | BindingFlags.Static, binder: null, [type, typeof(int)], modifiers: null)!;
+		MethodInfo method = typeof(Common).GetMethod("RoundToZero", BindingFlags.NonPublic | BindingFlags.Static, binder: null, [type, typeof(int)], modifiers: null)!;
 		object value = type == typeof(double) ? input : (decimal)input;
 
 		object? result = method.Invoke(null, [value, 1]);

@@ -548,7 +548,7 @@ public sealed class ThrowingPropertyEntity
 	public string Name { get; set; } = string.Empty;
 
 	[NotMapped]
-	public string Explosive => throw new InvalidOperationException("forced full-query projection failure");
+	public static string Explosive => throw new InvalidOperationException("forced full-query projection failure");
 }
 
 internal sealed class ThrowingDbCommandInterceptor : DbCommandInterceptor

@@ -1075,14 +1075,8 @@ public sealed class ExportTests : IDisposable
 		List<TestModel> testData = fixture.CreateMany<TestModel>(5).ToList();
 
 		// Act
-		using MemoryStream? result = testData.GenericExcelExport(
-													memoryStream: new MemoryStream(),
-													sheetName: "CustomSheet",
-													new(
-													createTable: true,
-													tableName: "CustomTable",
-													skipColumnNames: new() { "Description" },
-													wrapText: true));
+		using MemoryStream? result = testData.GenericExcelExport(memoryStream: new MemoryStream(), sheetName: "CustomSheet",
+													new(createTable: true, tableName: "CustomTable", skipColumnNames: new() { "Description" }, wrapText: true));
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -1116,15 +1110,8 @@ public sealed class ExportTests : IDisposable
 		}
 
 		// Act
-		using MemoryStream? result = dataTable.GenericExcelExport
-										(
-											memoryStream: new MemoryStream(),
-											sheetName: "DataSheet",
-											new(createTable: true,
-											tableName: "DataTable",
-											skipColumnNames: new() { "Col3" },
-											wrapText: true)
-										);
+		using MemoryStream? result = dataTable.GenericExcelExport(memoryStream: new MemoryStream(), sheetName: "DataSheet", new(createTable: true, tableName: "DataTable",
+															skipColumnNames: new() { "Col3" }, wrapText: true));
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -1539,27 +1526,6 @@ public sealed class ExportTests : IDisposable
 
 public sealed class OpenXmlExportBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	private static SpreadsheetDocument CreateDocument(MemoryStream stream, out WorksheetPart worksheetPart)
 	{
 		SpreadsheetDocument document = SpreadsheetDocument.Create(stream, SpreadsheetDocumentType.Workbook);
@@ -1604,14 +1570,16 @@ public sealed class OpenXmlExportBehaviorTests
 		{
 			row.RowIndex = 1;
 		}
-		Cell cell = new();
-		cell.CellReference = defect switch
+		Cell cell = new()
 		{
-			"NoCellReference" => null,
-			"MalformedCellReference" => "INVALID",
-			_ => "A1"
+			CellReference = defect switch
+			{
+				"NoCellReference" => null,
+				"MalformedCellReference" => "INVALID",
+				_ => "A1"
+			},
+			CellValue = new CellValue("Header")
 		};
-		cell.CellValue = new CellValue("Header");
 		row.AppendChild(cell);
 		worksheetPart.Worksheet = new Worksheet(new SheetData(row));
 		TableDefinitionPart tablePart = worksheetPart.AddNewPart<TableDefinitionPart>();
@@ -1644,7 +1612,7 @@ public sealed class OpenXmlExportBehaviorTests
 
 	private sealed class ThrowingExportRow
 	{
-		public string Value => throw new InvalidOperationException("getter failed");
+		public static string Value => throw new InvalidOperationException("getter failed");
 	}
 
 	private sealed class ThrowingValue
@@ -1663,9 +1631,7 @@ public sealed class OpenXmlExportBehaviorTests
 		stream.Position = 0;
 		using SpreadsheetDocument document = SpreadsheetDocument.Open(stream, false);
 
-		document.AddGenericTable(
-			[new OpenXmlExportRow { Value = "value" }],
-			"Second").ShouldBeFalse();
+		document.AddGenericTable([new OpenXmlExportRow { Value = "value" }], "Second").ShouldBeFalse();
 	}
 
 	[Fact]

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Data;
@@ -498,7 +498,7 @@ public class PoOpenXmlTableReadLookupBenchmarks
 	}
 }
 
-/// <summary>Read-only replacement for GetCellFromCoordinates inside a table read: same results without mutating the DOM or rescanning rows/cells.</summary>
+/// <summary>Read-only replacement for GetCellFromCoordinates inside a table read: same results without mutating the DOM or re-scanning rows/cells.</summary>
 internal sealed class PoTableCellResolver
 {
 	private readonly SheetData? sheetData;
@@ -925,7 +925,7 @@ public class PoOpenXmlRowBuildBenchmarks
 		{
 			return index;
 		}
-		table.AppendChild(new SharedStringItem((OpenXmlElement[])[new Text(text)]));
+		table.AppendChild(new SharedStringItem([new Text(text)]));
 		cache[text] = count;
 		return count++;
 	}
@@ -978,7 +978,7 @@ public class PoOpenXmlRowBuildBenchmarks
 	{
 		if (!sharedStringCache.TryGetValue(text, out string? indexText))
 		{
-			sharedStringTable.AppendChild(new SharedStringItem((OpenXmlElement[])[new Text(text)]));
+			sharedStringTable.AppendChild(new SharedStringItem([new Text(text)]));
 			indexText = ssCount.ToString(CultureInfo.InvariantCulture);
 			sharedStringCache[text] = indexText;
 			ssCount++;
@@ -1006,20 +1006,14 @@ public class PoOpenXmlRowBuildBenchmarks
 }
 
 /// <summary>Largest value Common.CalculateWidth(text, styleId) can return for a given text length (i.e. assuming double.TryParse succeeds).</summary>
-internal readonly struct PoWidthBound
+internal readonly struct PoWidthBound(uint styleId)
 {
 	// Mirrors Common.NumberStyleIds / Common.BoldStyleIds
 	private static readonly HashSet<uint> NumberStyleIds = [5, 6, 7, 8];
 	private static readonly HashSet<uint> BoldStyleIds = [1, 2, 3, 4, 6, 7, 8];
 
-	private readonly bool numberStyle;
-	private readonly bool boldStyle;
-
-	public PoWidthBound(uint styleId)
-	{
-		numberStyle = NumberStyleIds.Contains(styleId);
-		boldStyle = BoldStyleIds.Contains(styleId);
-	}
+	private readonly bool numberStyle = NumberStyleIds.Contains(styleId);
+	private readonly bool boldStyle = BoldStyleIds.Contains(styleId);
 
 	public double UpperBound(int textLength)
 	{
@@ -1983,7 +1977,7 @@ public class PoGetterEdge
 
 	public string this[int index] => index.ToString(CultureInfo.InvariantCulture);
 
-	public int Throws => throw new InvalidOperationException("getter failure");
+	public static int Throws => throw new InvalidOperationException("getter failure");
 }
 
 public struct PoGetterStruct

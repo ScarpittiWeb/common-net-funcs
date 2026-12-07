@@ -312,7 +312,7 @@ public sealed class HtmlEmailBuilderBehaviorTests
 {
 	private sealed class ThrowingAttachment : IMailAttachment
 	{
-		public string? AttachmentName => throw new InvalidOperationException("Cannot serialize attachment name.");
+		public static string? AttachmentName => throw new InvalidOperationException("Cannot serialize attachment name.");
 
 		string? IMailAttachment.AttachmentName
 		{

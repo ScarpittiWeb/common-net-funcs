@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json.Linq;
-using System.Buffers;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -56,16 +55,11 @@ public sealed class MessagePackStreamingTests
 		MemoryStream ms = (MemoryStream)actionContext.HttpContext.Response.Body;
 		ms.Position = 0;
 
-		using MessagePackStreamReader messagePackStreamReader = new(ms, leaveOpen: true);
 		List<TestModel> readItems = [];
 
-		while (await messagePackStreamReader.ReadAsync(Current.CancellationToken) is ReadOnlySequence<byte> msgPackData)
+		await foreach (TestModel item in MessagePackSerializer.DeserializeMessagesAsync<TestModel>(ms, MessagePackSerializerOptions.Default, Current.CancellationToken))
 		{
-			TestModel? item = MessagePackSerializer.Deserialize<TestModel>(msgPackData, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-			if (item != null)
-			{
-				readItems.Add(item);
-			}
+			readItems.Add(item);
 		}
 
 		readItems.Count.ShouldBe(2);
@@ -125,7 +119,7 @@ public sealed class MessagePackStreamingTests
 	{
 		// Arrange
 		List<TestModel> testData = [new TestModel { Id = 1, Name = "Test" }];
-		MessagePackSerializerOptions options = MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray);
+		MessagePackSerializerOptions options = MessagePackSerializerOptions.Default.WithLz4BlockArray();
 		MessagePackStreamingResult<TestModel> result = new(testData.ToAsyncEnumerable(), options);
 		ActionContext actionContext = CreateActionContext(Current.CancellationToken, "application/x-msgpack");
 
@@ -306,7 +300,7 @@ public sealed class MessagePackStreamingTests
 		// Arrange
 		FakeController controller = new();
 		List<TestModel> testData = [new TestModel { Id = 1, Name = "Test" }];
-		MessagePackSerializerOptions options = MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray);
+		MessagePackSerializerOptions options = MessagePackSerializerOptions.Default.WithLz4BlockArray();
 
 		// Act
 		MessagePackStreamingResult<TestModel> result = controller.StreamMessagePack(testData.ToAsyncEnumerable(), options);
@@ -370,16 +364,11 @@ public sealed class MessagePackStreamingTests
 		MemoryStream ms = (MemoryStream)actionContext.HttpContext.Response.Body;
 		ms.Position = 0;
 
-		using MessagePackStreamReader messagePackStreamReader = new(ms, leaveOpen: true);
 		List<TestModel> readItems = [];
 
-		while (await messagePackStreamReader.ReadAsync(Current.CancellationToken) is ReadOnlySequence<byte> msgPackData)
+		await foreach (TestModel item in MessagePackSerializer.DeserializeMessagesAsync<TestModel>(ms, MessagePackSerializerOptions.Default, Current.CancellationToken))
 		{
-			TestModel? item = MessagePackSerializer.Deserialize<TestModel>(msgPackData, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-			if (item != null)
-			{
-				readItems.Add(item);
-			}
+			readItems.Add(item);
 		}
 
 		readItems.Count.ShouldBe(3);
@@ -408,7 +397,7 @@ public sealed class MessagePackStreamingTests
 	{
 		// Arrange
 		List<TestModel> testData = [new TestModel { Id = 100, Name = "CompressedMinimalApi" }];
-		MessagePackSerializerOptions options = MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray);
+		MessagePackSerializerOptions options = MessagePackSerializerOptions.Default.WithLz4BlockArray();
 
 		// Act - Using static helper with compression as you would in a Minimal API
 		MessagePackStreamingResult<TestModel> result = MessagePackStreaming.Stream(testData.ToAsyncEnumerable(), options);
@@ -462,16 +451,11 @@ public sealed class MessagePackStreamingTests
 		MemoryStream ms = (MemoryStream)actionContext.HttpContext.Response.Body;
 		ms.Position = 0;
 
-		using MessagePackStreamReader messagePackStreamReader = new(ms, leaveOpen: true);
 		int count = 0;
 
-		while (await messagePackStreamReader.ReadAsync(Current.CancellationToken) is ReadOnlySequence<byte> msgPackData)
+		await foreach (TestModel item in MessagePackSerializer.DeserializeMessagesAsync<TestModel>(ms, MessagePackSerializerOptions.Default, Current.CancellationToken))
 		{
-			TestModel? item = MessagePackSerializer.Deserialize<TestModel>(msgPackData, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-			if (item != null)
-			{
-				count++;
-			}
+			count++;
 		}
 
 		count.ShouldBe(1000);
@@ -525,16 +509,11 @@ public sealed class MessagePackStreamingTests
 		MemoryStream ms = (MemoryStream)actionContext.HttpContext.Response.Body;
 		ms.Position = 0;
 
-		using MessagePackStreamReader messagePackStreamReader = new(ms, leaveOpen: true);
 		List<TestModel> readItems = [];
 
-		while (await messagePackStreamReader.ReadAsync(Current.CancellationToken) is ReadOnlySequence<byte> msgPackData)
+		await foreach (TestModel item in MessagePackSerializer.DeserializeMessagesAsync<TestModel>(ms, MessagePackSerializerOptions.Default, Current.CancellationToken))
 		{
-			TestModel? item = MessagePackSerializer.Deserialize<TestModel>(msgPackData, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-			if (item != null)
-			{
-				readItems.Add(item);
-			}
+			readItems.Add(item);
 		}
 
 		readItems.Count.ShouldBe(2);
@@ -843,18 +822,11 @@ public static class AsyncEnumerableExtensions
 	}
 }
 
-public sealed class MessagePackStreamingResultBehaviorTests
+public sealed partial class MessagePackStreamingResultBehaviorTests
 {
 	private static readonly FieldInfo JValueTypeField = typeof(JValue).GetField("_valueType", BindingFlags.Instance | BindingFlags.NonPublic)!;
 	private static readonly FieldInfo JValueValueField = typeof(JValue).GetField("_value", BindingFlags.Instance | BindingFlags.NonPublic)!;
 	private static readonly MethodInfo FillPatchForObjectMethod = typeof(PatchCreator).GetMethod("FillPatchForObject", BindingFlags.Static | BindingFlags.NonPublic)!;
-
-
-
-
-
-
-
 
 	private static ServiceProvider CreateServices(MessagePackSerializerOptions options, bool addSupportedFormatter)
 	{
@@ -863,7 +835,7 @@ public sealed class MessagePackStreamingResultBehaviorTests
 		mvcOptions.OutputFormatters.Add(addSupportedFormatter
 			? new FormatterWithOptions(options)
 			: new FormatterWithOptions(options, supportsMessagePack: false));
-		services.AddSingleton<IOptions<MvcOptions>>(Options.Create(mvcOptions));
+		services.AddSingleton(Options.Create(mvcOptions));
 		return services.BuildServiceProvider();
 	}
 
@@ -894,7 +866,7 @@ public sealed class MessagePackStreamingResultBehaviorTests
 	}
 
 	[MessagePackObject(AllowPrivate = true)]
-	internal sealed class StreamingModel
+	internal sealed partial class StreamingModel
 	{
 		[Key(0)]
 		public int Id { get; set; }
@@ -956,8 +928,7 @@ public sealed class MessagePackStreamingResultBehaviorTests
 	public async Task MessagePackStreamingResult_UsesMvcFormatterOptions_ForExactPayload()
 	{
 		StreamingModel expected = new() { Id = 7, Name = "configured" };
-		MessagePackSerializerOptions formatterOptions = MessagePackSerializerOptions.Standard
-			.WithCompression(MessagePackCompression.Lz4Block);
+		MessagePackSerializerOptions formatterOptions = MessagePackSerializerOptions.Default.WithLz4Block();
 		DefaultHttpContext context = CreateContext("application/x-msgpack");
 		context.RequestServices = CreateServices(formatterOptions, addSupportedFormatter: true);
 		MessagePackStreamingResult<StreamingModel> result = new(AsyncItems(expected));
@@ -967,8 +938,8 @@ public sealed class MessagePackStreamingResultBehaviorTests
 		context.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
 		context.Response.ContentType.ShouldBe("application/x-msgpack");
 		byte[] payload = ((MemoryStream)context.Response.Body).ToArray();
-		payload.ShouldBe(MessagePackSerializer.Serialize(expected, formatterOptions, Current.CancellationToken));
-		MessagePackSerializer.Deserialize<StreamingModel>(payload, formatterOptions, Current.CancellationToken).ShouldBeEquivalentTo(expected);
+		payload.ShouldBe(MessagePackSerializer.Serialize(expected, formatterOptions));
+		MessagePackSerializer.Deserialize<StreamingModel>(payload, formatterOptions).ShouldBeEquivalentTo(expected);
 	}
 
 	[Fact]
@@ -981,8 +952,7 @@ public sealed class MessagePackStreamingResultBehaviorTests
 
 		await result.ExecuteAsync(context);
 
-		((MemoryStream)context.Response.Body).ToArray()
-			.ShouldBe(MessagePackSerializer.Serialize(expected, MessagePackSerializerOptions.Standard, Current.CancellationToken));
+		((MemoryStream)context.Response.Body).ToArray().ShouldBe(MessagePackSerializer.Serialize(expected, MessagePackSerializerOptions.Default));
 	}
 
 	[Fact]
@@ -990,13 +960,12 @@ public sealed class MessagePackStreamingResultBehaviorTests
 	{
 		StreamingModel expected = new() { Id = 4, Name = "unsupported-formatter" };
 		DefaultHttpContext context = CreateContext("application/msgpack");
-		context.RequestServices = CreateServices(MessagePackSerializerOptions.Standard, addSupportedFormatter: false);
+		context.RequestServices = CreateServices(MessagePackSerializerOptions.Default, addSupportedFormatter: false);
 		MessagePackStreamingResult<StreamingModel> result = new(AsyncItems(expected));
 
 		await result.ExecuteAsync(context);
 
-		((MemoryStream)context.Response.Body).ToArray()
-			.ShouldBe(MessagePackSerializer.Serialize(expected, MessagePackSerializerOptions.Standard, Current.CancellationToken));
+		((MemoryStream)context.Response.Body).ToArray().ShouldBe(MessagePackSerializer.Serialize(expected, MessagePackSerializerOptions.Default));
 	}
 
 	[Fact]
@@ -1007,14 +976,13 @@ public sealed class MessagePackStreamingResultBehaviorTests
 		ServiceCollection services = new();
 		MvcOptions mvcOptions = new();
 		mvcOptions.OutputFormatters.Add(new FormatterWithoutOptions());
-		services.AddSingleton<IOptions<MvcOptions>>(Options.Create(mvcOptions));
+		services.AddSingleton(Options.Create(mvcOptions));
 		context.RequestServices = services.BuildServiceProvider();
 		MessagePackStreamingResult<StreamingModel> result = new(AsyncItems(expected));
 
 		await result.ExecuteAsync(context);
 
-		((MemoryStream)context.Response.Body).ToArray()
-			.ShouldBe(MessagePackSerializer.Serialize(expected, MessagePackSerializerOptions.Standard, Current.CancellationToken));
+		((MemoryStream)context.Response.Body).ToArray().ShouldBe(MessagePackSerializer.Serialize(expected, MessagePackSerializerOptions.Default));
 	}
 
 }

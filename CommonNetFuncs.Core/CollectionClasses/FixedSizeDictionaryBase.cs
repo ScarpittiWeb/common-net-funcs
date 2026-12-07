@@ -5,7 +5,7 @@ namespace CommonNetFuncs.Core.CollectionClasses;
 /// <summary>
 /// Shared thread-safe storage and plumbing for fixed-capacity dictionaries that evict their oldest entry when full.
 /// </summary>
-/// <remarks>Uses <see cref="System.Collections.Generic.OrderedDictionary{TKey, TValue}"/> on the native (net11.0) build, falling back to a
+/// <remarks>Uses <see cref="OrderedDictionary{TKey, TValue}"/> on the native (net11.0) build, falling back to a
 /// <see cref="Dictionary{TKey, TValue}"/> + <see cref="LinkedList{T}"/> implementation on netstandard2.1 where OrderedDictionary doesn't exist.
 /// Index 0 / <see cref="LinkedList{T}.First"/> is always the next entry to be evicted.</remarks>
 /// <typeparam name="TKey">The type of the keys in the dictionary. Keys must be non-null.</typeparam>

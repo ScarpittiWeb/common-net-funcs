@@ -127,7 +127,7 @@ public sealed class MsgPackRequestMiddlewareTests
 		});
 		await using WebApplication _ = app;
 
-		byte[] msgPackBytes = MessagePackSerializer.ConvertFromJson("""{"name":"msgpack"}""", cancellationToken: Current.CancellationToken);
+		byte[] msgPackBytes = MessagePackSerializer.ConvertFromJson("""{"name":"msgpack"}""");
 		using HttpRequestMessage request = new(HttpMethod.Post, "/");
 		ByteArrayContent content = new(msgPackBytes);
 		content.Headers.ContentType = new MediaTypeHeaderValue(MsgPackMimeType);
@@ -155,7 +155,7 @@ public sealed class MsgPackRequestMiddlewareTests
 		});
 		await using WebApplication _ = app;
 
-		byte[] msgPackBytes = MessagePackSerializer.ConvertFromJson("""{"name":"registered"}""", cancellationToken: Current.CancellationToken);
+		byte[] msgPackBytes = MessagePackSerializer.ConvertFromJson("""{"name":"registered"}""");
 		using HttpRequestMessage request = new(HttpMethod.Post, "/");
 		ByteArrayContent content = new(msgPackBytes);
 		content.Headers.ContentType = new MediaTypeHeaderValue(MsgPackMimeType);
@@ -171,7 +171,7 @@ public sealed class MsgPackRequestMiddlewareTests
 	{
 		// Custom LZ4-compressed options → a payload compressed with Lz4Block is correctly decoded to JSON
 
-		MessagePackSerializerOptions lz4Options = MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4Block);
+		MessagePackSerializerOptions lz4Options = MessagePackSerializerOptions.Default.WithLz4Block();
 		string capturedBody = string.Empty;
 		(HttpClient client, WebApplication app) = await CreateMiddlewareApp(async ctx =>
 		{
@@ -184,7 +184,7 @@ public sealed class MsgPackRequestMiddlewareTests
 
 		// Serialize with LZ4 options so the bytes on the wire are LZ4-compressed msgpack
 
-		byte[] lz4Bytes = MessagePackSerializer.Serialize(new TestPayload { Name = "lz4payload" }, lz4Options, Current.CancellationToken);
+		byte[] lz4Bytes = MessagePackSerializer.Serialize(new TestPayload { Name = "lz4payload" }, lz4Options);
 		using HttpRequestMessage request = new(HttpMethod.Post, "/");
 		ByteArrayContent content = new(lz4Bytes);
 		content.Headers.ContentType = new MediaTypeHeaderValue(MsgPackMimeType);
@@ -199,7 +199,7 @@ public sealed class MsgPackRequestMiddlewareTests
 	[Fact]
 	public async Task UseMsgPackRequestBody_NullOptions_FallsBackToStandardOptions()
 	{
-		// Passing null → MessagePackSerializerOptions.Standard is used; a standard-encoded payload converts correctly
+		// Passing null → MessagePackSerializerOptions.Default is used; a standard-encoded payload converts correctly
 
 		string capturedBody = string.Empty;
 		(HttpClient client, WebApplication app) = await CreateMiddlewareApp(async ctx =>
@@ -211,7 +211,7 @@ public sealed class MsgPackRequestMiddlewareTests
 		}, null);
 		await using WebApplication _ = app;
 
-		byte[] standardBytes = MessagePackSerializer.Serialize(new TestPayload { Name = "StandardFallback" }, cancellationToken: Current.CancellationToken);
+		byte[] standardBytes = MessagePackSerializer.Serialize(new TestPayload { Name = "StandardFallback" });
 		using HttpRequestMessage request = new(HttpMethod.Post, "/");
 		ByteArrayContent content = new(standardBytes);
 		content.Headers.ContentType = new MediaTypeHeaderValue(MsgPackMimeType);
@@ -250,8 +250,7 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// Client does not send Accept: application/x-msgpack → filter returns result unchanged (JSON)
 
-		WebApplication app = await BuildRouteApp(a =>
-			a.MapGet("/", () => Results.Ok(new TestPayload { Name = "test" })).WithMsgPackOutput());
+		WebApplication app = await BuildRouteApp(a => a.MapGet("/", () => Results.Ok(new TestPayload { Name = "test" })).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpClient client = app.GetTestClient();
@@ -268,8 +267,7 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// Result is not IValueHttpResult (NoContent) → filter skips conversion, 204 returned
 
-		WebApplication app = await BuildRouteApp(a =>
-			a.MapGet("/", () => Results.NoContent()).WithMsgPackOutput());
+		WebApplication app = await BuildRouteApp(a => a.MapGet("/", () => Results.NoContent()).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpClient client = app.GetTestClient();
@@ -285,8 +283,7 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// Result has ContentType: application/problem+json → filter skips conversion
 
-		WebApplication app = await BuildRouteApp(a =>
-			a.MapGet("/", () => Results.Problem("error")).WithMsgPackOutput());
+		WebApplication app = await BuildRouteApp(a => a.MapGet("/", () => Results.Problem("error")).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpClient client = app.GetTestClient();
@@ -302,8 +299,7 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// Results.Ok with value + MsgPack Accept → filter wraps in DirectMsgPackResult
 
-		WebApplication app = await BuildRouteApp(a =>
-			a.MapGet("/", () => Results.Ok(new TestPayload { Name = "hello" })).WithMsgPackOutput());
+		WebApplication app = await BuildRouteApp(a => a.MapGet("/", () => Results.Ok(new TestPayload { Name = "hello" })).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpClient client = app.GetTestClient();
@@ -314,7 +310,7 @@ public sealed class MsgPackOutputFilterTests
 		response.StatusCode.ShouldBe(HttpStatusCode.OK);
 		response.Content.Headers.ContentType?.MediaType.ShouldBe(MsgPackMimeType);
 		byte[] bytes = await response.Content.ReadAsByteArrayAsync(Current.CancellationToken);
-		TestPayload? deserialized = MessagePackSerializer.Deserialize<TestPayload>(bytes, cancellationToken: Current.CancellationToken);
+		TestPayload? deserialized = MessagePackSerializer.Deserialize<TestPayload>(bytes);
 		deserialized?.Name.ShouldBe("hello");
 	}
 
@@ -323,9 +319,8 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// Custom options passed to WithMsgPackOutput are forwarded to the serializer
 
-		MessagePackSerializerOptions customOptions = MessagePackSerializerOptions.Standard;
-		WebApplication app = await BuildRouteApp(a =>
-			a.MapGet("/", () => Results.Ok(new TestPayload { Name = "custom" })).WithMsgPackOutput(customOptions));
+		MessagePackSerializerOptions customOptions = MessagePackSerializerOptions.Default;
+		WebApplication app = await BuildRouteApp(a => a.MapGet("/", () => Results.Ok(new TestPayload { Name = "custom" })).WithMsgPackOutput(customOptions));
 		await using WebApplication _ = app;
 
 		using HttpClient client = app.GetTestClient();
@@ -336,14 +331,14 @@ public sealed class MsgPackOutputFilterTests
 		response.StatusCode.ShouldBe(HttpStatusCode.OK);
 		response.Content.Headers.ContentType?.MediaType.ShouldBe(MsgPackMimeType);
 		byte[] bytes = await response.Content.ReadAsByteArrayAsync(Current.CancellationToken);
-		TestPayload? deserialized = MessagePackSerializer.Deserialize<TestPayload>(bytes, customOptions, Current.CancellationToken);
+		TestPayload? deserialized = MessagePackSerializer.Deserialize<TestPayload>(bytes, customOptions);
 		deserialized?.Name.ShouldBe("custom");
 	}
 
 	[Fact]
 	public async Task WithMsgPackOutput_NullOptions_FallsBackToDefaultOptions()
 	{
-		// Passing null options → uses MessagePackSerializerOptions.Standard
+		// Passing null options → uses MessagePackSerializerOptions.Default
 
 		WebApplication app = await BuildRouteApp(a =>
 			a.MapGet("/", () => Results.Ok(new TestPayload { Name = "default" })).WithMsgPackOutput(null));
@@ -356,7 +351,7 @@ public sealed class MsgPackOutputFilterTests
 
 		response.Content.Headers.ContentType?.MediaType.ShouldBe(MsgPackMimeType);
 		byte[] bytes = await response.Content.ReadAsByteArrayAsync(Current.CancellationToken);
-		TestPayload? result = MessagePackSerializer.Deserialize<TestPayload>(bytes, cancellationToken: Current.CancellationToken);
+		TestPayload? result = MessagePackSerializer.Deserialize<TestPayload>(bytes);
 		result?.Name.ShouldBe("default");
 	}
 
@@ -444,7 +439,7 @@ public sealed class DirectMsgPackResultTests
 		response.Content.Headers.ContentType?.MediaType.ShouldBe(MsgPackMimeType);
 		byte[] bytes = await response.Content.ReadAsByteArrayAsync(Current.CancellationToken);
 		bytes.Length.ShouldBeGreaterThan(0);
-		TestPayload? deserialized = MessagePackSerializer.Deserialize<TestPayload>(bytes, cancellationToken: Current.CancellationToken);
+		TestPayload? deserialized = MessagePackSerializer.Deserialize<TestPayload>(bytes);
 		deserialized?.Name.ShouldBe("direct");
 	}
 
@@ -468,17 +463,6 @@ public sealed class DirectMsgPackResultTests
 
 public sealed class MsgPackMiddlewareBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
 
 	private static async Task<WebApplication> CreateApp(Action<WebApplication> configure)
 	{
@@ -505,8 +489,7 @@ public sealed class MsgPackMiddlewareBehaviorTests
 	{
 		await using WebApplication app = await CreateApp(app =>
 		{
-			app.MapGet("/", () => Results.Json(new MinimalMsgPackCoveragePayload("later"), statusCode: StatusCodes.Status202Accepted, contentType: "application/json"))
-				.WithMsgPackOutput();
+			app.MapGet("/", () => Results.Json(new MinimalMsgPackCoveragePayload("later"), statusCode: StatusCodes.Status202Accepted, contentType: "application/json")).WithMsgPackOutput();
 		});
 		using HttpRequestMessage request = new(HttpMethod.Get, "/");
 		request.Headers.TryAddWithoutValidation("Accept", ["application/json", "application/x-msgpack"]);
@@ -515,11 +498,9 @@ public sealed class MsgPackMiddlewareBehaviorTests
 
 		response.StatusCode.ShouldBe(HttpStatusCode.Accepted);
 		response.Content.Headers.ContentType?.MediaType.ShouldBe("application/x-msgpack");
-		MinimalMsgPackCoveragePayload payload =
-			MessagePackSerializer.Deserialize<MinimalMsgPackCoveragePayload>(
-				await response.Content.ReadAsByteArrayAsync(Current.CancellationToken),
-				MsgPackSerializerConfig.DateTimesAsStrings,
-				Current.CancellationToken);
+		MinimalMsgPackCoveragePayload payload = MessagePackSerializer.Deserialize<MinimalMsgPackCoveragePayload>(await response.Content.ReadAsByteArrayAsync(Current.CancellationToken),
+			MsgPackSerializerConfig.DateTimesAsStrings);
+
 		payload.Name.ShouldBe("later");
 	}
 
@@ -584,9 +565,7 @@ public sealed class MsgPackMiddlewareBehaviorTests
 		MsgPackOutputFilter filter = new(MsgPackSerializerConfig.DateTimesAsStrings);
 		DefaultHttpContext httpContext = new();
 		httpContext.Request.Headers.Accept = "application/x-msgpack";
-		EndpointFilterInvocationContext context = DefaultEndpointFilterInvocationContext.Create(
-			httpContext,
-			Array.Empty<object?>());
+		EndpointFilterInvocationContext context = EndpointFilterInvocationContext.Create(httpContext, Array.Empty<object?>());
 
 		ValueOnlyMsgPackResult original = new(new MinimalMsgPackCoveragePayload("statusless"));
 		object? filtered = await filter.InvokeAsync(context, _ => ValueTask.FromResult<object?>(original));
@@ -624,7 +603,7 @@ public sealed class MsgPackMiddlewareBehaviorTests
 		};
 		MsgPackRequestMiddleware middleware = new(next);
 		DefaultHttpContext context = new();
-		byte[] encoded = MessagePackSerializer.ConvertFromJson("""{"name":"exact"}""", cancellationToken: Current.CancellationToken);
+		byte[] encoded = MessagePackSerializer.ConvertFromJson("""{"name":"exact"}""");
 		context.Request.ContentType = "Application/X-MsgPack";
 		context.Request.ContentLength = encoded.Length;
 		context.Request.Body = new MemoryStream(encoded);
@@ -632,7 +611,7 @@ public sealed class MsgPackMiddlewareBehaviorTests
 		await middleware.InvokeAsync(context);
 
 		capturedContentType.ShouldBe("application/json; charset=utf-8");
-		capturedLength.ShouldBe(System.Text.Encoding.UTF8.GetByteCount("""{"name":"exact"}"""));
+		capturedLength.ShouldBe(Encoding.UTF8.GetByteCount("""{"name":"exact"}"""));
 		capturedBody.ShouldBe("""{"name":"exact"}""");
 		context.Response.StatusCode.ShouldBe(StatusCodes.Status204NoContent);
 	}

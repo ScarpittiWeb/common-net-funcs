@@ -7,7 +7,7 @@ namespace Web.Api.Tests.TaskQueuing.EndpointQueue;
 
 public class EndpointQueueTests : IDisposable
 {
-	private readonly List<CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue> _queuesToDispose = new();
+	private readonly List<EndpointQueueImpl> _queuesToDispose = new();
 
 	[Fact]
 	public void Constructor_BoundedChannelOptions_Should_Initialize()
@@ -17,7 +17,7 @@ public class EndpointQueueTests : IDisposable
 		const string endpointKey = "test-endpoint";
 
 		// Act
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new(endpointKey, options);
+		EndpointQueueImpl queue = new(endpointKey, options);
 		_queuesToDispose.Add(queue);
 
 		// Assert
@@ -34,7 +34,7 @@ public class EndpointQueueTests : IDisposable
 		const string endpointKey = "test-endpoint-unbounded";
 
 		// Act
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new(endpointKey, options);
+		EndpointQueueImpl queue = new(endpointKey, options);
 		_queuesToDispose.Add(queue);
 
 		// Assert
@@ -51,7 +51,7 @@ public class EndpointQueueTests : IDisposable
 		const string endpointKey = "test-endpoint-custom-window";
 
 		// Act
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new(endpointKey, options, processTimeWindow: 500);
+		EndpointQueueImpl queue = new(endpointKey, options, processTimeWindow: 500);
 		_queuesToDispose.Add(queue);
 
 		// Assert
@@ -66,7 +66,7 @@ public class EndpointQueueTests : IDisposable
 		const string endpointKey = "test-endpoint-unbounded-custom-window";
 
 		// Act
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new(endpointKey, options, processTimeWindow: 500);
+		EndpointQueueImpl queue = new(endpointKey, options, processTimeWindow: 500);
 		_queuesToDispose.Add(queue);
 
 		// Assert
@@ -78,7 +78,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 		const int expectedResult = 42;
 
@@ -94,7 +94,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		UnboundedChannelOptions options = new();
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 		const int expectedResult = 99;
 
@@ -110,7 +110,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act
@@ -127,7 +127,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act
@@ -147,7 +147,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 		DateTime startTime = DateTime.UtcNow;
 
@@ -168,7 +168,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act
@@ -198,7 +198,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act & Assert
@@ -216,7 +216,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 		List<int> executionOrder = new();
 		object lockObj = new();
@@ -260,7 +260,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 		using CancellationTokenSource cts = new();
 
@@ -277,7 +277,7 @@ public class EndpointQueueTests : IDisposable
 		// Arrange
 		BoundedChannelOptions options = new(10);
 		const string endpointKey = "my-endpoint";
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new(endpointKey, options);
+		EndpointQueueImpl queue = new(endpointKey, options);
 		_queuesToDispose.Add(queue);
 
 		// Act
@@ -292,7 +292,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(100);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options, processTimeWindow: 10);
+		EndpointQueueImpl queue = new("test", options, processTimeWindow: 10);
 		_queuesToDispose.Add(queue);
 
 		// Act - Queue more tasks than the window size
@@ -315,7 +315,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act
@@ -334,7 +334,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act
@@ -349,7 +349,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 
 		// Act
 		queue.Dispose();
@@ -363,7 +363,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 
 		// Act & Assert - Should not throw when disposed multiple times
 		queue.Dispose();
@@ -378,7 +378,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 
 		// Act
 		await queue.EnqueueAsync(_ => Task.FromResult(1), Current.CancellationToken);
@@ -399,7 +399,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		UnboundedChannelOptions options = new();
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 
 		// Act & Assert
 		Should.NotThrow(queue.Dispose);
@@ -410,7 +410,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act - Queue a longer running task
@@ -435,7 +435,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		bool taskExecuted = false;
 
 		// Act
@@ -461,7 +461,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act - Get stats before any processing
@@ -476,7 +476,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act
@@ -499,7 +499,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act
@@ -524,7 +524,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(10);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act
@@ -547,7 +547,7 @@ public class EndpointQueueTests : IDisposable
 	{
 		// Arrange
 		BoundedChannelOptions options = new(100);
-		CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue = new("test", options);
+		EndpointQueueImpl queue = new("test", options);
 		_queuesToDispose.Add(queue);
 
 		// Act - Queue multiple tasks concurrently
@@ -582,7 +582,7 @@ public class EndpointQueueTests : IDisposable
 		{
 			if (disposing)
 			{
-				foreach (CommonNetFuncs.Web.Api.TaskQueuing.EndpointQueue.EndpointQueue queue in _queuesToDispose)
+				foreach (EndpointQueueImpl queue in _queuesToDispose)
 				{
 					queue?.Dispose();
 				}
@@ -602,10 +602,6 @@ public class EndpointQueueTests : IDisposable
 
 public sealed class EndpointQueueBehaviorTests
 {
-
-
-
-
 	private static TaskCompletionSource CreateSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 	[Fact]
@@ -707,5 +703,4 @@ public sealed class EndpointQueueBehaviorTests
 			queue.Dispose();
 		}
 	}
-
 }

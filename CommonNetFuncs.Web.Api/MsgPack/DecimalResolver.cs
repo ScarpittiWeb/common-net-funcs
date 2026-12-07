@@ -1,35 +1,52 @@
 ﻿using MessagePack;
-using MessagePack.Formatters;
-using MessagePack.Resolvers;
 using System.Globalization;
 
 namespace CommonNetFuncs.Web.Api.MsgPack;
+
+#pragma warning disable MsgPack104 // These decimal formatters intentionally define their own string wire form.
+
+public sealed class DecimalFormatter
+{
+	public static readonly DecimalFormatter Instance = new();
+	private static readonly MessagePackSerializerOptions Options = new(MessagePackFormatterFactory.Combine(FlexibleDecimalResolver.Instance, MessagePackFormatterFactory.Default));
+
+	private DecimalFormatter() { }
+
+	public void Serialize(ref MessagePackWriter writer, decimal value, MessagePackSerializerOptions options)
+		=> writer.Serialize(value, Options);
+
+	public decimal Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+		=> reader.Deserialize<decimal>(Options);
+}
 
 /// <summary>
 /// MessagePack formatter for <see cref="decimal"/> that accepts both the standard string encoding used by C# (<see cref="MessagePack.Formatters.DecimalFormatter"/>) and the numeric (integer / float) encodings sent by JavaScript clients — msgpackr always encodes
 /// JS <c>number</c> values as ints or floats, never as strings.
 /// </summary>
-public sealed class DecimalFormatter : IMessagePackFormatter<decimal>
+public sealed partial class DecimalFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, decimal>
 {
-	public static readonly DecimalFormatter Instance = new();
-	private DecimalFormatter() { }
+	public void Initialize(MessagePackFormatterResolver resolver) { }
 
-	public void Serialize(ref MessagePackWriter writer, decimal value, MessagePackSerializerOptions options)
-		=> writer.Write(value.ToString(CultureInfo.InvariantCulture));
+	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, decimal value)
+		=> buffer.WriteString(value.ToString(CultureInfo.InvariantCulture));
 
-	public decimal Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref decimal value)
 	{
-		MessagePackType type = reader.NextMessagePackType;
+		MessagePackType type = buffer.TryPeek(out byte code)
+			? MessagePackCode.ToMessagePackType(code)
+			: throw new MessagePackSerializationException("Cannot deserialize decimal from an empty buffer.");
 		if (type == MessagePackType.Float)
 		{
-			return DoubleToDecimal(reader.ReadDouble());
+			value = DoubleToDecimal(buffer.ReadDouble());
+			return;
 		}
 
 		if (type == MessagePackType.Integer)
 		{
-			return reader.ReadInt64();
+			value = buffer.ReadInt64();
+			return;
 		}
-		return decimal.Parse(reader.ReadString()!, CultureInfo.InvariantCulture);
+		value = decimal.Parse(buffer.ReadString()!, CultureInfo.InvariantCulture);
 	}
 
 	// .NET 11 made (decimal)double exact (2.71 -> 2.7099999999999999644728632120m); parse the shortest round-trip text instead to match what the client sent.
@@ -37,40 +54,65 @@ public sealed class DecimalFormatter : IMessagePackFormatter<decimal>
 		decimal.Parse(value.ToString("R", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
 }
 
+public sealed class NullableDecimalFormatter
+{
+	public static readonly NullableDecimalFormatter Instance = new();
+	private static readonly MessagePackSerializerOptions Options = new(
+		MessagePackFormatterFactory.Combine(
+			FlexibleDecimalResolver.Instance,
+			MessagePackFormatterFactory.Default));
+
+	private NullableDecimalFormatter() { }
+
+	public void Serialize(ref MessagePackWriter writer, decimal? value, MessagePackSerializerOptions options)
+		=> writer.Serialize(value, Options);
+
+	public decimal? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+		=> reader.Deserialize<decimal?>(Options);
+}
+
 /// <summary>
 /// MessagePack formatter for <see cref="Nullable{T}">decimal?</see> that accepts both the
 /// standard string encoding used by C# and numeric encodings sent by JavaScript clients.
 /// </summary>
-public sealed class NullableDecimalFormatter : IMessagePackFormatter<decimal?>
+public sealed partial class NullableDecimalFormatter<TWriteBuffer, TReadBuffer> : IMessagePackFormatter<TWriteBuffer, TReadBuffer, decimal?>
 {
-	public static readonly NullableDecimalFormatter Instance = new();
-	private NullableDecimalFormatter() { }
+	public void Initialize(MessagePackFormatterResolver resolver) { }
 
-	public void Serialize(ref MessagePackWriter writer, decimal? value, MessagePackSerializerOptions options)
+	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, decimal? value)
 	{
 		if (value is null)
 		{
-			writer.WriteNil();
+			buffer.WriteNil();
 			return;
 		}
 
-		writer.Write(value.Value.ToString(CultureInfo.InvariantCulture));
+		buffer.WriteString(value.Value.ToString(CultureInfo.InvariantCulture));
 	}
 
-	public decimal? Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref decimal? value)
 	{
-		if (reader.TryReadNil()) return null;
-		MessagePackType type = reader.NextMessagePackType;
+		if (buffer.TryReadNil())
+		{
+			value = null;
+			return;
+		}
+
+		MessagePackType type = buffer.TryPeek(out byte code)
+			? MessagePackCode.ToMessagePackType(code)
+			: throw new MessagePackSerializationException("Cannot deserialize decimal from an empty buffer.");
 		if (type == MessagePackType.Float)
 		{
-			return DecimalFormatter.DoubleToDecimal(reader.ReadDouble());
+			value = DecimalFormatter<TWriteBuffer, TReadBuffer>.DoubleToDecimal(buffer.ReadDouble());
+			return;
 		}
 
 		if (type == MessagePackType.Integer)
 		{
-			return reader.ReadInt64();
+			value = buffer.ReadInt64();
+			return;
 		}
-		return decimal.Parse(reader.ReadString()!, CultureInfo.InvariantCulture);
+		value = decimal.Parse(buffer.ReadString()!, CultureInfo.InvariantCulture);
 	}
 }
 
@@ -78,23 +120,25 @@ public sealed class NullableDecimalFormatter : IMessagePackFormatter<decimal?>
 /// Resolver that intercepts <c>decimal</c> and <c>decimal?</c> requests and returns
 /// <see cref="DecimalFormatter"/> / <see cref="NullableDecimalFormatter"/>
 /// instead of the standard <see cref="MessagePack.Formatters.DecimalFormatter"/> (which rejects numeric msgpack codes).
-/// Register before <see cref="StandardResolver"/> in a <see cref="CompositeResolver"/>.
+/// Combine this factory before <see cref="MessagePackFormatterFactory.Default"/>.
 /// </summary>
-public sealed class FlexibleDecimalResolver : IFormatterResolver
+public sealed partial class FlexibleDecimalResolver : MessagePackFormatterFactory
 {
 	public static readonly FlexibleDecimalResolver Instance = new();
 	private FlexibleDecimalResolver() { }
 
-	public IMessagePackFormatter<T>? GetFormatter<T>()
+	public override object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
 	{
-		if (typeof(T) == typeof(decimal))
+		if (type == typeof(decimal))
 		{
-			return (IMessagePackFormatter<T>)(object)DecimalFormatter.Instance;
+			return new DecimalFormatter<TWriteBuffer, TReadBuffer>();
 		}
-		if (typeof(T) == typeof(decimal?))
+		if (type == typeof(decimal?))
 		{
-			return (IMessagePackFormatter<T>)(object)NullableDecimalFormatter.Instance;
+			return new NullableDecimalFormatter<TWriteBuffer, TReadBuffer>();
 		}
 		return null;
 	}
 }
+
+#pragma warning restore MsgPack104

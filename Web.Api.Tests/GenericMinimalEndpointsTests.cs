@@ -65,7 +65,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Returns(true);
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.CreateMany<TestEntity, TestDbContext>(models, dbContextActions, removeNavigationProps);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.CreateMany(models, dbContextActions, removeNavigationProps);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<IEnumerable<TestEntity>>>();
@@ -82,7 +82,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Returns(false);
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.CreateMany<TestEntity, TestDbContext>(models, dbContextActions);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.CreateMany(models, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -97,7 +97,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.CreateMany(A<IEnumerable<TestEntity>>.Ignored, A<bool>.Ignored)).Throws<InvalidOperationException>();
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.CreateMany<TestEntity, TestDbContext>(models, dbContextActions);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.CreateMany(models, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -118,7 +118,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Returns(true);
 
 		// Act
-		Results<Ok<TestEntity>, NoContent> result = await GenericMinimalEndpoints.Delete<TestEntity, TestDbContext>(model, dbContextActions, removeNavigationProps);
+		Results<Ok<TestEntity>, NoContent> result = await GenericMinimalEndpoints.Delete(model, dbContextActions, removeNavigationProps);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<TestEntity>>();
@@ -135,7 +135,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Returns(false);
 
 		// Act
-		Results<Ok<TestEntity>, NoContent> result = await GenericMinimalEndpoints.Delete<TestEntity, TestDbContext>(model, dbContextActions);
+		Results<Ok<TestEntity>, NoContent> result = await GenericMinimalEndpoints.Delete(model, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -150,7 +150,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.DeleteByObject(A<TestEntity>.Ignored, A<bool>.Ignored, A<GlobalFilterOptions?>.Ignored)).Throws<InvalidOperationException>();
 
 		// Act
-		Results<Ok<TestEntity>, NoContent> result = await GenericMinimalEndpoints.Delete<TestEntity, TestDbContext>(model, dbContextActions);
+		Results<Ok<TestEntity>, NoContent> result = await GenericMinimalEndpoints.Delete(model, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -172,7 +172,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Returns(true);
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteMany<TestEntity, TestDbContext>(models, dbContextActions, removeNavigationProps);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteMany(models, dbContextActions, removeNavigationProps);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<IEnumerable<TestEntity>>>();
@@ -186,7 +186,7 @@ public sealed class GenericMinimalEndpointsTests
 		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteMany<TestEntity, TestDbContext>(models, dbContextActions);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteMany(models, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -201,7 +201,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.DeleteMany(A<IEnumerable<TestEntity>>._, A<bool>._, A<GlobalFilterOptions?>._)).Returns(false);
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteMany<TestEntity, TestDbContext>(models, dbContextActions);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteMany(models, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -217,7 +217,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Returns(false);
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteMany<TestEntity, TestDbContext>(models, dbContextActions);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteMany(models, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -232,7 +232,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.DeleteMany(A<IEnumerable<TestEntity>>._, A<bool>._, A<GlobalFilterOptions?>._)).Throws<InvalidOperationException>();
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteMany<TestEntity, TestDbContext>(models, dbContextActions);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteMany(models, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -252,7 +252,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.DeleteMany(whereClause, A<GlobalFilterOptions?>._, A<CancellationToken>._)).Returns(expectedDeletedCount);
 
 		// Act
-		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.DeleteMany<TestEntity, TestDbContext>(whereClause, dbContextActions, cancellationToken: Current.CancellationToken);
+		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.DeleteMany(whereClause, dbContextActions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<int>>();
@@ -268,7 +268,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.DeleteMany(A<Expression<Func<TestEntity, bool>>>._, A<GlobalFilterOptions?>._, A<CancellationToken>._)).Returns(0);
 
 		// Act
-		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.DeleteMany<TestEntity, TestDbContext>(whereClause, dbContextActions, cancellationToken: Current.CancellationToken);
+		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.DeleteMany(whereClause, dbContextActions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<int>>();
@@ -284,7 +284,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.DeleteMany(whereClause, A<GlobalFilterOptions?>._, A<CancellationToken>._)).Returns(Task.FromResult<int?>(null));
 
 		// Act
-		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.DeleteMany<TestEntity, TestDbContext>(whereClause, dbContextActions, cancellationToken: Current.CancellationToken);
+		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.DeleteMany(whereClause, dbContextActions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -299,7 +299,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.DeleteMany(whereClause, A<GlobalFilterOptions?>._, A<CancellationToken>._)).Throws<InvalidOperationException>();
 
 		// Act
-		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.DeleteMany<TestEntity, TestDbContext>(whereClause, dbContextActions, cancellationToken: Current.CancellationToken);
+		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.DeleteMany(whereClause, dbContextActions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -318,7 +318,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.DeleteManyByKeys(A<IEnumerable<object>>._, A<GlobalFilterOptions?>._)).Returns(true);
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteManyByKeys<TestEntity, TestDbContext>(keys, dbContextActions);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteManyByKeys(keys, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<IEnumerable<TestEntity>>>();
@@ -334,7 +334,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.DeleteManyByKeys(A<IEnumerable<object>>._, A<GlobalFilterOptions?>._)).Returns(false);
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteManyByKeys<TestEntity, TestDbContext>(keys, dbContextActions);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteManyByKeys(keys, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -348,7 +348,7 @@ public sealed class GenericMinimalEndpointsTests
 		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteManyByKeys<TestEntity, TestDbContext>(keys, dbContextActions);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteManyByKeys(keys, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -363,7 +363,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.DeleteManyByKeys(A<IEnumerable<object>>._, A<GlobalFilterOptions?>._)).Throws<InvalidOperationException>();
 
 		// Act
-		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteManyByKeys<TestEntity, TestDbContext>(keys, dbContextActions);
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result = await GenericMinimalEndpoints.DeleteManyByKeys(keys, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -384,7 +384,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.UpdateMany(whereClause, setPropertyCalls, A<TimeSpan?>._, A<GlobalFilterOptions?>._, A<CancellationToken>._)).Returns(expectedUpdatedCount);
 
 		// Act
-		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.UpdateMany<TestEntity, TestDbContext>(whereClause, setPropertyCalls, dbContextActions, cancellationToken: Current.CancellationToken);
+		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.UpdateMany(whereClause, setPropertyCalls, dbContextActions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<int>>();
@@ -401,7 +401,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.UpdateMany(whereClause, setPropertyCalls, A<TimeSpan?>._, A<GlobalFilterOptions?>._, A<CancellationToken>._)).Returns(0);
 
 		// Act
-		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.UpdateMany<TestEntity, TestDbContext>(whereClause, setPropertyCalls, dbContextActions, cancellationToken: Current.CancellationToken);
+		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.UpdateMany(whereClause, setPropertyCalls, dbContextActions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<int>>();
@@ -418,7 +418,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.UpdateMany(whereClause, setPropertyCalls, A<TimeSpan?>._, A<GlobalFilterOptions?>._, A<CancellationToken>._)).Returns(Task.FromResult<int?>(null));
 
 		// Act
-		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.UpdateMany<TestEntity, TestDbContext>(whereClause, setPropertyCalls, dbContextActions, cancellationToken: Current.CancellationToken);
+		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.UpdateMany(whereClause, setPropertyCalls, dbContextActions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -434,7 +434,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.UpdateMany(whereClause, setPropertyCalls, A<TimeSpan?>._, A<GlobalFilterOptions?>._, A<CancellationToken>._)).Throws<InvalidOperationException>();
 
 		// Act
-		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.UpdateMany<TestEntity, TestDbContext>(whereClause, setPropertyCalls, dbContextActions, cancellationToken: Current.CancellationToken);
+		Results<Ok<int>, NoContent> result = await GenericMinimalEndpoints.UpdateMany(whereClause, setPropertyCalls, dbContextActions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -457,7 +457,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Returns(true);
 
 		// Act
-		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch<TestEntity, TestDbContext>(1, patch, dbContextActions);
+		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch(1, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<TestEntity>>();
@@ -473,7 +473,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.GetByKey(A<object>.Ignored, null, default)).Returns(Task.FromResult<TestEntity?>(null));
 
 		// Act
-		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch<TestEntity, TestDbContext>(1, patch, dbContextActions);
+		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch(1, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -490,7 +490,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.GetByKey(A<object>.Ignored, null, default)).Returns(model);
 
 		// Act
-		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch<TestEntity, TestDbContext>(1, patch, dbContextActions);
+		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch(1, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<TestEntity>>();
@@ -509,7 +509,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.GetByKey(A<object>.Ignored, null, default)).Returns(model);
 
 		// Act
-		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch<TestEntity, TestDbContext>(1, patch, dbContextActions);
+		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch(1, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<ValidationProblem>();
@@ -528,7 +528,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Returns(false);
 
 		// Act
-		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch<TestEntity, TestDbContext>(1, patch, dbContextActions);
+		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch(1, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -547,7 +547,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Throws<InvalidOperationException>();
 
 		// Act
-		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch<TestEntity, TestDbContext>(1, patch, dbContextActions);
+		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch(1, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -570,7 +570,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Returns(true);
 
 		// Act
-		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch<TestEntity, TestDbContext>(new object[] { 1, 2 }, patch, dbContextActions);
+		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch(new object[] { 1, 2 }, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<Ok<TestEntity>>();
@@ -586,7 +586,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.GetByKey(A<object[]>.Ignored, null, default)).Returns(Task.FromResult<TestEntity?>(null));
 
 		// Act
-		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch<TestEntity, TestDbContext>(new object[] { 1, 2 }, patch, dbContextActions);
+		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch(new object[] { 1, 2 }, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -604,7 +604,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.GetByKey(A<object[]>.Ignored, null, default)).Returns(model);
 
 		// Act
-		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch<TestEntity, TestDbContext>(new object[] { 1, 2 }, patch, dbContextActions);
+		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch(new object[] { 1, 2 }, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<ValidationProblem>();
@@ -623,7 +623,7 @@ public sealed class GenericMinimalEndpointsTests
 		A.CallTo(() => dbContextActions.SaveChanges()).Returns(false);
 
 		// Act
-		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch<TestEntity, TestDbContext>(new object[] { 1, 2 }, patch, dbContextActions);
+		Results<Ok<TestEntity>, NoContent, ValidationProblem> result = await GenericMinimalEndpoints.Patch(new object[] { 1, 2 }, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<NoContent>();
@@ -646,7 +646,7 @@ public sealed class GenericMinimalEndpointsTests
 
 		// Act
 		Results<Ok<TestEntityWithObjectValidation>, NoContent, ValidationProblem> result =
-			await GenericMinimalEndpoints.Patch<TestEntityWithObjectValidation, TestDbContext>(1, patch, dbContextActions);
+			await GenericMinimalEndpoints.Patch(1, patch, dbContextActions);
 
 		// Assert
 		result.Result.ShouldBeOfType<ValidationProblem>();

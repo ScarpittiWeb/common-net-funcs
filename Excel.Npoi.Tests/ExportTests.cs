@@ -1194,17 +1194,6 @@ public class ExportTests
 
 public sealed class NpoiExportBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
 	private static MemoryStream CreateWorkbookStream()
 	{
 		using XSSFWorkbook workbook = new();
@@ -1234,7 +1223,7 @@ public sealed class NpoiExportBehaviorTests
 	[Fact]
 	public async Task GenericExcelExport_DataTableValueSerializationFailure_ReturnsNull()
 	{
-		using System.Data.DataTable table = new();
+		using DataTable table = new();
 		table.Columns.Add("Value", typeof(object));
 		table.Rows.Add(new ThrowingValue());
 
@@ -1255,8 +1244,7 @@ public sealed class NpoiExportBehaviorTests
 		worksheet.SheetName.Returns("Data");
 		row.GetCell(Arg.Any<int>()).Returns(cell);
 		row.CreateCell(Arg.Any<int>()).Returns(cell);
-		worksheet.When(x => x.SetColumnWidth(Arg.Any<int>(), Arg.Any<double>()))
-			.Do(_ => throw new InvalidOperationException("font metrics unavailable"));
+		worksheet.When(x => x.SetColumnWidth(Arg.Any<int>(), Arg.Any<double>())).Do(_ => throw new InvalidOperationException("font metrics unavailable"));
 
 		new[] { new NpoiExportRow { Value = "value" } }.ExcelExport(workbook, worksheet, cancellationToken: TestContext.Current.CancellationToken).ShouldBeTrue();
 	}

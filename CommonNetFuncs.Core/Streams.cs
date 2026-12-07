@@ -214,7 +214,7 @@ public sealed class CountingStream(Stream innerStream) : Stream
 
 	private void ThrowIfDisposed()
 	{
-		CommonNetFuncs.Core.Internal.ThrowHelper.ThrowIfDisposed(disposed, this);
+		ThrowHelper.ThrowIfDisposed(disposed, this);
 	}
 
 	~CountingStream()

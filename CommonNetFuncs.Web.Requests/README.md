@@ -304,7 +304,7 @@ RequestOptions<object?> binaryRequest = new()
 {
     Url = "https://api.example.test/items/stream",
     HttpHeaders = MsgPackHeaders,
-    MessagePackSerializerOptions = MessagePackSerializerOptions.Standard
+    MessagePackSerializerOptions = MessagePackSerializerOptions.Default
 };
 
 EDelayBackoffType backoff = EDelayBackoffType.Exponential;
@@ -531,7 +531,7 @@ Item? decoded = await complete.ReadResponseStream<Item>(
     contentEncoding: null,
     useNewtonsoftDeserializer: false,
     jsonSerializerOptions: null,
-    messagePackSerializerOptions: MessagePackSerializerOptions.Standard,
+    messagePackSerializerOptions: MessagePackSerializerOptions.Default,
     cancellationToken: cancellationToken);
 ```
 
@@ -557,7 +557,7 @@ await foreach (Item? item in messagePackSequence.ReadResponseStreamAsync<Item>(
     "application/x-msgpack",
     contentEncoding: null,
     jsonSerializerOptions: null,
-    messagePackSerializerOptions: MessagePackSerializerOptions.Standard,
+    messagePackSerializerOptions: MessagePackSerializerOptions.Default,
     cancellationToken))
 {
     Console.WriteLine(item?.Name);
@@ -592,6 +592,8 @@ await foreach (Item? item in jsonArrayStream.ReadResponseStreamAsync<Item>(
 ## MessagePack/NDJSON server streaming
 
 `MessagePackStreaming.Stream` and the `StreamMessagePack` extension supplied by `MessagePackStreamingExtensions` for `ControllerBase` both create the same public `MessagePackStreamingResult<T>` for an `IAsyncEnumerable<T>`.
+Install `MessagePack.LZ4` in the consuming application when using the LZ4
+option extensions below.
 
 Content negotiation is:
 
@@ -611,7 +613,7 @@ IAsyncEnumerable<Item> source = LoadItemsAsync(cancellationToken);
 MessagePackStreamingResult<Item> minimal =
     MessagePackStreaming.Stream(
         source,
-        MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray),
+        MessagePackSerializerOptions.Default.WithLz4BlockArray(),
         new JsonSerializerOptions(JsonSerializerDefaults.Web),
         successStatusCode: StatusCodes.Status202Accepted,
         emptyStatusCode: StatusCodes.Status204NoContent);
@@ -635,7 +637,7 @@ await result.ExecuteAsync(httpContext);
 await result.ExecuteResultAsync(actionContext);
 ```
 
-When MessagePack options are omitted, the implementation looks for an MVC `MessagePackOutputFormatter`, reflects an options field, and otherwise uses `MessagePackSerializerOptions.Standard`. Explicit options take precedence. This reflection-based lookup depends on the formatter having a field of exactly `MessagePackSerializerOptions`.
+When MessagePack options are omitted, the implementation looks for an MVC `MessagePackOutputFormatter`, reflects an options field, and otherwise uses `MessagePackSerializerOptions.Default`. Explicit options take precedence. This reflection-based lookup depends on the formatter having a field of exactly `MessagePackSerializerOptions`.
 
 Consume a MessagePack stream with the client stream API:
 

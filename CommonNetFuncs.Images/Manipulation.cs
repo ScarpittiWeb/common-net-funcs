@@ -1584,7 +1584,7 @@ public static class Manipulation
 	/// <returns>Metadata if successfully read, otherwise null.</returns>
 	public static Task<ImageInfo?> TryGetMetadataAsync(string imagePath)
 	{
-		return Task.Run<ImageInfo?>(() => TryGetMetadata(imagePath, out ImageInfo metadata) ? metadata : null);
+		return Task.Run(() => TryGetMetadata(imagePath, out ImageInfo metadata) ? metadata : null);
 	}
 
 	/// <summary>
@@ -1594,7 +1594,7 @@ public static class Manipulation
 	/// <returns>Metadata if successfully read, otherwise null.</returns>
 	public static Task<ImageInfo?> TryGetMetadataAsync(Stream imageStream)
 	{
-		return Task.Run<ImageInfo?>(() => TryGetMetadata(imageStream, out ImageInfo metadata) ? metadata : null);
+		return Task.Run(() => TryGetMetadata(imageStream, out ImageInfo metadata) ? metadata : null);
 	}
 
 	/// <summary>

@@ -667,7 +667,7 @@ public sealed class ExpressionTreesBehaviorTests
 		CloneRoot source = new() { Child = new CloneChild { Value = 42 } };
 		Dictionary<object, object> copiedReferences = new(CommonNetFuncs.DeepClone.ReferenceEqualityComparer.Instance);
 		Func<object, Dictionary<object, object>, object> copy =
-			CommonNetFuncs.DeepClone.ExpressionTrees.CreateCompiledLambdaCopyFunctionForType(typeof(CloneRoot), useCache: true).Compile();
+			CreateCompiledLambdaCopyFunctionForType(typeof(CloneRoot), useCache: true).Compile();
 
 		// Act
 		CloneRoot result = copy(source, copiedReferences).ShouldBeOfType<CloneRoot>();

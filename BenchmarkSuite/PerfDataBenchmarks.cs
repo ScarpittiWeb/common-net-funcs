@@ -1,3 +1,8 @@
+﻿using BenchmarkDotNet.Attributes;
+using CommonNetFuncs.EFCore;
+using FastExpressionCompiler;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
@@ -11,11 +16,6 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using BenchmarkDotNet.Attributes;
-using CommonNetFuncs.EFCore;
-using FastExpressionCompiler;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace BenchmarkSuite;
 
@@ -987,7 +987,7 @@ public class PdSanitizeSqlParameterBenchmarks
 	];
 
 	[Benchmark(Baseline = true)]
-	public int Original()
+	public static int Original()
 	{
 		int total = 0;
 		foreach (string? input in Inputs)
@@ -1000,7 +1000,7 @@ public class PdSanitizeSqlParameterBenchmarks
 	}
 
 	[Benchmark]
-	public int Optimized_SinglePass()
+	public static int Optimized_SinglePass()
 	{
 		int total = 0;
 		foreach (string? input in Inputs)
@@ -1051,16 +1051,16 @@ internal static class PdSqlData
 		{
 			bool nullRow = includeNulls && i % 7 == 3;
 			DataRow row = table.NewRow();
-			SetValue(row, "Id", nullRow ? DBNull.Value : (object)(long)i);
-			SetValue(row, "Name", nullRow ? DBNull.Value : (object)("Name" + i));
+			SetValue(row, "Id", nullRow ? DBNull.Value : (long)i);
+			SetValue(row, "Name", nullRow ? DBNull.Value : "Name" + i);
 			SetValue(row, "Email", "user" + i + "@test.com");
-			SetValue(row, "Amount", nullRow ? DBNull.Value : amountAsString ? (object)"1.5" : (object)(i * 1.5m));
+			SetValue(row, "Amount", nullRow ? DBNull.Value : amountAsString ? "1.5" : i * 1.5m);
 			SetValue(row, "Created", new DateTime(2026, 1, 1).AddMinutes(i));
-			SetValue(row, "Active", nullRow ? DBNull.Value : (object)(i % 2 == 0));
-			SetValue(row, "Count", nullRow ? DBNull.Value : (object)((long)i * 7));
+			SetValue(row, "Active", nullRow ? DBNull.Value : i % 2 == 0);
+			SetValue(row, "Count", nullRow ? DBNull.Value : (long)i * 7);
 			SetValue(row, "Ratio", i / 3.0);
-			SetValue(row, "Notes", i % 5 == 0 ? DBNull.Value : (object)"note");
-			SetValue(row, "Key", nullRow ? DBNull.Value : (object)new Guid(i, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10));
+			SetValue(row, "Notes", i % 5 == 0 ? DBNull.Value : "note");
+			SetValue(row, "Key", nullRow ? DBNull.Value : new Guid(i, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10));
 			table.Rows.Add(row);
 		}
 		return table;

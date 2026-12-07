@@ -98,7 +98,7 @@ public sealed class RequestOptionsTests
 	{
 		Dictionary<string, string> headers = new() { ["X-Custom"] = "value" };
 		System.Text.Json.JsonSerializerOptions jsonOptions = new();
-		MessagePackSerializerOptions messagePackSerializerOptions = MessagePackSerializerOptions.Standard;
+		MessagePackSerializerOptions messagePackSerializerOptions = MessagePackSerializerOptions.Default;
 		HttpContent patchContent = new StringContent("{}");
 
 		RequestOptions<string> options = new()

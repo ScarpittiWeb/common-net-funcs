@@ -1731,8 +1731,10 @@ public sealed class GenericDtoValidationBehaviorTests
 			Name = null!,
 			Description = "replacement"
 		};
-		CommonNetFuncs.EFCore.IBaseDbContextActions<GenericDtoEndpointsTests.TestEntity, GenericDtoEndpointsTests.TestDbContext> actions =
-			A.Fake<CommonNetFuncs.EFCore.IBaseDbContextActions<GenericDtoEndpointsTests.TestEntity, GenericDtoEndpointsTests.TestDbContext>>();
+
+		IBaseDbContextActions<GenericDtoEndpointsTests.TestEntity, GenericDtoEndpointsTests.TestDbContext> actions =
+			A.Fake<IBaseDbContextActions<GenericDtoEndpointsTests.TestEntity, GenericDtoEndpointsTests.TestDbContext>>();
+
 		A.CallTo(() => actions.GetByKey(A<object>.Ignored, null, default)).Returns(entity);
 
 		ActionResult<GenericDtoEndpointsTests.TestOutDto> result =

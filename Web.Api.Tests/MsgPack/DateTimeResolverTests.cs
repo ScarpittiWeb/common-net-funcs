@@ -1,6 +1,5 @@
 ﻿using CommonNetFuncs.Web.Api.MsgPack;
 using MessagePack;
-using MessagePack.Formatters;
 using System.Buffers;
 using System.Text.Json;
 using static Xunit.TestContext;
@@ -102,8 +101,8 @@ public sealed class DateTimeAsStringFormatterTests
 	public void Serialize_UtcDateTime_EmitsZSuffix()
 	{
 		DateTime value = new(2026, 4, 14, 12, 0, 0, DateTimeKind.Utc);
-		byte[] bytes = MessagePackSerializer.Serialize(value, Options, Current.CancellationToken);
-		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(value, Options);
+		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Default);
 		raw.ShouldEndWith("Z");
 	}
 
@@ -111,8 +110,8 @@ public sealed class DateTimeAsStringFormatterTests
 	public void Serialize_UnspecifiedDateTime_EmitsZSuffix()
 	{
 		DateTime value = new(2026, 4, 14, 12, 0, 0, DateTimeKind.Unspecified);
-		byte[] bytes = MessagePackSerializer.Serialize(value, Options, Current.CancellationToken);
-		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(value, Options);
+		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Default);
 		raw.ShouldEndWith("Z");
 	}
 
@@ -121,8 +120,8 @@ public sealed class DateTimeAsStringFormatterTests
 	{
 		// Local kind emits +HH:mm or -HH:mm
 		DateTime value = new(2026, 4, 14, 12, 0, 0, DateTimeKind.Local);
-		byte[] bytes = MessagePackSerializer.Serialize(value, Options, Current.CancellationToken);
-		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(value, Options);
+		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Default);
 		// Local offset may be +00:00 which ends with "0", or -05:00 etc. — just verify it's ISO 8601
 		raw.ShouldContain("T");
 	}
@@ -135,8 +134,8 @@ public sealed class DateTimeAsStringFormatterTests
 	public void Deserialize_IsoStringWithZ_ReturnsUtcKind()
 	{
 		DateTime original = new(2026, 4, 14, 12, 0, 0, DateTimeKind.Utc);
-		byte[] bytes = MessagePackSerializer.Serialize(original, Options, Current.CancellationToken);
-		DateTime result = MessagePackSerializer.Deserialize<DateTime>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(original, Options);
+		DateTime result = MessagePackSerializer.Deserialize<DateTime>(bytes, Options);
 		result.Kind.ShouldBe(DateTimeKind.Utc);
 		result.ShouldBe(original);
 	}
@@ -145,15 +144,28 @@ public sealed class DateTimeAsStringFormatterTests
 	public void RoundTrip_UnspecifiedDateTime_PreservesValue()
 	{
 		DateTime original = new(2026, 4, 14, 8, 30, 0, DateTimeKind.Unspecified);
-		byte[] bytes = MessagePackSerializer.Serialize(original, Options, Current.CancellationToken);
-		DateTime result = MessagePackSerializer.Deserialize<DateTime>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(original, Options);
+		DateTime result = MessagePackSerializer.Deserialize<DateTime>(bytes, Options);
 		result.ShouldBe(DateTime.SpecifyKind(original, DateTimeKind.Utc));
 	}
 
 	[Fact]
-	public void Instance_IsSingleton()
+	public void LegacyEntryPoint_RoundTripsAndUsesSingleton()
 	{
-		DateTimeAsStringFormatter.Instance.ShouldBeSameAs(DateTimeAsStringFormatter.Instance);
+		DateTime expected = new(2026, 4, 14, 12, 0, 0, DateTimeKind.Utc);
+		MessagePackWriter writer = new();
+		try
+		{
+			DateTimeAsStringFormatter.Instance.Serialize(ref writer, expected, Options);
+			MessagePackReader reader = new(writer.ToArray());
+
+			DateTimeAsStringFormatter.Instance.ShouldBeSameAs(DateTimeAsStringFormatter.Instance);
+			DateTimeAsStringFormatter.Instance.Deserialize(ref reader, Options).ShouldBe(expected);
+		}
+		finally
+		{
+			writer.Dispose();
+		}
 	}
 }
 
@@ -168,8 +180,8 @@ public sealed class TimeSpanAsStringFormatterTests
 	public void Serialize_EmitsConstantFormat(int hours, int minutes, int seconds, string expected)
 	{
 		TimeSpan value = new(hours, minutes, seconds);
-		byte[] bytes = MessagePackSerializer.Serialize(value, Options, Current.CancellationToken);
-		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(value, Options);
+		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Default);
 		raw.ShouldBe(expected);
 	}
 
@@ -177,8 +189,8 @@ public sealed class TimeSpanAsStringFormatterTests
 	public void RoundTrip_PreservesValue()
 	{
 		TimeSpan original = new(2, 45, 10);
-		byte[] bytes = MessagePackSerializer.Serialize(original, Options, Current.CancellationToken);
-		TimeSpan result = MessagePackSerializer.Deserialize<TimeSpan>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(original, Options);
+		TimeSpan result = MessagePackSerializer.Deserialize<TimeSpan>(bytes, Options);
 		result.ShouldBe(original);
 	}
 
@@ -186,15 +198,28 @@ public sealed class TimeSpanAsStringFormatterTests
 	public void Serialize_NegativeTimeSpan_EmitsCorrectFormat()
 	{
 		TimeSpan value = new(-1, 0, 0);
-		byte[] bytes = MessagePackSerializer.Serialize(value, Options, Current.CancellationToken);
-		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(value, Options);
+		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Default);
 		raw.ShouldBe("-01:00:00");
 	}
 
 	[Fact]
-	public void Instance_IsSingleton()
+	public void LegacyEntryPoint_RoundTripsAndUsesSingleton()
 	{
-		TimeSpanAsStringFormatter.Instance.ShouldBeSameAs(TimeSpanAsStringFormatter.Instance);
+		TimeSpan expected = TimeSpan.FromMinutes(90);
+		MessagePackWriter writer = new();
+		try
+		{
+			TimeSpanAsStringFormatter.Instance.Serialize(ref writer, expected, Options);
+			MessagePackReader reader = new(writer.ToArray());
+
+			TimeSpanAsStringFormatter.Instance.ShouldBeSameAs(TimeSpanAsStringFormatter.Instance);
+			TimeSpanAsStringFormatter.Instance.Deserialize(ref reader, Options).ShouldBe(expected);
+		}
+		finally
+		{
+			writer.Dispose();
+		}
 	}
 }
 
@@ -209,8 +234,8 @@ public sealed class DateOnlyAsStringFormatterTests
 	public void Serialize_EmitsCorrectFormat(int year, int month, int day, string expected)
 	{
 		DateOnly value = new(year, month, day);
-		byte[] bytes = MessagePackSerializer.Serialize(value, Options, Current.CancellationToken);
-		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(value, Options);
+		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Default);
 		raw.ShouldBe(expected);
 	}
 
@@ -218,8 +243,8 @@ public sealed class DateOnlyAsStringFormatterTests
 	public void RoundTrip_PreservesValue()
 	{
 		DateOnly original = new(2026, 4, 14);
-		byte[] bytes = MessagePackSerializer.Serialize(original, Options, Current.CancellationToken);
-		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(original, Options);
+		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options);
 		result.ShouldBe(original);
 	}
 
@@ -230,8 +255,8 @@ public sealed class DateOnlyAsStringFormatterTests
 	[InlineData("2026-04-14")]
 	public void Deserialize_AcceptsDateAndIsoDateTimeStrings(string raw)
 	{
-		byte[] bytes = MessagePackSerializer.Serialize(raw, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(raw, MessagePackSerializerOptions.Default);
+		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options);
 		result.ShouldBe(new DateOnly(2026, 4, 14));
 	}
 
@@ -274,8 +299,8 @@ public sealed class DateOnlyAsStringFormatterTests
 	[InlineData("Tue Apr 14 2026 08:00:00 GMT-0500 (Central Daylight Time)")]
 	public void Deserialize_AcceptsAdditionalFormats(string raw)
 	{
-		byte[] bytes = MessagePackSerializer.Serialize(raw, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(raw, MessagePackSerializerOptions.Default);
+		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options);
 		result.ShouldBe(new DateOnly(2026, 4, 14));
 	}
 
@@ -286,8 +311,8 @@ public sealed class DateOnlyAsStringFormatterTests
 	[InlineData("02/29/2024", 2024, 2, 29)]
 	public void Deserialize_IsoWeekOrdinalAndLeapYearEdgeCases(string raw, int year, int month, int day)
 	{
-		byte[] bytes = MessagePackSerializer.Serialize(raw, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(raw, MessagePackSerializerOptions.Default);
+		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options);
 		result.ShouldBe(new DateOnly(year, month, day));
 	}
 
@@ -300,23 +325,23 @@ public sealed class DateOnlyAsStringFormatterTests
 	[InlineData("2026-W54-1")]
 	public void Deserialize_InvalidString_Throws(string raw)
 	{
-		byte[] bytes = MessagePackSerializer.Serialize(raw, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-		Should.Throw<MessagePackSerializationException>(() => MessagePackSerializer.Deserialize<DateOnly>(bytes, Options, Current.CancellationToken));
+		byte[] bytes = MessagePackSerializer.Serialize(raw, MessagePackSerializerOptions.Default);
+		Should.Throw<FormatException>(() => MessagePackSerializer.Deserialize<DateOnly>(bytes, Options));
 	}
 
 	[Fact]
 	public void Deserialize_OverlyLongString_Throws()
 	{
-		byte[] bytes = MessagePackSerializer.Serialize(new string('1', 200), MessagePackSerializerOptions.Standard, Current.CancellationToken);
-		Should.Throw<MessagePackSerializationException>(() => MessagePackSerializer.Deserialize<DateOnly>(bytes, Options, Current.CancellationToken));
+		byte[] bytes = MessagePackSerializer.Serialize(new string('1', 200), MessagePackSerializerOptions.Default);
+		Should.Throw<FormatException>(() => MessagePackSerializer.Deserialize<DateOnly>(bytes, Options));
 	}
 
 	[Fact]
 	public void Deserialize_AcceptsMessagePackTimestampExtension()
 	{
 		DateTime original = new(2026, 4, 14, 23, 0, 0, DateTimeKind.Utc);
-		byte[] bytes = MessagePackSerializer.Serialize(original, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(original, MessagePackSerializerOptions.Default);
+		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options);
 		result.ShouldBe(new DateOnly(2026, 4, 14));
 	}
 
@@ -324,8 +349,8 @@ public sealed class DateOnlyAsStringFormatterTests
 	public void Deserialize_AcceptsIntegerDayNumber()
 	{
 		DateOnly original = new(2026, 4, 14);
-		byte[] bytes = MessagePackSerializer.Serialize(original.DayNumber, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(original.DayNumber, MessagePackSerializerOptions.Default);
+		DateOnly result = MessagePackSerializer.Deserialize<DateOnly>(bytes, Options);
 		result.ShouldBe(original);
 	}
 
@@ -334,15 +359,28 @@ public sealed class DateOnlyAsStringFormatterTests
 	[InlineData(null)]
 	public void Deserialize_NullableDateOnly_UsesStringFormatter(string? raw)
 	{
-		byte[] bytes = MessagePackSerializer.Serialize(raw, MessagePackSerializerOptions.Standard, Current.CancellationToken);
-		DateOnly? result = MessagePackSerializer.Deserialize<DateOnly?>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(raw, MessagePackSerializerOptions.Default);
+		DateOnly? result = MessagePackSerializer.Deserialize<DateOnly?>(bytes, Options);
 		result.ShouldBe(raw is null ? null : new DateOnly(2026, 4, 14));
 	}
 
 	[Fact]
-	public void Instance_IsSingleton()
+	public void LegacyEntryPoint_RoundTripsAndUsesSingleton()
 	{
-		DateOnlyAsStringFormatter.Instance.ShouldBeSameAs(DateOnlyAsStringFormatter.Instance);
+		DateOnly expected = new(2026, 4, 14);
+		MessagePackWriter writer = new();
+		try
+		{
+			DateOnlyAsStringFormatter.Instance.Serialize(ref writer, expected, Options);
+			MessagePackReader reader = new(writer.ToArray());
+
+			DateOnlyAsStringFormatter.Instance.ShouldBeSameAs(DateOnlyAsStringFormatter.Instance);
+			DateOnlyAsStringFormatter.Instance.Deserialize(ref reader, Options).ShouldBe(expected);
+		}
+		finally
+		{
+			writer.Dispose();
+		}
 	}
 }
 
@@ -354,8 +392,8 @@ public sealed class DateTimeOffsetAsStringFormatterTests
 	public void Serialize_EmitsIso8601String()
 	{
 		DateTimeOffset value = new(2026, 4, 14, 12, 0, 0, TimeSpan.Zero);
-		byte[] bytes = MessagePackSerializer.Serialize(value, Options, Current.CancellationToken);
-		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(value, Options);
+		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Default);
 		raw.ShouldContain("2026-04-14T12:00:00");
 		raw.ShouldContain("+00:00");
 	}
@@ -364,8 +402,8 @@ public sealed class DateTimeOffsetAsStringFormatterTests
 	public void RoundTrip_PreservesValue()
 	{
 		DateTimeOffset original = new(2026, 4, 14, 12, 0, 0, TimeSpan.FromHours(5));
-		byte[] bytes = MessagePackSerializer.Serialize(original, Options, Current.CancellationToken);
-		DateTimeOffset result = MessagePackSerializer.Deserialize<DateTimeOffset>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(original, Options);
+		DateTimeOffset result = MessagePackSerializer.Deserialize<DateTimeOffset>(bytes, Options);
 		result.ShouldBe(original);
 	}
 
@@ -373,15 +411,28 @@ public sealed class DateTimeOffsetAsStringFormatterTests
 	public void RoundTrip_NegativeOffset_PreservesValue()
 	{
 		DateTimeOffset original = new(2026, 1, 1, 0, 0, 0, TimeSpan.FromHours(-8));
-		byte[] bytes = MessagePackSerializer.Serialize(original, Options, Current.CancellationToken);
-		DateTimeOffset result = MessagePackSerializer.Deserialize<DateTimeOffset>(bytes, Options, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(original, Options);
+		DateTimeOffset result = MessagePackSerializer.Deserialize<DateTimeOffset>(bytes, Options);
 		result.ShouldBe(original);
 	}
 
 	[Fact]
-	public void Instance_IsSingleton()
+	public void LegacyEntryPoint_RoundTripsAndUsesSingleton()
 	{
-		DateTimeOffsetAsStringFormatter.Instance.ShouldBeSameAs(DateTimeOffsetAsStringFormatter.Instance);
+		DateTimeOffset expected = new(2026, 4, 14, 12, 0, 0, TimeSpan.FromHours(2));
+		MessagePackWriter writer = new();
+		try
+		{
+			DateTimeOffsetAsStringFormatter.Instance.Serialize(ref writer, expected, Options);
+			MessagePackReader reader = new(writer.ToArray());
+
+			DateTimeOffsetAsStringFormatter.Instance.ShouldBeSameAs(DateTimeOffsetAsStringFormatter.Instance);
+			DateTimeOffsetAsStringFormatter.Instance.Deserialize(ref reader, Options).ShouldBe(expected);
+		}
+		finally
+		{
+			writer.Dispose();
+		}
 	}
 }
 
@@ -390,43 +441,47 @@ public sealed class DateTimeStringResolverTests
 	[Fact]
 	public void GetFormatter_DateTime_ReturnsDateTimeAsStringFormatter()
 	{
-		IMessagePackFormatter<DateTime>? formatter = DateTimeStringResolver.Instance.GetFormatter<DateTime>();
-		formatter.ShouldBeOfType<DateTimeAsStringFormatter>();
+		DateTime value = new(2026, 4, 14, 12, 0, 0, DateTimeKind.Utc);
+		byte[] bytes = MessagePackSerializer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
+		MessagePackSerializer.Deserialize<string>(bytes).ShouldEndWith("Z");
 	}
 
 	[Fact]
 	public void GetFormatter_DateTimeOffset_ReturnsDateTimeOffsetAsStringFormatter()
 	{
-		IMessagePackFormatter<DateTimeOffset>? formatter = DateTimeStringResolver.Instance.GetFormatter<DateTimeOffset>();
-		formatter.ShouldBeOfType<DateTimeOffsetAsStringFormatter>();
+		DateTimeOffset value = new(2026, 4, 14, 12, 0, 0, TimeSpan.FromHours(2));
+		byte[] bytes = MessagePackSerializer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
+		MessagePackSerializer.Deserialize<string>(bytes).ShouldBe(value.ToString("O"));
 	}
 
 	[Fact]
 	public void GetFormatter_TimeSpan_ReturnsTimeSpanAsStringFormatter()
 	{
-		IMessagePackFormatter<TimeSpan>? formatter = DateTimeStringResolver.Instance.GetFormatter<TimeSpan>();
-		formatter.ShouldBeOfType<TimeSpanAsStringFormatter>();
+		TimeSpan value = TimeSpan.FromMinutes(90);
+		byte[] bytes = MessagePackSerializer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
+		MessagePackSerializer.Deserialize<string>(bytes).ShouldBe("01:30:00");
 	}
 
 	[Fact]
 	public void GetFormatter_DateOnly_ReturnsDateOnlyAsStringFormatter()
 	{
-		IMessagePackFormatter<DateOnly>? formatter = DateTimeStringResolver.Instance.GetFormatter<DateOnly>();
-		formatter.ShouldBeOfType<DateOnlyAsStringFormatter>();
+		DateOnly value = new(2026, 4, 14);
+		byte[] bytes = MessagePackSerializer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
+		MessagePackSerializer.Deserialize<string>(bytes).ShouldBe("2026-04-14");
 	}
 
 	[Fact]
 	public void GetFormatter_UnknownType_ReturnsNull()
 	{
-		IMessagePackFormatter<int>? formatter = DateTimeStringResolver.Instance.GetFormatter<int>();
-		formatter.ShouldBeNull();
+		byte[] bytes = MessagePackSerializer.Serialize(42, MsgPackSerializerConfig.DateTimesAsStrings);
+		MessagePackSerializer.Deserialize<int>(bytes).ShouldBe(42);
 	}
 
 	[Fact]
 	public void GetFormatter_String_ReturnsNull()
 	{
-		IMessagePackFormatter<string>? formatter = DateTimeStringResolver.Instance.GetFormatter<string>();
-		formatter.ShouldBeNull();
+		byte[] bytes = MessagePackSerializer.Serialize("value", MsgPackSerializerConfig.DateTimesAsStrings);
+		MessagePackSerializer.Deserialize<string>(bytes).ShouldBe("value");
 	}
 
 	[Fact]
@@ -448,9 +503,9 @@ public sealed class MsgPackSerializerConfigTests
 	public void DateTimesAsStrings_SerializesDateTimeAsString()
 	{
 		DateTime value = new(2026, 4, 14, 12, 0, 0, DateTimeKind.Utc);
-		byte[] bytes = MessagePackSerializer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings, Current.CancellationToken);
+		byte[] bytes = MessagePackSerializer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
 		// Should be a msgpack str type, deserializable as string
-		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Default);
 		raw.ShouldContain("2026-04-14");
 	}
 }
@@ -467,10 +522,7 @@ public sealed class DateTimeResolverBehaviorTests
 	private static DateOnly Deserialize(byte[] bytes) => Deserialize(new ReadOnlySequence<byte>(bytes));
 
 	private static DateOnly Deserialize(ReadOnlySequence<byte> sequence)
-	{
-		MessagePackReader reader = new(sequence);
-		return DateOnlyAsStringFormatter.Instance.Deserialize(ref reader, MsgPackSerializerConfig.DateTimesAsStrings);
-	}
+		=> MessagePackSerializer.Deserialize<DateOnly>(sequence, MsgPackSerializerConfig.DateTimesAsStrings);
 
 	private static ReadOnlySequence<byte> Segment(byte[] bytes, int split)
 	{
@@ -502,7 +554,7 @@ public sealed class DateTimeResolverBehaviorTests
 	[Fact]
 	public void Deserialize_SegmentedString_UsesFallbackReaderPath()
 	{
-		byte[] encoded = MessagePackSerializer.Serialize("2026-04-14", MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] encoded = MessagePackSerializer.Serialize("2026-04-14", MessagePackSerializerOptions.Default);
 		ReadOnlySequence<byte> sequence = Segment(encoded, Math.Max(1, encoded.Length / 2));
 
 		DateOnly value = Deserialize(sequence);
@@ -513,7 +565,7 @@ public sealed class DateTimeResolverBehaviorTests
 	[Fact]
 	public void Deserialize_SegmentedOverlongString_ThrowsFormatException()
 	{
-		byte[] encoded = MessagePackSerializer.Serialize(new string('1', 200), MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] encoded = MessagePackSerializer.Serialize(new string('1', 200), MessagePackSerializerOptions.Default);
 		ReadOnlySequence<byte> sequence = Segment(encoded, 2);
 
 		FormatException exception = Should.Throw<FormatException>(() => Deserialize(sequence));
@@ -535,7 +587,7 @@ public sealed class DateTimeResolverBehaviorTests
 	[InlineData("2026W12345")]
 	public void Deserialize_InvalidWeekAndOrdinalShapes_Throw(string input)
 	{
-		byte[] encoded = MessagePackSerializer.Serialize(input, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] encoded = MessagePackSerializer.Serialize(input, MessagePackSerializerOptions.Default);
 		Should.Throw<FormatException>(() => Deserialize(encoded));
 	}
 
@@ -545,21 +597,21 @@ public sealed class DateTimeResolverBehaviorTests
 	[InlineData("9999-W52-5", 9999, 12, 31)]
 	public void Deserialize_ExtendedAndCompactIsoWeekDays_ReturnExactDate(string input, int year, int month, int day)
 	{
-		byte[] encoded = MessagePackSerializer.Serialize(input, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] encoded = MessagePackSerializer.Serialize(input, MessagePackSerializerOptions.Default);
 		Deserialize(encoded).ShouldBe(new DateOnly(year, month, day));
 	}
 
 	[Fact]
 	public void Deserialize_IsoWeekSpillingPastDateOnlyMax_Throws()
 	{
-		byte[] encoded = MessagePackSerializer.Serialize("9999-W52-7", MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] encoded = MessagePackSerializer.Serialize("9999-W52-7", MessagePackSerializerOptions.Default);
 		Should.Throw<FormatException>(() => Deserialize(encoded));
 	}
 
 	[Fact]
 	public void Deserialize_DayNumberOutsideDateOnlyRange_Throws()
 	{
-		byte[] encoded = MessagePackSerializer.Serialize(int.MaxValue, MessagePackSerializerOptions.Standard, Current.CancellationToken);
+		byte[] encoded = MessagePackSerializer.Serialize(int.MaxValue, MessagePackSerializerOptions.Default);
 		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => Deserialize(encoded));
 		exception.ParamName.ShouldBe("dayNumber");
 	}

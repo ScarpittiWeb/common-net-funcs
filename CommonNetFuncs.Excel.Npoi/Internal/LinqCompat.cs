@@ -2,7 +2,7 @@
 namespace CommonNetFuncs.Excel.Npoi.Internal;
 
 /// <summary>
-/// Shim for <see cref="System.Linq.Enumerable.MinBy{TSource, TKey}(System.Collections.Generic.IEnumerable{TSource}, System.Func{TSource, TKey})"/> (not available on netstandard2.1).
+/// Shim for <see cref="Enumerable.MinBy{TSource, TKey}(IEnumerable{TSource}, Func{TSource, TKey})"/> (not available on netstandard2.1).
 /// </summary>
 internal static class LinqCompat
 {

@@ -426,6 +426,6 @@ public static partial class FileHelpers
 	public static Task<(bool success, TReturn? result)> ReadFileFromPipe<TReturn>(this PipeReader reader, Stream outputStream, TReturn? successReturn = default,
 		Func<Exception, TReturn?>? errorReturn = default, CancellationToken cancellationToken = default)
 	{
-		return reader.ReadFileFromPipe(outputStream, long.MaxValue, successReturn, default(TReturn), errorReturn, cancellationToken);
+		return reader.ReadFileFromPipe(outputStream, long.MaxValue, successReturn, default, errorReturn, cancellationToken);
 	}
 }

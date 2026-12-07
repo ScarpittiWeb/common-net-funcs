@@ -3,7 +3,6 @@ using CommonNetFuncs.Web.Requests.Rest;
 using MemoryPack;
 using MessagePack;
 using System.Text.Json;
-using static Xunit.TestContext;
 
 namespace Web.Requests.Tests;
 
@@ -41,8 +40,8 @@ public sealed class ModelClassesTests
 		};
 
 		// Act
-		byte[] serialized = MessagePackSerializer.Serialize(original, cancellationToken: Current.CancellationToken);
-		AsyncIntString? deserialized = MessagePackSerializer.Deserialize<AsyncIntString>(serialized, cancellationToken: Current.CancellationToken);
+		byte[] serialized = MessagePackSerializer.Serialize(original);
+		AsyncIntString? deserialized = MessagePackSerializer.Deserialize<AsyncIntString>(serialized);
 
 		// Assert
 		deserialized.ShouldNotBeNull();

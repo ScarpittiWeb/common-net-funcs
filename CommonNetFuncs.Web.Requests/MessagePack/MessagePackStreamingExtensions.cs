@@ -20,7 +20,7 @@ public static class MessagePackStreamingExtensions
 	/// <param name="controller">Controller base instance</param>
 	/// <param name="data">The async enumerable data to stream</param>
 	/// <param name="messagePackOptions">
-	/// Optional MessagePack serializer options. When omitted, registered MVC MessagePack output formatter options are used when available, otherwise <see cref="MessagePackSerializerOptions.Standard"/> is used.
+	/// Optional MessagePack serializer options. When omitted, registered MVC MessagePack output formatter options are used when available, otherwise <see cref="MessagePackSerializerOptions.Default"/> is used.
 	/// </param>
 	/// <param name="jsonOptions">Optional JSON serializer options</param>
 	/// <param name="successStatusCode">Status code to return when data is present (default: 200 OK)</param>

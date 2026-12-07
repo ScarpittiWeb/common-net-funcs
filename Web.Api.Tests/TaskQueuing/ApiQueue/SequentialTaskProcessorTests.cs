@@ -699,10 +699,6 @@ public class SequentialTaskProcessorTests
 
 public sealed class SequentialTaskProcessorBehaviorTests
 {
-
-
-
-
 	private static TaskCompletionSource CreateSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 	[Fact]
@@ -809,10 +805,9 @@ internal sealed class ExposedSequentialProcessor : SequentialTaskProcessor
 	public void Inject(QueuedTask task) => writer.TryWrite(task).ShouldBeTrue();
 	public void CompleteWriter() => writer.TryComplete().ShouldBeTrue();
 	public void SetDisposed() => GetField("disposed").SetValue(this, true);
-	public Task RunLoopAsync(CancellationToken cancellationToken) => base.ExecuteAsync(cancellationToken);
+	public Task RunLoopAsync(CancellationToken cancellationToken) => ExecuteAsync(cancellationToken);
 
-	private static FieldInfo GetField(string name) =>
-		typeof(SequentialTaskProcessor).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
+	private static FieldInfo GetField(string name) => typeof(SequentialTaskProcessor).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
 }
 
 internal sealed class ExposedPrioritizedProcessor : PrioritizedSequentialTaskProcessor
@@ -827,8 +822,7 @@ internal sealed class ExposedPrioritizedProcessor : PrioritizedSequentialTaskPro
 	public void Inject(PrioritizedQueuedTask task) => writer.TryWrite(task).ShouldBeTrue();
 	public void CompleteWriter() => writer.TryComplete().ShouldBeTrue();
 	public void SetDisposed() => GetField("disposed").SetValue(this, true);
-	public Task RunLoopAsync(CancellationToken cancellationToken) => base.ExecuteAsync(cancellationToken);
+	public Task RunLoopAsync(CancellationToken cancellationToken) => ExecuteAsync(cancellationToken);
 
-	private static FieldInfo GetField(string name) =>
-		typeof(PrioritizedSequentialTaskProcessor).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
+	private static FieldInfo GetField(string name) => typeof(PrioritizedSequentialTaskProcessor).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
 }

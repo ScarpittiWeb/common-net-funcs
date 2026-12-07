@@ -364,7 +364,7 @@ public static class Export
 			document.CompressionOption = CompressionOption.Normal;
 			WorkbookPart workbookPart = document.InitializeExcelFile();
 			WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
-			await ExportFromTableSaxCoreAsync<T>(document, worksheetPart, dataList, null, exportSettings, cancellationToken).ConfigureAwait(false);
+			await ExportFromTableSaxCoreAsync(document, worksheetPart, dataList, null, exportSettings, cancellationToken).ConfigureAwait(false);
 			RegisterSaxSheet(workbookPart, worksheetPart, sheetName);
 			workbookPart.Workbook!.Save();
 		}
@@ -393,7 +393,7 @@ public static class Export
 			document.CompressionOption = CompressionOption.Normal;
 			WorkbookPart workbookPart = document.InitializeExcelFile();
 			WorksheetPart worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
-			await ExportFromTableSaxCoreAsync<T>(document, worksheetPart, null, dataList, exportSettings, cancellationToken).ConfigureAwait(false);
+			await ExportFromTableSaxCoreAsync(document, worksheetPart, null, dataList, exportSettings, cancellationToken).ConfigureAwait(false);
 			RegisterSaxSheet(workbookPart, worksheetPart, sheetName);
 			workbookPart.Workbook!.Save();
 		}
@@ -440,7 +440,7 @@ public static class Export
 	/// </summary>
 	public static async Task ExportFromTableSaxAsync<T>(SpreadsheetDocument document, WorksheetPart worksheetPart, IEnumerable<T> data, ExportSettings? exportSettings = null, CancellationToken cancellationToken = default)
 	{
-		await ExportFromTableSaxCoreAsync<T>(document, worksheetPart, data, null, exportSettings, cancellationToken).ConfigureAwait(false);
+		await ExportFromTableSaxCoreAsync(document, worksheetPart, data, null, exportSettings, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -449,7 +449,7 @@ public static class Export
 	/// </summary>
 	public static async Task ExportFromTableSaxAsync<T>(SpreadsheetDocument document, WorksheetPart worksheetPart, IAsyncEnumerable<T> data, ExportSettings? exportSettings = null, CancellationToken cancellationToken = default)
 	{
-		await ExportFromTableSaxCoreAsync<T>(document, worksheetPart, null, data, exportSettings, cancellationToken).ConfigureAwait(false);
+		await ExportFromTableSaxCoreAsync(document, worksheetPart, null, data, exportSettings, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -952,7 +952,7 @@ public static class Export
 		{
 			return index;
 		}
-		table.AppendChild(new SharedStringItem((OpenXmlElement[])[new Text(text)]));
+		table.AppendChild(new SharedStringItem([new Text(text)]));
 		cache[text] = count;
 		return count++;
 	}

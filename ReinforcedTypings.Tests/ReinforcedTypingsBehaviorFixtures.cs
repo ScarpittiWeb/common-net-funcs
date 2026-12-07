@@ -2,10 +2,13 @@
 using CommonNetFuncs.ReinforcedTypings.Constants;
 using Reinforced.Typings.Attributes;
 
-[TsConst]
-public static class GlobalCoverageConsts
+namespace ReinforcedTypings.Tests
 {
-	public const string Value = "global";
+	[TsConst]
+	public static class GlobalCoverageConsts
+	{
+		public const string Value = "global";
+	}
 }
 
 namespace ReinforcedTypings.Tests
@@ -34,7 +37,7 @@ namespace ReinforcedTypings.Tests
 				get => index.ToString();
 			}
 
-			public string WriteOnly
+			public static string WriteOnly
 			{
 				set { }
 			}
@@ -73,7 +76,7 @@ namespace ReinforcedTypings.Tests
 		[TsCollection]
 		public static class ChildReferenceCollection
 		{
-			public static readonly global::ReinforcedTypings.Tests.TestModels.Coverage.ParentReference[] Values = [new()];
+			public static readonly ParentReference[] Values = [new()];
 		}
 	}
 
@@ -86,7 +89,7 @@ namespace ReinforcedTypings.Tests
 	{
 		public sealed class ChildCaseModel
 		{
-			public global::ReinforcedTypings.Tests.TestModels.PathCase.Upper.ParentCaseModel? Parent { get; set; }
+			public Upper.ParentCaseModel? Parent { get; set; }
 		}
 	}
 
@@ -127,7 +130,7 @@ namespace ReinforcedTypings.Tests
 		[AttributeUsage(AttributeTargets.Class)]
 		public sealed class SubsetOfAttribute : Attribute
 		{
-			public object? SourceType => null;
+			public static object? SourceType => null;
 		}
 
 		[SubsetOf]

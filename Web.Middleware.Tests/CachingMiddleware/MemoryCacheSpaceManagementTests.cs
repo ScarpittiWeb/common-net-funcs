@@ -266,11 +266,6 @@ public sealed class MemoryCacheSpaceManagementTests
 
 public sealed class MemoryCacheSpaceManagementBehaviorTests
 {
-
-
-
-
-
 	private static MemoryCacheMiddleware CreateMiddleware(CacheMetrics? metrics, CacheTracker tracker, CacheOptions? options = null)
 	{
 		return new MemoryCacheMiddleware(
@@ -323,7 +318,7 @@ public sealed class MemoryCacheSpaceManagementBehaviorTests
 		using MemoryCacheMiddleware middleware = CreateMiddleware(metrics, tracker, options);
 		SemaphoreSlim cacheLock = GetCacheLock(middleware);
 		MethodInfo method = GetPrivateMethod("EnsureCacheSpaceAvailableAsync");
-		await cacheLock.WaitAsync(Xunit.TestContext.Current.CancellationToken);
+		await cacheLock.WaitAsync(Current.CancellationToken);
 		try
 		{
 			ValueTask<bool> result = (ValueTask<bool>)method.Invoke(middleware, [1L])!;

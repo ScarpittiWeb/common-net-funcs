@@ -339,8 +339,7 @@ public sealed class DataTableHelpersBehaviorTests
 		];
 		IFormCollection form = A.Fake<IFormCollection>();
 		A.CallTo(() => form.Count).Returns(1);
-		A.CallTo(() => ((IEnumerable<KeyValuePair<string, StringValues>>)form).GetEnumerator())
-			.ReturnsLazily(() => ((IEnumerable<KeyValuePair<string, StringValues>>)fields).GetEnumerator());
+		A.CallTo(() => form.GetEnumerator()).ReturnsLazily(() => ((IEnumerable<KeyValuePair<string, StringValues>>)fields).GetEnumerator());
 
 		HttpRequest request = A.Fake<HttpRequest>();
 		A.CallTo(() => request.ContentType).Returns("application/x-www-form-urlencoded");

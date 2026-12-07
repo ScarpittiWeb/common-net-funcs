@@ -239,7 +239,7 @@ public sealed class DebugTests
 		string? multi = "line1\nline2";
 		int? n = 5;
 		FormattableString sql = $"""
-			SELECT * FROM "Entities" WHERE ({nul}::text IS NULL OR "Name" LIKE ANY(ARRAY[{ids}])) AND ({d}::text IS NULL) AND ({n}::text IS NULL OR "Value" = {n}) AND "Name" = ANY(ARRAY[{names.ToArray()}]) AND "Id" = {Microsoft.EntityFrameworkCore.EntityState.Added} AND {empty} = {f} AND x = ANY(ARRAY[{emptyArr}]) AND y = ANY(ARRAY[{weird.ToArray()}]) AND {multi} = 1 AND {d} BETWEEN {d} AND {d}
+			SELECT * FROM "Entities" WHERE ({nul}::text IS NULL OR "Name" LIKE ANY(ARRAY[{ids}])) AND ({d}::text IS NULL) AND ({n}::text IS NULL OR "Value" = {n}) AND "Name" = ANY(ARRAY[{names.ToArray()}]) AND "Id" = {EntityState.Added} AND {empty} = {f} AND x = ANY(ARRAY[{emptyArr}]) AND y = ANY(ARRAY[{weird.ToArray()}]) AND {multi} = 1 AND {d} BETWEEN {d} AND {d}
 			""";
 		string result = context.Entities.FromSql(sql).AsNoTracking().RenderQueryAsScript(SqlDialect.PostgreSql);
 
@@ -280,31 +280,7 @@ internal sealed class DebugTestDbContext(DbContextOptions<DebugTestDbContext> op
 
 public sealed class EfCoreDebugBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	private static (IServiceProvider Provider, CoverageContext Context) CreateProvider()
+	private static (ServiceProvider Provider, CoverageContext Context) CreateProvider()
 	{
 		ServiceCollection services = new();
 		services.AddDbContextPool<CoverageContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
@@ -315,7 +291,7 @@ public sealed class EfCoreDebugBehaviorTests
 	private static CoverageContext CreateContext() =>
 		new(new DbContextOptionsBuilder<CoverageContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
-	private static IServiceProvider CreateThrowingTrackingProvider()
+	private static ServiceProvider CreateThrowingTrackingProvider()
 	{
 		ServiceCollection services = new();
 		services.AddDbContext<ThrowOnTrackingContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
@@ -354,12 +330,7 @@ public sealed class EfCoreDebugBehaviorTests
 		return context;
 	}
 
-	private static DateTime InvokeNormalize(
-		DateTime value,
-		IProperty property,
-		IEntityType entityType,
-		DbContext context,
-		PropertyInfo? clrProperty = null)
+	private static DateTime InvokeNormalize(DateTime value, IProperty property, IEntityType entityType, DbContext context, PropertyInfo? clrProperty = null)
 	{
 		MethodInfo method = typeof(Collections).GetMethod(
 			"NormalizeDateTimeForDatabase", BindingFlags.Static | BindingFlags.NonPublic)!;
@@ -375,25 +346,16 @@ public sealed class EfCoreDebugBehaviorTests
 	[Fact]
 	public void Debug_PrivateDialectParser_HandlesBoundaryInputs()
 	{
-		typeof(CommonNetFuncs.EFCore.Debug).InvokeStatic<SqlDialect>("GetDialect", [null])
-			.ShouldBe(SqlDialect.SqlServer);
-		typeof(CommonNetFuncs.EFCore.Debug).InvokeStatic<SqlDialect>("GetDialect", string.Empty)
-			.ShouldBe(SqlDialect.SqlServer);
-		typeof(CommonNetFuncs.EFCore.Debug).InvokeStatic<SqlDialect>("GetDialect", "custom.NPGSQL.provider")
-			.ShouldBe(SqlDialect.PostgreSql);
+		typeof(Debug).InvokeStatic<SqlDialect>("GetDialect", [null]).ShouldBe(SqlDialect.SqlServer);
+		typeof(Debug).InvokeStatic<SqlDialect>("GetDialect", string.Empty).ShouldBe(SqlDialect.SqlServer);
+		typeof(Debug).InvokeStatic<SqlDialect>("GetDialect", "custom.NPGSQL.provider").ShouldBe(SqlDialect.PostgreSql);
 
-		string malformed = typeof(CommonNetFuncs.EFCore.Debug).InvokeStatic<string>(
-			"RenderPostgreSqlScript", "-- not-a-parameter\nSELECT 1")!;
+		string malformed = typeof(Debug).InvokeStatic<string>("RenderPostgreSqlScript", "-- not-a-parameter\nSELECT 1")!;
 		malformed.ShouldContain("SELECT 1");
 
-		typeof(CommonNetFuncs.EFCore.Debug).InvokeStatic<string>(
-			"FormatPostgreSqlLiteral", "not-a-date", "DateTime").ShouldBe("'not-a-date'");
-		typeof(CommonNetFuncs.EFCore.Debug).InvokeStatic<string>(
-			"FormatPostgreSqlLiteral", "2024-03-02T01:02:03+02:30", "DateTime")
-			.ShouldBe("'2024-03-02 01:02:03.000000+02:30'::timestamptz");
-		typeof(CommonNetFuncs.EFCore.Debug).InvokeStatic<string>(
-			"FormatPostgreSqlArrayLiteral", " 1, 2, three ")
-			.ShouldBe("ARRAY['1', '2', 'three']");
+		typeof(Debug).InvokeStatic<string>("FormatPostgreSqlLiteral", "not-a-date", "DateTime").ShouldBe("'not-a-date'");
+		typeof(Debug).InvokeStatic<string>("FormatPostgreSqlLiteral", "2024-03-02T01:02:03+02:30", "DateTime").ShouldBe("'2024-03-02 01:02:03.000000+02:30'::timestamptz");
+		typeof(Debug).InvokeStatic<string>("FormatPostgreSqlArrayLiteral", " 1, 2, three ").ShouldBe("ARRAY['1', '2', 'three']");
 	}
 
 }

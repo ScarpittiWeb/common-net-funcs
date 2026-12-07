@@ -18,6 +18,6 @@ public class SequentialTaskServiceTests
 		int result = await service.ExecuteAsync(_ => Task.FromResult(99), Current.CancellationToken);
 
 		result.ShouldBe(99);
-		processorMock.Verify(x => x.EnqueueAsync(It.IsAny<Func<CancellationToken, Task<int>>>(), It.IsAny<CancellationToken>()), Moq.Times.Once);
+		processorMock.Verify(x => x.EnqueueAsync(It.IsAny<Func<CancellationToken, Task<int>>>(), It.IsAny<CancellationToken>()), Times.Once);
 	}
 }

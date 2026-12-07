@@ -1,6 +1,5 @@
-﻿using System;
-using BenchmarkDotNet.Attributes;
-using MessagePack.Formatters;
+﻿using BenchmarkDotNet.Attributes;
+using System;
 
 namespace BenchmarkSuite;
 
@@ -25,33 +24,33 @@ public class MsgPackResolverBenchmarks
 	#region Current Implementation Tests
 
 	[Benchmark(Baseline = true)]
-	public IMessagePackFormatter<DateTime>? Current_DateTime()
+	public static object? Current_DateTime()
 	{
-		return currentResolver.GetFormatter<DateTime>();
+		return CurrentResolver.GetFormatter<DateTime>();
 	}
 
 	[Benchmark]
-	public IMessagePackFormatter<DateTimeOffset>? Current_DateTimeOffset()
+	public static object? Current_DateTimeOffset()
 	{
-		return currentResolver.GetFormatter<DateTimeOffset>();
+		return CurrentResolver.GetFormatter<DateTimeOffset>();
 	}
 
 	[Benchmark]
-	public IMessagePackFormatter<TimeSpan>? Current_TimeSpan()
+	public static object? Current_TimeSpan()
 	{
-		return currentResolver.GetFormatter<TimeSpan>();
+		return CurrentResolver.GetFormatter<TimeSpan>();
 	}
 
 	[Benchmark]
-	public IMessagePackFormatter<DateOnly>? Current_DateOnly()
+	public static object? Current_DateOnly()
 	{
-		return currentResolver.GetFormatter<DateOnly>();
+		return CurrentResolver.GetFormatter<DateOnly>();
 	}
 
 	[Benchmark]
-	public IMessagePackFormatter<string>? Current_String()
+	public static object? Current_String()
 	{
-		return currentResolver.GetFormatter<string>();
+		return CurrentResolver.GetFormatter<string>();
 	}
 
 	#endregion
@@ -59,33 +58,33 @@ public class MsgPackResolverBenchmarks
 	#region Cached Implementation Tests
 
 	[Benchmark]
-	public IMessagePackFormatter<DateTime>? Cached_DateTime()
+	public static object? Cached_DateTime()
 	{
-		return cachedResolver.GetFormatter<DateTime>();
+		return CachedResolver.GetFormatter<DateTime>();
 	}
 
 	[Benchmark]
-	public IMessagePackFormatter<DateTimeOffset>? Cached_DateTimeOffset()
+	public static object? Cached_DateTimeOffset()
 	{
-		return cachedResolver.GetFormatter<DateTimeOffset>();
+		return CachedResolver.GetFormatter<DateTimeOffset>();
 	}
 
 	[Benchmark]
-	public IMessagePackFormatter<TimeSpan>? Cached_TimeSpan()
+	public static object? Cached_TimeSpan()
 	{
-		return cachedResolver.GetFormatter<TimeSpan>();
+		return CachedResolver.GetFormatter<TimeSpan>();
 	}
 
 	[Benchmark]
-	public IMessagePackFormatter<DateOnly>? Cached_DateOnly()
+	public static object? Cached_DateOnly()
 	{
-		return cachedResolver.GetFormatter<DateOnly>();
+		return CachedResolver.GetFormatter<DateOnly>();
 	}
 
 	[Benchmark]
-	public IMessagePackFormatter<string>? Cached_String()
+	public static object? Cached_String()
 	{
-		return cachedResolver.GetFormatter<string>();
+		return CachedResolver.GetFormatter<string>();
 	}
 
 	#endregion
@@ -97,14 +96,14 @@ public class MsgPackResolverBenchmarks
 /// </summary>
 public sealed class CurrentResolver
 {
-	public IMessagePackFormatter<T>? GetFormatter<T>()
+	public static object? GetFormatter<T>()
 	{
 		return Type.GetTypeCode(typeof(T)) switch
 		{
-			TypeCode.DateTime => (IMessagePackFormatter<T>)(object)DateTimeAsStringFormatterStub.Instance,
-			TypeCode.Object when typeof(T) == typeof(DateTimeOffset) => (IMessagePackFormatter<T>)(object)DateTimeOffsetAsStringFormatterStub.Instance,
-			TypeCode.Object when typeof(T) == typeof(TimeSpan) => (IMessagePackFormatter<T>)(object)TimeSpanAsStringFormatterStub.Instance,
-			TypeCode.Object when typeof(T) == typeof(DateOnly) => (IMessagePackFormatter<T>)(object)DateOnlyAsStringFormatterStub.Instance,
+			TypeCode.DateTime => DateTimeAsStringFormatterStub.Instance,
+			TypeCode.Object when typeof(T) == typeof(DateTimeOffset) => DateTimeOffsetAsStringFormatterStub.Instance,
+			TypeCode.Object when typeof(T) == typeof(TimeSpan) => TimeSpanAsStringFormatterStub.Instance,
+			TypeCode.Object when typeof(T) == typeof(DateOnly) => DateOnlyAsStringFormatterStub.Instance,
 			_ => null,
 		};
 	}
@@ -117,7 +116,7 @@ public sealed class CurrentResolver
 /// </summary>
 public sealed class CachedResolver
 {
-	public IMessagePackFormatter<T>? GetFormatter<T>()
+	public static object? GetFormatter<T>()
 	{
 		return CachedFormatter<T>.Value;
 	}
@@ -125,16 +124,16 @@ public sealed class CachedResolver
 	// Static generic class pattern: one instance per type, initialized once
 	private static class CachedFormatter<T>
 	{
-		public static readonly IMessagePackFormatter<T>? Value = GetFormatterInternal();
+		public static readonly object? Value = GetFormatterInternal();
 
-		private static IMessagePackFormatter<T>? GetFormatterInternal()
+		private static object? GetFormatterInternal()
 		{
 			return Type.GetTypeCode(typeof(T)) switch
 			{
-				TypeCode.DateTime => (IMessagePackFormatter<T>)(object)DateTimeAsStringFormatterStub.Instance,
-				TypeCode.Object when typeof(T) == typeof(DateTimeOffset) => (IMessagePackFormatter<T>)(object)DateTimeOffsetAsStringFormatterStub.Instance,
-				TypeCode.Object when typeof(T) == typeof(TimeSpan) => (IMessagePackFormatter<T>)(object)TimeSpanAsStringFormatterStub.Instance,
-				TypeCode.Object when typeof(T) == typeof(DateOnly) => (IMessagePackFormatter<T>)(object)DateOnlyAsStringFormatterStub.Instance,
+				TypeCode.DateTime => DateTimeAsStringFormatterStub.Instance,
+				TypeCode.Object when typeof(T) == typeof(DateTimeOffset) => DateTimeOffsetAsStringFormatterStub.Instance,
+				TypeCode.Object when typeof(T) == typeof(TimeSpan) => TimeSpanAsStringFormatterStub.Instance,
+				TypeCode.Object when typeof(T) == typeof(DateOnly) => DateOnlyAsStringFormatterStub.Instance,
 				_ => null,
 			};
 		}
@@ -142,30 +141,22 @@ public sealed class CachedResolver
 }
 
 // Stub formatters for benchmarking purposes (avoid adding reference to actual DateTimeResolver)
-public sealed class DateTimeAsStringFormatterStub : IMessagePackFormatter<DateTime>
+public sealed class DateTimeAsStringFormatterStub
 {
 	public static readonly DateTimeAsStringFormatterStub Instance = new();
-	public void Serialize(ref MessagePack.MessagePackWriter writer, DateTime value, MessagePack.MessagePackSerializerOptions options) { }
-	public DateTime Deserialize(ref MessagePack.MessagePackReader reader, MessagePack.MessagePackSerializerOptions options) => default;
 }
 
-public sealed class DateTimeOffsetAsStringFormatterStub : IMessagePackFormatter<DateTimeOffset>
+public sealed class DateTimeOffsetAsStringFormatterStub
 {
 	public static readonly DateTimeOffsetAsStringFormatterStub Instance = new();
-	public void Serialize(ref MessagePack.MessagePackWriter writer, DateTimeOffset value, MessagePack.MessagePackSerializerOptions options) { }
-	public DateTimeOffset Deserialize(ref MessagePack.MessagePackReader reader, MessagePack.MessagePackSerializerOptions options) => default;
 }
 
-public sealed class TimeSpanAsStringFormatterStub : IMessagePackFormatter<TimeSpan>
+public sealed class TimeSpanAsStringFormatterStub
 {
 	public static readonly TimeSpanAsStringFormatterStub Instance = new();
-	public void Serialize(ref MessagePack.MessagePackWriter writer, TimeSpan value, MessagePack.MessagePackSerializerOptions options) { }
-	public TimeSpan Deserialize(ref MessagePack.MessagePackReader reader, MessagePack.MessagePackSerializerOptions options) => default;
 }
 
-public sealed class DateOnlyAsStringFormatterStub : IMessagePackFormatter<DateOnly>
+public sealed class DateOnlyAsStringFormatterStub
 {
 	public static readonly DateOnlyAsStringFormatterStub Instance = new();
-	public void Serialize(ref MessagePack.MessagePackWriter writer, DateOnly value, MessagePack.MessagePackSerializerOptions options) { }
-	public DateOnly Deserialize(ref MessagePack.MessagePackReader reader, MessagePack.MessagePackSerializerOptions options) => default;
 }

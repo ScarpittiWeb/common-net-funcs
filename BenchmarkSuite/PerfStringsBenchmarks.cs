@@ -1,3 +1,4 @@
+﻿using BenchmarkDotNet.Attributes;
 using System;
 using System.Buffers;
 using System.Collections.Concurrent;
@@ -7,7 +8,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using BenchmarkDotNet.Attributes;
 using EHashAlgorithm = CommonNetFuncs.Core.EHashAlgorithm;
 using TitleCaseUppercaseWordHandling = CommonNetFuncs.Core.TitleCaseUppercaseWordHandling;
 
@@ -1202,19 +1202,19 @@ public class PsReplaceInverseBenchmarks
 	private static readonly ConcurrentDictionary<(string Pattern, RegexOptions Options, TimeSpan Timeout, string Culture), Regex> RegexCache = new();
 
 	[Benchmark(Baseline = true)]
-	public string? Original()
+	public static string? Original()
 	{
 		return OriginalReplaceInverse(Input, Pattern, "*");
 	}
 
 	[Benchmark]
-	public string? Shared_CachedRegexSpanAppend()
+	public static string? Shared_CachedRegexSpanAppend()
 	{
 		return SharedReplaceInverse(Input, Pattern, "*");
 	}
 
 	[Benchmark]
-	public string? Net11_CachedRegexEnumerateMatches()
+	public static string? Net11_CachedRegexEnumerateMatches()
 	{
 		return Net11ReplaceInverse(Input, Pattern, "*");
 	}

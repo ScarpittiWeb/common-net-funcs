@@ -1,3 +1,5 @@
+﻿using BenchmarkDotNet.Attributes;
+using CommonNetFuncs.Compression;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
@@ -16,18 +18,23 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
-using BenchmarkDotNet.Attributes;
-using CommonNetFuncs.Compression;
+
 #if PM_SKIASHARP
+
 using SkiaSharp;
+
 #endif
+
+
 #if PM_ROSLYN
+
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
+
 #endif
 
 namespace BenchmarkSuite;
@@ -80,7 +87,7 @@ internal static class PmPerceptualHash
 
 	internal static double[,] CreateLuminance(int seed, bool smooth)
 	{
-		System.Random random = new(seed);
+		Random random = new(seed);
 		double[,] matrix = new double[DctSize, DctSize];
 		for (int y = 0; y < DctSize; y++)
 		{
@@ -319,7 +326,7 @@ internal static class PmFingerprintCompare
 {
 	internal static List<PmImageFingerprint> CreateFingerprints(int count, int seed, PmImageHashAlgorithm algorithm = PmImageHashAlgorithm.DifferenceHash)
 	{
-		System.Random random = new(seed);
+		Random random = new(seed);
 		List<PmImageFingerprint> list = new(count);
 		for (int i = 0; i < count; i++)
 		{
@@ -488,7 +495,7 @@ internal static class PmCompressionHelpers
 	internal static byte[] CreatePayload(int size)
 	{
 		StringBuilder sb = new(size + 128);
-		System.Random random = new(1234);
+		Random random = new(1234);
 		int line = 0;
 		while (sb.Length < size)
 		{
@@ -728,7 +735,7 @@ public class PmImageStreamToBytesBenchmarks
 	public void Setup()
 	{
 		byte[] payload = new byte[Size];
-		new System.Random(5).NextBytes(payload);
+		new Random(5).NextBytes(payload);
 		source = FileLikeSource ? new PmSeekableReadOnlyStream(payload) : new MemoryStream(payload, writable: false);
 	}
 
@@ -768,7 +775,7 @@ public class PmImageBase64Benchmarks
 	public void Setup()
 	{
 		byte[] payload = new byte[Size];
-		new System.Random(6).NextBytes(payload);
+		new Random(6).NextBytes(payload);
 		ms = new MemoryStream();
 		ms.Write(payload, 0, payload.Length);
 	}
@@ -1174,14 +1181,14 @@ internal static partial class PmHtmlEmail
 public class PmValibotSchemaBenchmarks
 {
 	[Benchmark(Baseline = true)]
-	public int Original()
+	public static int Original()
 	{
 		return PmValibotOriginal.GenerateValibotSchema(typeof(PmValibotModels.Customer)).Length
 			+ PmValibotOriginal.GenerateValibotSchema(typeof(PmValibotModels.CustomerDto)).Length;
 	}
 
 	[Benchmark]
-	public int Shared_SingleAttributeFetchSharedContext()
+	public static int Shared_SingleAttributeFetchSharedContext()
 	{
 		return PmValibotOptimized.GenerateValibotSchema(typeof(PmValibotModels.Customer)).Length
 			+ PmValibotOptimized.GenerateValibotSchema(typeof(PmValibotModels.CustomerDto)).Length;
@@ -1407,9 +1414,9 @@ internal static class PmValibotOriginal
 		// For reference types (string, arrays, etc.), check if nullable
 		if (!prop.PropertyType.IsValueType)
 		{
-			System.Reflection.NullabilityInfoContext nullContext = new();
+			NullabilityInfoContext nullContext = new();
 			System.Reflection.NullabilityInfo nullInfo = nullContext.Create(prop);
-			isNullable = nullInfo.WriteState != System.Reflection.NullabilityState.NotNull;
+			isNullable = nullInfo.WriteState != NullabilityState.NotNull;
 		}
 
 		// Collect outer-level pipe validators (applied to the property value itself)
@@ -1901,7 +1908,7 @@ internal static class PmValibotOptimized
 
 	private sealed class PmValibotContext
 	{
-		private readonly System.Reflection.NullabilityInfoContext nullabilityContext = new();
+		private readonly NullabilityInfoContext nullabilityContext = new();
 		private readonly Func<Type, HashSet<Type>, string> getBaseSchema;
 		private readonly Func<Type, HashSet<Type>, string> buildInlineObjectSchema;
 
@@ -1919,7 +1926,7 @@ internal static class PmValibotOptimized
 			if (!prop.PropertyType.IsValueType)
 			{
 				System.Reflection.NullabilityInfo nullInfo = nullabilityContext.Create(prop);
-				isNullable = nullInfo.WriteState != System.Reflection.NullabilityState.NotNull;
+				isNullable = nullInfo.WriteState != NullabilityState.NotNull;
 			}
 
 			List<string> outerPipes = [];
@@ -2090,7 +2097,7 @@ internal static class PmSkia
 	internal static SKBitmap CreateBitmap(int width, int height, bool opaque, int seed)
 	{
 		SKBitmap bitmap = new(new SKImageInfo(width, height, SKColorType.Rgba8888, opaque ? SKAlphaType.Opaque : SKAlphaType.Premul));
-		System.Random random = new(seed);
+		Random random = new(seed);
 		byte[] row = new byte[width * 4];
 		IntPtr pixels = bitmap.GetPixels();
 		for (int y = 0; y < height; y++)
@@ -2513,7 +2520,7 @@ internal sealed class PmGeneratorScenario
 
 	public GeneratorDriver CreateDriver(IIncrementalGenerator generator)
 	{
-		return CSharpGeneratorDriver.Create(new[] { generator.AsSourceGenerator() }, null, ParseOptions, null, default(GeneratorDriverOptions));
+		return CSharpGeneratorDriver.Create(new[] { generator.AsSourceGenerator() }, null, ParseOptions, null, default);
 	}
 }
 
@@ -2920,7 +2927,7 @@ public static class PmVerify
 		Check(Outcome(() => PmFingerprintCompare.OriginalFindDuplicates(withNull), r => string.Join("|", r)) == Outcome(() => PmFingerprintCompare.OptimizedFindDuplicates(withNull), r => string.Join("|", r)),
 			"FindDuplicates mismatch for null entry");
 
-		System.Random random = new(99);
+		Random random = new(99);
 		List<(ulong, ulong)> pairs = [(0, 0), (0, ulong.MaxValue), (ulong.MaxValue, ulong.MaxValue), (1, 0), (1UL << 63, 0)];
 		for (int i = 0; i < 10000; i++)
 		{
@@ -2978,7 +2985,7 @@ public static class PmVerify
 			}
 
 			byte[] garbage = new byte[5000];
-			new System.Random(17).NextBytes(garbage);
+			new Random(17).NextBytes(garbage);
 			Check(Outcome(() => PmDecompression.OriginalDecompress(garbage, type), DescribeBytes) == Outcome(() => PmDecompression.OptimizedDecompress(garbage, type), DescribeBytes),
 				$"Decompress garbage mismatch ({type})");
 			Check(Outcome(() => PmDecompression.OriginalDecompress([], type), DescribeBytes) == Outcome(() => PmDecompression.OptimizedDecompress([], type), DescribeBytes),
@@ -2990,7 +2997,7 @@ public static class PmVerify
 	{
 		byte[] text = PmCompressionHelpers.CreatePayload(10_000);
 		byte[] random = new byte[10_000];
-		new System.Random(21).NextBytes(random);
+		new Random(21).NextBytes(random);
 		List<byte[]?> inputs =
 		[
 			null,
@@ -3028,7 +3035,7 @@ public static class PmVerify
 		foreach (int size in new[] { 0, 1, 255, 256, 257, 81920, 81921, (1024 * 1024) + 3 })
 		{
 			byte[] payload = new byte[size];
-			new System.Random(size).NextBytes(payload);
+			new Random(size).NextBytes(payload);
 
 			foreach (int start in new[] { 0, 1, size / 2, size, size + 10 })
 			{
@@ -3060,7 +3067,7 @@ public static class PmVerify
 	private static void VerifyBase64()
 	{
 		byte[] payload = new byte[5000];
-		new System.Random(4).NextBytes(payload);
+		new Random(4).NextBytes(payload);
 
 		MemoryStream visible = new();
 		visible.Write(payload, 0, payload.Length);

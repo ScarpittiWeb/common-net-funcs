@@ -1,3 +1,11 @@
+﻿using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Configs;
+using CommonNetFuncs.Web.Common.CachingSupportClasses;
+using CommonNetFuncs.Web.Requests.Rest;
+using CommonNetFuncs.Web.Requests.Rest.Options;
+using MessagePack;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Primitives;
 using System;
 using System.Buffers;
 using System.Collections;
@@ -17,17 +25,9 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
-using BenchmarkDotNet.Attributes;
-using BenchmarkDotNet.Configs;
-using CommonNetFuncs.Web.Common.CachingSupportClasses;
-using CommonNetFuncs.Web.Requests.Rest;
-using CommonNetFuncs.Web.Requests.Rest.Options;
-using MessagePack;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Primitives;
 using ZLinq;
-using CT = CommonNetFuncs.Web.Common.ContentTypes;
 using ECompressionType = CommonNetFuncs.Compression.Streams.ECompressionType;
+using CT = CommonNetFuncs.Web.Common.ContentTypes;
 
 namespace BenchmarkSuite;
 
@@ -446,7 +446,7 @@ public class PwContentTypeBenchmarks
 	private static readonly string[] FileNames = ["report.PDF", "photo.jpeg", "data.json", "archive.zip", "sheet.xlsx", "clip.mp4", "page.html", "blob.unknownext"];
 
 	[Benchmark(Baseline = true, OperationsPerInvoke = 8)]
-	public int Original()
+	public static int Original()
 	{
 		int total = 0;
 		foreach (string fileName in FileNames)
@@ -457,7 +457,7 @@ public class PwContentTypeBenchmarks
 	}
 
 	[Benchmark(OperationsPerInvoke = 8)]
-	public int Optimized()
+	public static int Optimized()
 	{
 		int total = 0;
 		foreach (string fileName in FileNames)
@@ -660,7 +660,7 @@ public class PwListToQueryParametersBenchmarks
 	[GlobalSetup]
 	public void Setup()
 	{
-		System.Random random = new(42);
+		Random random = new(42);
 		ints = Enumerable.Range(0, 50).Select(_ => random.Next(-100000, 100000)).ToList();
 		doubles = Enumerable.Range(0, 50).Select(_ => random.NextDouble() * 1000).ToList();
 	}
@@ -1413,7 +1413,7 @@ internal sealed class PwOriginalStreamingWriter<T>(JsonSerializerOptions? jsonOp
 	{
 		// Serialize each item to a buffer
 		ArrayBufferWriter<byte> bufferWriter = new();
-		MessagePackSerializer.Serialize(bufferWriter, item, messagePackOptions ?? MessagePackSerializerOptions.Standard, cancellationToken);
+		MessagePackSerializer.Serialize(bufferWriter, item, messagePackOptions ?? MessagePackSerializerOptions.Default);
 
 		// Write the serialized bytes to the response stream
 		await body.WriteAsync(bufferWriter.WrittenMemory, cancellationToken).ConfigureAwait(false);
@@ -1445,7 +1445,7 @@ internal sealed class PwOptimizedStreamingWriter<T>(JsonSerializerOptions? jsonO
 	internal async Task WriteMessagePackItemAsync(Stream body, T item, CancellationToken cancellationToken)
 	{
 		buffer.ResetWrittenCount();
-		MessagePackSerializer.Serialize(buffer, item, messagePackOptions ?? MessagePackSerializerOptions.Standard, cancellationToken);
+		MessagePackSerializer.Serialize(buffer, item, messagePackOptions ?? MessagePackSerializerOptions.Default);
 
 		await body.WriteAsync(buffer.WrittenMemory, cancellationToken).ConfigureAwait(false);
 		await body.FlushAsync(cancellationToken).ConfigureAwait(false);
@@ -2514,7 +2514,7 @@ public static class PwVerify
 			new JsonSerializerOptions { WriteIndented = true, IndentCharacter = '\t', IndentSize = 1, NewLine = "\n" },
 			new JsonSerializerOptions(JsonSerializerDefaults.Web) { MaxDepth = 8 },
 		];
-		MessagePackSerializerOptions?[] messagePackOptions = [null, MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4BlockArray)];
+		MessagePackSerializerOptions?[] messagePackOptions = [null, MessagePackSerializerOptions.Default.WithLz4BlockArray()];
 
 		foreach (JsonSerializerOptions? options in jsonOptions)
 		{
@@ -2603,7 +2603,7 @@ public static class PwVerify
 				Fail("ProcessingTimeWindow[empty]", $"window={window}");
 			}
 
-			System.Random random = new(window);
+			Random random = new(window);
 			for (int i = 0; i < 2537; i++)
 			{
 				TimeSpan elapsed = TimeSpan.FromTicks(random.NextInt64(1, TimeSpan.TicksPerSecond * 30));

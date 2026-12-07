@@ -1,4 +1,4 @@
-namespace CommonNetFuncs.Core.CollectionClasses;
+﻿namespace CommonNetFuncs.Core.CollectionClasses;
 
 /// <summary>
 /// Represents a fixed-capacity, thread-safe dictionary that maintains the most recently used (MRU) items. When the capacity is exceeded, the least recently used (LRU) item is removed.
@@ -6,22 +6,19 @@ namespace CommonNetFuncs.Core.CollectionClasses;
 /// <remarks>This dictionary enforces a maximum capacity. When the capacity is exceeded, the least recently used
 /// item is automatically removed to make room for new entries. Accessing or adding an item updates its usage order,
 /// moving it to the most recently used position. This implementation is thread-safe and uses a <see cref="ReaderWriterLockSlim"/> to synchronize access.
-/// Uses <see cref="System.Collections.Generic.OrderedDictionary{TKey, TValue}"/> on the native (net11.0) build (the fastest option available there), falling back to a
+/// Uses <see cref="OrderedDictionary{TKey, TValue}"/> on the native (net11.0) build (the fastest option available there), falling back to a
 /// <see cref="Dictionary{TKey, TValue}"/> + <see cref="LinkedList{T}"/> implementation on netstandard2.1 where OrderedDictionary doesn't exist.</remarks>
 /// <typeparam name="TKey">The type of the keys in the dictionary. Keys must be non-null.</typeparam>
 /// <typeparam name="TValue">The type of the values in the dictionary.</typeparam>
-public class FixedLruDictionary<TKey, TValue> : FixedSizeDictionaryBase<TKey, TValue> where TKey : notnull
+/// <remarks>
+/// Initializes a new instance of the <see cref="FixedLruDictionary{TKey, TValue}"/> class with the specified capacity and an optional source dictionary.
+/// </remarks>
+/// <param name="capacity">The maximum number of items the dictionary can hold.</param>
+/// <param name="sourceDictionary">Optional: A dictionary to initialize the contents of the new dictionary.</param>
+/// <exception cref="ArgumentOutOfRangeException">Thrown when the capacity is less than or equal to zero.</exception>
+/// <exception cref="ArgumentException">Thrown when the source dictionary exceeds the specified capacity.</exception>
+public class FixedLruDictionary<TKey, TValue>(int capacity, IDictionary<TKey, TValue?>? sourceDictionary = null) : FixedSizeDictionaryBase<TKey, TValue>(capacity, sourceDictionary) where TKey : notnull
 {
-	/// <summary>
-	/// Initializes a new instance of the <see cref="FixedLruDictionary{TKey, TValue}"/> class with the specified capacity and an optional source dictionary.
-	/// </summary>
-	/// <param name="capacity">The maximum number of items the dictionary can hold.</param>
-	/// <param name="sourceDictionary">Optional: A dictionary to initialize the contents of the new dictionary.</param>
-	/// <exception cref="ArgumentOutOfRangeException">Thrown when the capacity is less than or equal to zero.</exception>
-	/// <exception cref="ArgumentException">Thrown when the source dictionary exceeds the specified capacity.</exception>
-	public FixedLruDictionary(int capacity, IDictionary<TKey, TValue?>? sourceDictionary = null) : base(capacity, sourceDictionary)
-	{
-	}
 
 	/// <inheritdoc />
 	public override TValue? this[TKey key]

@@ -1,4 +1,4 @@
-using CommonNetFuncs.Web.Api.MsgPack;
+﻿using CommonNetFuncs.Web.Api.MsgPack;
 using CommonNetFuncs.Web.Requests.MessagePack;
 using MessagePack;
 using MessagePack.AspNetCoreMvcFormatter;
@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using System.Buffers;
 using static Xunit.TestContext;
 
 namespace Web.Api.Tests.MsgPack;
@@ -28,8 +27,7 @@ public sealed class MessagePackStreamingController : ControllerBase
 {
 	private static readonly DateTime Timestamp = new(2026, 11, 19, 15, 30, 0, DateTimeKind.Utc);
 
-	public static readonly MessagePackSerializerOptions ExplicitOptions =
-		MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4Block);
+	public static readonly MessagePackSerializerOptions ExplicitOptions = MessagePackSerializerOptions.Default.WithLz4Block();
 
 	[HttpGet("default-options")]
 	public IActionResult GetWithDefaultOptions() => this.StreamMessagePack(GetItems());
@@ -63,17 +61,13 @@ public sealed class MessagePackStreamingTests
 	[Fact]
 	public async Task StreamMessagePack_WithoutExplicitOptions_UsesMvcOutputFormatterOptions()
 	{
-		MessagePackSerializerOptions mvcOptions = MsgPackSerializerConfig.DateTimesAsStrings
-			.WithCompression(MessagePackCompression.Lz4BlockArray);
+		MessagePackSerializerOptions mvcOptions = MsgPackSerializerConfig.DateTimesAsStrings.WithLz4BlockArray();
 		await using WebApplication app = await CreateApp(mvcOptions);
 
 		using HttpClient client = app.GetTestClient();
 		byte[] response = await GetMessagePackAsync(client, "default-options");
 
-		MessagePackStreamingItem item = MessagePackSerializer.Deserialize<MessagePackStreamingItem>(
-			response,
-			mvcOptions,
-			Current.CancellationToken);
+		MessagePackStreamingItem item = MessagePackSerializer.Deserialize<MessagePackStreamingItem>(response, mvcOptions);
 		item.Timestamp.ShouldBe(new DateTime(2026, 11, 19, 15, 30, 0, DateTimeKind.Utc));
 		item.TimestampOffset.ShouldBe(new DateTimeOffset(2026, 11, 19, 15, 30, 0, TimeSpan.Zero));
 	}
@@ -81,18 +75,17 @@ public sealed class MessagePackStreamingTests
 	[Fact]
 	public async Task StreamMessagePack_WithMultipleItems_UsesMvcOptionsForEveryItem()
 	{
-		MessagePackSerializerOptions mvcOptions = MsgPackSerializerConfig.DateTimesAsStrings
-			.WithCompression(MessagePackCompression.Lz4BlockArray);
+		MessagePackSerializerOptions mvcOptions = MsgPackSerializerConfig.DateTimesAsStrings.WithLz4BlockArray();
 		await using WebApplication app = await CreateApp(mvcOptions);
 
 		using HttpClient client = app.GetTestClient();
 		byte[] response = await GetMessagePackAsync(client, "multiple-default-options");
-		using MessagePackStreamReader reader = new(new MemoryStream(response));
+		using MemoryStream stream = new(response);
 		List<MessagePackStreamingItem> items = [];
 
-		while (await reader.ReadAsync(Current.CancellationToken) is ReadOnlySequence<byte> data)
+		await foreach (MessagePackStreamingItem item in MessagePackSerializer.DeserializeMessagesAsync<MessagePackStreamingItem>(stream, mvcOptions, Current.CancellationToken))
 		{
-			items.Add(MessagePackSerializer.Deserialize<MessagePackStreamingItem>(data, mvcOptions, Current.CancellationToken));
+			items.Add(item);
 		}
 
 		items.Count.ShouldBe(2);
@@ -103,17 +96,13 @@ public sealed class MessagePackStreamingTests
 	[Fact]
 	public async Task StreamMessagePack_WithExplicitOptions_UsesExplicitOptionsInsteadOfMvcOutputFormatterOptions()
 	{
-		MessagePackSerializerOptions mvcOptions = MsgPackSerializerConfig.DateTimesAsStrings
-			.WithCompression(MessagePackCompression.Lz4BlockArray);
+		MessagePackSerializerOptions mvcOptions = MsgPackSerializerConfig.DateTimesAsStrings.WithLz4BlockArray();
 		await using WebApplication app = await CreateApp(mvcOptions);
 
 		using HttpClient client = app.GetTestClient();
 		byte[] response = await GetMessagePackAsync(client, "explicit-options");
 
-		MessagePackStreamingItem item = MessagePackSerializer.Deserialize<MessagePackStreamingItem>(
-			response,
-			MessagePackStreamingController.ExplicitOptions,
-			Current.CancellationToken);
+		MessagePackStreamingItem item = MessagePackSerializer.Deserialize<MessagePackStreamingItem>(response, MessagePackStreamingController.ExplicitOptions);
 		item.Timestamp.ShouldBe(new DateTime(2026, 11, 19, 15, 30, 0, DateTimeKind.Utc));
 	}
 
@@ -125,10 +114,7 @@ public sealed class MessagePackStreamingTests
 		using HttpClient client = app.GetTestClient();
 		byte[] response = await GetMessagePackAsync(client, "standard-options");
 
-		MessagePackStreamingItem item = MessagePackSerializer.Deserialize<MessagePackStreamingItem>(
-			response,
-			MessagePackSerializerOptions.Standard,
-			Current.CancellationToken);
+		MessagePackStreamingItem item = MessagePackSerializer.Deserialize<MessagePackStreamingItem>(response, MessagePackSerializerOptions.Default);
 		item.Timestamp.ShouldBe(new DateTime(2026, 11, 19, 15, 30, 0, DateTimeKind.Utc));
 	}
 
@@ -149,9 +135,7 @@ public sealed class MessagePackStreamingTests
 		IMvcBuilder mvcBuilder = builder.Services.AddControllers();
 		if (mvcOptions is not null)
 		{
-			mvcBuilder.AddMvcOptions(options => options.OutputFormatters.Insert(
-				0,
-				new MessagePackOutputFormatter(mvcOptions)));
+			mvcBuilder.AddMvcOptions(options => options.OutputFormatters.Insert(0, new MessagePackOutputFormatter(mvcOptions)));
 		}
 
 		WebApplication app = builder.Build();

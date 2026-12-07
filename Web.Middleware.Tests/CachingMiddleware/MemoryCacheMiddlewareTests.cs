@@ -1217,7 +1217,7 @@ public sealed class MemoryCacheMiddlewareTests
 		// Arrange
 		CacheOptions optionsWithHeaders = new()
 		{
-			HeadersToCache = System.Collections.Immutable.ImmutableHashSet.CreateRange(StringComparer.OrdinalIgnoreCase, ["Content-Type", "Cache-Control", "ETag"])
+			HeadersToCache = ImmutableHashSet.CreateRange(StringComparer.OrdinalIgnoreCase, ["Content-Type", "Cache-Control", "ETag"])
 		};
 
 		Dictionary<string, StringValues> queryDict = new() { { optionsWithHeaders.UseCacheQueryParam, "true" } };
@@ -1372,21 +1372,6 @@ public sealed class MemoryCacheMiddlewareTests
 
 public sealed class MemoryCacheMiddlewareBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	private static DefaultHttpContext CreateContext(string path, string useCacheQueryParam)
 	{
 		DefaultHttpContext context = new();

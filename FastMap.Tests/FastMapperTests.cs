@@ -1125,20 +1125,6 @@ public sealed class FastMapperTests
 
 public sealed class FastMapperBehaviorTests
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	public sealed class NestedSource
 	{
 		public NestedValueSource? Nested { get; set; }
@@ -1249,14 +1235,14 @@ public sealed class FastMapperBehaviorTests
 		}
 	}
 
-	public struct DictionaryStruct<TKey, TValue>(Dictionary<TKey, TValue> values) : IDictionary<TKey, TValue>, IDictionary
+	public readonly struct DictionaryStruct<TKey, TValue>(Dictionary<TKey, TValue> values) : IDictionary<TKey, TValue>, IDictionary
 		where TKey : notnull
 	{
 		private readonly Dictionary<TKey, TValue> values = values;
 
-		public TValue this[TKey key]
+		public readonly TValue this[TKey key]
 		{
-			readonly get => values[key];
+			get => values[key];
 			set => values[key] = value;
 		}
 
@@ -1265,21 +1251,21 @@ public sealed class FastMapperBehaviorTests
 		public readonly int Count => values.Count;
 		public readonly bool IsReadOnly => false;
 
-		public void Add(TKey key, TValue value) => values.Add(key, value);
+		public readonly void Add(TKey key, TValue value) => values.Add(key, value);
 		public readonly bool ContainsKey(TKey key) => values.ContainsKey(key);
-		public bool Remove(TKey key) => values.Remove(key);
+		public readonly bool Remove(TKey key) => values.Remove(key);
 		public readonly bool TryGetValue(TKey key, out TValue value) => values.TryGetValue(key, out value!);
-		public void Add(KeyValuePair<TKey, TValue> item) => ((ICollection<KeyValuePair<TKey, TValue>>)values).Add(item);
-		public void Clear() => values.Clear();
+		public readonly void Add(KeyValuePair<TKey, TValue> item) => ((ICollection<KeyValuePair<TKey, TValue>>)values).Add(item);
+		public readonly void Clear() => values.Clear();
 		public readonly bool Contains(KeyValuePair<TKey, TValue> item) => ((ICollection<KeyValuePair<TKey, TValue>>)values).Contains(item);
 		public readonly void CopyTo(KeyValuePair<TKey, TValue>[] array, int arrayIndex) => ((ICollection<KeyValuePair<TKey, TValue>>)values).CopyTo(array, arrayIndex);
-		public bool Remove(KeyValuePair<TKey, TValue> item) => ((ICollection<KeyValuePair<TKey, TValue>>)values).Remove(item);
+		public readonly bool Remove(KeyValuePair<TKey, TValue> item) => ((ICollection<KeyValuePair<TKey, TValue>>)values).Remove(item);
 		public readonly IEnumerator<KeyValuePair<TKey, TValue>> GetEnumerator() => values.GetEnumerator();
 		readonly IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-		object? IDictionary.this[object key]
+		readonly object? IDictionary.this[object key]
 		{
-			readonly get => ((IDictionary)values)[key];
+			get => ((IDictionary)values)[key];
 			set => ((IDictionary)values)[key] = value;
 		}
 
@@ -1290,9 +1276,9 @@ public sealed class FastMapperBehaviorTests
 		readonly object ICollection.SyncRoot => ((ICollection)values).SyncRoot;
 
 		readonly bool IDictionary.Contains(object key) => ((IDictionary)values).Contains(key);
-		void IDictionary.Add(object key, object? value) => ((IDictionary)values).Add(key, value);
+		readonly void IDictionary.Add(object key, object? value) => ((IDictionary)values).Add(key, value);
 		readonly IDictionaryEnumerator IDictionary.GetEnumerator() => ((IDictionary)values).GetEnumerator();
-		void IDictionary.Remove(object key) => ((IDictionary)values).Remove(key);
+		readonly void IDictionary.Remove(object key) => ((IDictionary)values).Remove(key);
 		readonly void ICollection.CopyTo(Array array, int index) => ((ICollection)values).CopyTo(array, index);
 	}
 
@@ -1303,9 +1289,7 @@ public sealed class FastMapperBehaviorTests
 	{
 		NestedSource source = new()
 		{
-			Nested = includeNested
-				? new NestedValueSource { Name = "value", Number = 42 }
-				: null
+			Nested = includeNested ? new NestedValueSource { Name = "value", Number = 42 } : null
 		};
 
 		NestedDestination result = source.FastMap<NestedSource, NestedDestination>();
@@ -1329,9 +1313,7 @@ public sealed class FastMapperBehaviorTests
 	{
 		CollectionPropertySource source = new()
 		{
-			Items = includeItems
-				? [new() { Value = 7 }, new() { Value = 9 }]
-				: null
+			Items = includeItems ? [new() { Value = 7 }, new() { Value = 9 }] : null
 		};
 
 		CollectionPropertyDestination result = source.FastMap<CollectionPropertySource, CollectionPropertyDestination>();
@@ -1354,9 +1336,7 @@ public sealed class FastMapperBehaviorTests
 	{
 		DictionaryPropertySource source = new()
 		{
-			Values = includeValues
-				? new() { ["first"] = new() { Value = 11 } }
-				: null
+			Values = includeValues ? new() { ["first"] = new() { Value = 11 } } : null
 		};
 
 		DictionaryPropertyDestination result = source.FastMap<DictionaryPropertySource, DictionaryPropertyDestination>();
@@ -1400,8 +1380,7 @@ public sealed class FastMapperBehaviorTests
 	{
 		CollectionValueSource[] source = [new() { Value = 2 }, new() { Value = 6 }];
 
-		ICollection<CollectionValueDestination> result =
-			source.FastMap<CollectionValueSource[], ICollection<CollectionValueDestination>>();
+		ICollection<CollectionValueDestination> result = source.FastMap<CollectionValueSource[], ICollection<CollectionValueDestination>>();
 
 		result.ShouldBeOfType<List<CollectionValueDestination>>();
 		result.Select(x => x.Value).ShouldBe([2, 6]);
@@ -1437,11 +1416,9 @@ public sealed class FastMapperBehaviorTests
 			Values = new(2, 5, 11)
 		};
 
-		Exception exception = Should.Throw<TypeInitializationException>(
-			() => source.FastMap<ValueCollectionPropertySource, ValueCollectionPropertyDestination>());
+		Exception exception = Should.Throw<TypeInitializationException>(source.FastMap<ValueCollectionPropertySource, ValueCollectionPropertyDestination>);
 
-		exception.InnerException.ShouldBeOfType<ArgumentException>()
-			.ParamName.ShouldBe("arguments[0]");
+		exception.InnerException.ShouldBeOfType<ArgumentException>().ParamName.ShouldBe("arguments[0]");
 	}
 
 	[Fact]
@@ -1453,8 +1430,7 @@ public sealed class FastMapperBehaviorTests
 			["b"] = new() { Value = 23 }
 		};
 
-		Dictionary<string, StructDestination> result =
-			source.FastMap<SortedDictionary<string, StructSource>, Dictionary<string, StructDestination>>();
+		Dictionary<string, StructDestination> result = source.FastMap<SortedDictionary<string, StructSource>, Dictionary<string, StructDestination>>();
 
 		result.Count.ShouldBe(2);
 		result["a"].Value.ShouldBe(17);
@@ -1469,8 +1445,7 @@ public sealed class FastMapperBehaviorTests
 			["key"] = new() { Value = 31 }
 		};
 
-		Dictionary<string, StructDestination> result =
-			source.FastMap<Dictionary<string, StructSource>, Dictionary<string, StructDestination>>();
+		Dictionary<string, StructDestination> result = source.FastMap<Dictionary<string, StructSource>, Dictionary<string, StructDestination>>();
 
 		result["key"].Value.ShouldBe(31);
 	}
@@ -1486,8 +1461,7 @@ public sealed class FastMapperBehaviorTests
 			})
 		};
 
-		ValueDictionaryPropertyDestination result =
-			source.FastMap<ValueDictionaryPropertySource, ValueDictionaryPropertyDestination>();
+		ValueDictionaryPropertyDestination result = source.FastMap<ValueDictionaryPropertySource, ValueDictionaryPropertyDestination>();
 
 		result.Values.ShouldHaveSingleItem();
 		result.Values["key"].Value.ShouldBe(31);
