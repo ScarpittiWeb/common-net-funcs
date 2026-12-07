@@ -35,10 +35,10 @@ public sealed class DateTimeAsStringFormatter
 {
 	public static readonly DateTimeAsStringFormatter Instance = new();
 
-	public void Serialize(ref MessagePackWriter writer, DateTime value, MessagePackSerializerOptions options)
+	public static void Serialize(ref MessagePackWriter writer, DateTime value, MessagePackSerializerOptions options)
 		=> writer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
 
-	public DateTime Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public static DateTime Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
 		=> reader.Deserialize<DateTime>(MsgPackSerializerConfig.DateTimesAsStrings);
 }
 
@@ -74,10 +74,10 @@ public sealed class TimeSpanAsStringFormatter
 {
 	public static readonly TimeSpanAsStringFormatter Instance = new();
 
-	public void Serialize(ref MessagePackWriter writer, TimeSpan value, MessagePackSerializerOptions options)
+	public static void Serialize(ref MessagePackWriter writer, TimeSpan value, MessagePackSerializerOptions options)
 		=> writer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
 
-	public TimeSpan Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public static TimeSpan Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
 		=> reader.Deserialize<TimeSpan>(MsgPackSerializerConfig.DateTimesAsStrings);
 }
 
@@ -104,10 +104,10 @@ public sealed class DateTimeOffsetAsStringFormatter
 {
 	public static readonly DateTimeOffsetAsStringFormatter Instance = new();
 
-	public void Serialize(ref MessagePackWriter writer, DateTimeOffset value, MessagePackSerializerOptions options)
+	public static void Serialize(ref MessagePackWriter writer, DateTimeOffset value, MessagePackSerializerOptions options)
 		=> writer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
 
-	public DateTimeOffset Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public static DateTimeOffset Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
 		=> reader.Deserialize<DateTimeOffset>(MsgPackSerializerConfig.DateTimesAsStrings);
 }
 
@@ -133,10 +133,10 @@ public sealed class DateOnlyAsStringFormatter
 	public static readonly DateOnlyAsStringFormatter Instance = new();
 	private DateOnlyAsStringFormatter() { }
 
-	public void Serialize(ref MessagePackWriter writer, DateOnly value, MessagePackSerializerOptions options)
+	public static void Serialize(ref MessagePackWriter writer, DateOnly value, MessagePackSerializerOptions options)
 		=> writer.Serialize(value, MsgPackSerializerConfig.DateTimesAsStrings);
 
-	public DateOnly Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
+	public static DateOnly Deserialize(ref MessagePackReader reader, MessagePackSerializerOptions options)
 		=> reader.Deserialize<DateOnly>(MsgPackSerializerConfig.DateTimesAsStrings);
 }
 
@@ -370,9 +370,9 @@ public sealed partial class DateOnlyAsStringFormatter<TWriteBuffer, TReadBuffer>
 	private static FormatException CreateFormatException() => new("The string was not recognized as a valid DateOnly.");
 }
 
-public sealed partial class DateTimeStringResolver : MessagePackFormatterFactory
+public sealed partial class DateTimeFormatterFactory : MessagePackFormatterFactory
 {
-	public static readonly DateTimeStringResolver Instance = new();
+	public static readonly DateTimeFormatterFactory Instance = new();
 
 	public override object? CreateFormatter<TWriteBuffer, TReadBuffer>(Type type)
 	{
@@ -398,10 +398,7 @@ public sealed partial class DateTimeStringResolver : MessagePackFormatterFactory
 
 public static class MsgPackSerializerConfig
 {
-	public static readonly MessagePackSerializerOptions DateTimesAsStrings = new(
-		MessagePackFormatterFactory.Combine(
-			DateTimeStringResolver.Instance,
-			MessagePackFormatterFactory.Default));
+	public static readonly MessagePackSerializerOptions DateTimesAsStrings = new(MessagePackFormatterFactory.Combine(DateTimeFormatterFactory.Instance, MessagePackFormatterFactory.Default));
 }
 
 #pragma warning restore MsgPack104
