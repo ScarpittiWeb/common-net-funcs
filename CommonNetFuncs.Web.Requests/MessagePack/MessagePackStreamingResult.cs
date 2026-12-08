@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
 using Microsoft.Net.Http.Headers;
 using System.Buffers;
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text.Json;
 
@@ -60,7 +62,7 @@ public class MessagePackStreamingResult<T>(
 		CancellationToken cancellationToken = httpContext.RequestAborted;
 
 		// Content negotiation: determine format from Accept header
-		string acceptHeader = request.Headers[HeaderNames.Accept].ToString() ?? string.Empty;
+		StringValues acceptHeader = request.Headers[HeaderNames.Accept];
 		StreamingFormat format = DetermineFormat(acceptHeader);
 
 		if (format == StreamingFormat.Unsupported)
@@ -120,23 +122,32 @@ public class MessagePackStreamingResult<T>(
 		}
 	}
 
-	private static StreamingFormat DetermineFormat(string acceptHeader)
+	private static StreamingFormat DetermineFormat(StringValues acceptHeader)
 	{
-		if (string.IsNullOrWhiteSpace(acceptHeader))
+		bool hasHeader = false;
+		bool acceptsJson = false;
+		for (int i = 0; i < acceptHeader.Count; i++)
 		{
-			return StreamingFormat.Json; // Default to JSON when no Accept header
+			string? value = acceptHeader[i];
+			if (string.IsNullOrWhiteSpace(value))
+			{
+				continue;
+			}
+
+			hasHeader = true;
+			if (value.Contains("application/x-msgpack", StringComparison.OrdinalIgnoreCase) ||
+				value.Contains("application/msgpack", StringComparison.OrdinalIgnoreCase))
+			{
+				return StreamingFormat.MessagePack;
+			}
+
+			acceptsJson |= value.Contains("application/json", StringComparison.OrdinalIgnoreCase) ||
+				value.Contains("application/x-ndjson", StringComparison.OrdinalIgnoreCase) ||
+				value.Contains("*/*", StringComparison.OrdinalIgnoreCase) ||
+				value.Contains("application/*", StringComparison.OrdinalIgnoreCase);
 		}
 
-		string normalized = acceptHeader.ToLowerInvariant();
-
-		// Check for MessagePack
-		if (normalized.Contains("application/x-msgpack") || normalized.Contains("application/msgpack"))
-		{
-			return StreamingFormat.MessagePack;
-		}
-
-		// Check for JSON (including wildcard)
-		if (normalized.Contains("application/json") || normalized.Contains("application/x-ndjson") || normalized.Contains("*/*") || normalized.Contains("application/*"))
+		if (!hasHeader || acceptsJson)
 		{
 			return StreamingFormat.Json;
 		}
@@ -161,11 +172,7 @@ public class MessagePackStreamingResult<T>(
 			return null;
 		}
 
-		// The formatter's options are reused directly because invoking OutputFormatter.WriteAsync after the response starts retries header negotiation for every item.
-		FieldInfo? optionsField = formatter.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-			.FirstOrDefault(field => field.FieldType == typeof(MessagePackSerializerOptions));
-
-		return optionsField?.GetValue(formatter) as MessagePackSerializerOptions;
+		return MessagePackStreamingFormatterOptions.Get(formatter);
 	}
 
 	private static async Task WriteMessagePackItemAsync(HttpResponse response, ArrayBufferWriter<byte> bufferWriter, T item,
@@ -194,5 +201,24 @@ public class MessagePackStreamingResult<T>(
 		Json,
 		MessagePack,
 		Unsupported
+	}
+}
+
+internal static class MessagePackStreamingFormatterOptions
+{
+	private static readonly ConcurrentDictionary<Type, FormatterOptionsAccessor> Accessors = new();
+
+	internal static MessagePackSerializerOptions? Get(IOutputFormatter formatter)
+	{
+		FormatterOptionsAccessor accessor = Accessors.GetOrAdd(formatter.GetType(),
+			static type => new FormatterOptionsAccessor(type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+				.FirstOrDefault(field => field.FieldType == typeof(MessagePackSerializerOptions))));
+
+		return accessor.Field?.GetValue(formatter) as MessagePackSerializerOptions;
+	}
+
+	private sealed class FormatterOptionsAccessor(FieldInfo? field)
+	{
+		internal FieldInfo? Field { get; } = field;
 	}
 }

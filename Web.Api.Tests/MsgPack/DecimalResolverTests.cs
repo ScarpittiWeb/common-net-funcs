@@ -20,6 +20,7 @@ public sealed class FlexibleDecimalFormatterTests
 	[InlineData("1.23")]
 	[InlineData("-9999999999999999999999999999")]
 	[InlineData("79228162514264337593543950335")] // decimal.MaxValue
+	[InlineData("-79228162514264337593543950335")] // decimal.MinValue
 	public void Serialize_WritesStringRepresentation(string valueStr)
 	{
 		decimal value = decimal.Parse(valueStr, CultureInfo.InvariantCulture);

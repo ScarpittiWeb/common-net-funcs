@@ -126,6 +126,15 @@ public sealed class DateTimeAsStringFormatterTests
 		raw.ShouldContain("T");
 	}
 
+	[Fact]
+	public void RoundTrip_MaxValueUtcDateTime()
+	{
+		DateTime original = DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc);
+		byte[] bytes = MessagePackSerializer.Serialize(original, Options);
+
+		MessagePackSerializer.Deserialize<DateTime>(bytes, Options).ShouldBe(original);
+	}
+
 	// -----------------------------------------------------------------------
 	// Deserialize
 	// -----------------------------------------------------------------------
@@ -201,6 +210,14 @@ public sealed class TimeSpanAsStringFormatterTests
 		byte[] bytes = MessagePackSerializer.Serialize(value, Options);
 		string raw = MessagePackSerializer.Deserialize<string>(bytes, MessagePackSerializerOptions.Default);
 		raw.ShouldBe("-01:00:00");
+	}
+
+	[Fact]
+	public void RoundTrip_MinValue()
+	{
+		byte[] bytes = MessagePackSerializer.Serialize(TimeSpan.MinValue, Options);
+
+		MessagePackSerializer.Deserialize<TimeSpan>(bytes, Options).ShouldBe(TimeSpan.MinValue);
 	}
 
 	[Fact]
@@ -414,6 +431,14 @@ public sealed class DateTimeOffsetAsStringFormatterTests
 		byte[] bytes = MessagePackSerializer.Serialize(original, Options);
 		DateTimeOffset result = MessagePackSerializer.Deserialize<DateTimeOffset>(bytes, Options);
 		result.ShouldBe(original);
+	}
+
+	[Fact]
+	public void RoundTrip_MaxValue_PreservesValue()
+	{
+		byte[] bytes = MessagePackSerializer.Serialize(DateTimeOffset.MaxValue, Options);
+
+		MessagePackSerializer.Deserialize<DateTimeOffset>(bytes, Options).ShouldBe(DateTimeOffset.MaxValue);
 	}
 
 	[Fact]

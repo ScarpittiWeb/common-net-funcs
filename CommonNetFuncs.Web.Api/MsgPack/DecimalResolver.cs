@@ -25,7 +25,16 @@ public sealed partial class DecimalFormatter<TWriteBuffer, TReadBuffer> : IMessa
 {
 	public void Initialize(MessagePackFormatterResolver resolver) { }
 
-	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, decimal value) => buffer.WriteString(value.ToString(CultureInfo.InvariantCulture));
+	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, decimal value)
+	{
+		Span<byte> utf8 = stackalloc byte[31];
+		if (!value.TryFormat(utf8, out int written, provider: CultureInfo.InvariantCulture))
+		{
+			throw new InvalidOperationException("The formatted decimal did not fit in the buffer.");
+		}
+
+		buffer.WriteString(utf8[..written]);
+	}
 
 	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref decimal value)
 	{
@@ -45,7 +54,16 @@ public sealed partial class DecimalFormatter<TWriteBuffer, TReadBuffer> : IMessa
 	}
 
 	// .NET 11 made (decimal)double exact (2.71 -> 2.7099999999999999644728632120m); parse the shortest round-trip text instead to match what the client sent.
-	internal static decimal DoubleToDecimal(double value) => decimal.Parse(value.ToString("R", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
+	internal static decimal DoubleToDecimal(double value)
+	{
+		Span<char> text = stackalloc char[32];
+		if (!value.TryFormat(text, out int written, "R", CultureInfo.InvariantCulture))
+		{
+			throw new InvalidOperationException("The formatted double did not fit in the buffer.");
+		}
+
+		return decimal.Parse(text[..written], NumberStyles.Float, CultureInfo.InvariantCulture);
+	}
 }
 
 public sealed class NullableDecimalFormatter
@@ -78,7 +96,13 @@ public sealed partial class NullableDecimalFormatter<TWriteBuffer, TReadBuffer> 
 			return;
 		}
 
-		buffer.WriteString(value.Value.ToString(CultureInfo.InvariantCulture));
+		Span<byte> utf8 = stackalloc byte[31];
+		if (!value.Value.TryFormat(utf8, out int written, provider: CultureInfo.InvariantCulture))
+		{
+			throw new InvalidOperationException("The formatted decimal did not fit in the buffer.");
+		}
+
+		buffer.WriteString(utf8[..written]);
 	}
 
 	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref decimal? value)
