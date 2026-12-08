@@ -61,7 +61,13 @@ public sealed partial class DateTimeAsStringFormatter<TWriteBuffer, TReadBuffer>
 		{
 			value = DateTime.SpecifyKind(value, DateTimeKind.Utc);
 		}
-		buffer.WriteString(value.ToString("O")); // ISO 8601 round-trip format, e.g. 2026-04-14T12:00:00.0000000Z
+		Span<byte> utf8 = stackalloc byte[33];
+		if (!value.TryFormat(utf8, out int written, "O", CultureInfo.InvariantCulture))
+		{
+			throw new InvalidOperationException("The formatted DateTime did not fit in the buffer.");
+		}
+
+		buffer.WriteString(utf8[..written]);
 	}
 
 	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref DateTime value)
@@ -91,7 +97,13 @@ public sealed partial class TimeSpanAsStringFormatter<TWriteBuffer, TReadBuffer>
 
 	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, TimeSpan value)
 	{
-		buffer.WriteString(value.ToString("c", CultureInfo.InvariantCulture)); // Constant ("c") format, e.g. "01:30:00" for 1 hour 30 minutes
+		Span<byte> utf8 = stackalloc byte[26];
+		if (!value.TryFormat(utf8, out int written, "c", CultureInfo.InvariantCulture))
+		{
+			throw new InvalidOperationException("The formatted TimeSpan did not fit in the buffer.");
+		}
+
+		buffer.WriteString(utf8[..written]);
 	}
 
 	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref TimeSpan value)
@@ -122,7 +134,15 @@ public sealed partial class DateTimeOffsetAsStringFormatter<TWriteBuffer, TReadB
 	public void Initialize(MessagePackFormatterResolver resolver) { }
 
 	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, DateTimeOffset value)
-		=> buffer.WriteString(value.ToString("O", CultureInfo.InvariantCulture));
+	{
+		Span<byte> utf8 = stackalloc byte[33];
+		if (!value.TryFormat(utf8, out int written, "O", CultureInfo.InvariantCulture))
+		{
+			throw new InvalidOperationException("The formatted DateTimeOffset did not fit in the buffer.");
+		}
+
+		buffer.WriteString(utf8[..written]);
+	}
 
 	public void Deserialize(ref TReadBuffer buffer, ref DeserializeState state, ref DateTimeOffset value)
 		=> value = DateTimeOffset.Parse(buffer.ReadString()!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
@@ -146,7 +166,13 @@ public sealed partial class DateOnlyAsStringFormatter<TWriteBuffer, TReadBuffer>
 
 	public void Serialize(ref TWriteBuffer buffer, ref SerializeState state, DateOnly value)
 	{
-		buffer.WriteString(value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+		Span<byte> utf8 = stackalloc byte[10];
+		if (!value.TryFormat(utf8, out int written, "yyyy-MM-dd", CultureInfo.InvariantCulture))
+		{
+			throw new InvalidOperationException("The formatted DateOnly did not fit in the buffer.");
+		}
+
+		buffer.WriteString(utf8[..written]);
 	}
 
 	// Longest realistic input is a JS Date.toString() value (~80 chars); anything longer is rejected up front.

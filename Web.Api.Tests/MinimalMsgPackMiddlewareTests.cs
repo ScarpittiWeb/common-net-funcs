@@ -14,6 +14,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using static Xunit.TestContext;
 
 namespace Web.Api.Tests;
@@ -136,6 +137,32 @@ public sealed class MsgPackRequestMiddlewareTests
 
 		capturedContentType.ShouldContain(JsonMimeType);
 		capturedBody.ShouldContain("msgpack");
+	}
+
+	[Fact]
+	public async Task InvokeAsync_LargeMsgPackBody_UsesJsonConversionWithoutTruncation()
+	{
+		string capturedBody = string.Empty;
+		(HttpClient client, WebApplication app) = await CreateMiddlewareApp(async ctx =>
+		{
+			using StreamReader reader = new(ctx.Request.Body, Encoding.UTF8);
+			capturedBody = await reader.ReadToEndAsync(Current.CancellationToken);
+			ctx.Response.StatusCode = 200;
+			await ctx.Response.CompleteAsync();
+		});
+		await using WebApplication _ = app;
+
+		string expected = new('x', 100_000);
+		byte[] msgPackBytes = MessagePackSerializer.Serialize(expected);
+		using HttpRequestMessage request = new(HttpMethod.Post, "/");
+		ByteArrayContent content = new(msgPackBytes);
+		content.Headers.ContentType = new MediaTypeHeaderValue(MsgPackMimeType);
+		request.Content = content;
+
+		using HttpResponseMessage response = await client.SendAsync(request, Current.CancellationToken);
+
+		response.StatusCode.ShouldBe(HttpStatusCode.OK);
+		capturedBody.ShouldBe(JsonSerializer.Serialize(expected));
 	}
 
 	[Fact]

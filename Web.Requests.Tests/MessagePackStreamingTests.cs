@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
 using Newtonsoft.Json.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -744,6 +745,7 @@ public sealed class MessagePackStreamingTests
 	[Theory]
 	[InlineData("application/x-msgpack")]
 	[InlineData("application/msgpack")]
+	[InlineData("Application/X-MsgPack")]
 	public async Task MessagePackStreamingResult_MessagePackAcceptHeaders_ReturnsMessagePack(string acceptHeader)
 	{
 		// Arrange
@@ -756,6 +758,20 @@ public sealed class MessagePackStreamingTests
 		await result.ExecuteResultAsync(actionContext);
 
 		// Assert
+		actionContext.HttpContext.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+		actionContext.HttpContext.Response.ContentType.ShouldBe("application/x-msgpack");
+	}
+
+	[Fact]
+	public async Task MessagePackStreamingResult_MultipleAcceptHeaders_PrefersMessagePack()
+	{
+		List<TestModel> testData = [new TestModel { Id = 1, Name = "Test1" }];
+		MessagePackStreamingResult<TestModel> result = new(testData.ToAsyncEnumerable());
+		ActionContext actionContext = CreateActionContext(Current.CancellationToken);
+		actionContext.HttpContext.Request.Headers.Accept = new StringValues(["application/json", "application/x-msgpack;q=0.9"]);
+
+		await result.ExecuteResultAsync(actionContext);
+
 		actionContext.HttpContext.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
 		actionContext.HttpContext.Response.ContentType.ShouldBe("application/x-msgpack");
 	}

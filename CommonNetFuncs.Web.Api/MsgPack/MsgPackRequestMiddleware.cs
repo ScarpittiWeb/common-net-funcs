@@ -11,6 +11,7 @@ namespace CommonNetFuncs.Web.Api.MsgPack;
 public sealed class MsgPackRequestMiddleware(RequestDelegate next, MessagePackSerializerOptions? options = null)
 {
 	private const string MsgPackMime = "application/x-msgpack";
+	private const int DirectDeserializeThreshold = 90_000;
 	private readonly MessagePackSerializerOptions options = options ?? MessagePackSerializerOptions.Default;
 
 	public Task InvokeAsync(HttpContext context)
@@ -27,21 +28,28 @@ public sealed class MsgPackRequestMiddleware(RequestDelegate next, MessagePackSe
 
 	private static async Task TransformRequestBodyAsync(HttpContext context, MessagePackSerializerOptions options)
 	{
-		// Pre-size with the declared Content-Length to avoid internal resizing.
-		// Plain `using` is correct: MemoryStream does not override DisposeAsync(), so
-		// `await using` would create a needless async state-machine transition.
-		using MemoryStream ms = new((int)(context.Request.ContentLength ?? 4096));
-		await context.Request.Body.CopyToAsync(ms, context.RequestAborted).ConfigureAwait(false);
-
-		int written = (int)ms.Length;
-		if (written == 0)
+		object? value;
+		if (context.Request.ContentLength >= DirectDeserializeThreshold)
 		{
-			return;
+			value = await MessagePackSerializer.DeserializeAsync<object>(context.Request.BodyReader, options, context.RequestAborted).ConfigureAwait(false);
 		}
+		else
+		{
+			// Pre-size small requests to avoid internal resizing. Direct PipeReader
+			// deserialization has more setup overhead until the payload is large.
+			using MemoryStream ms = new((int)(context.Request.ContentLength ?? 4096));
+			await context.Request.Body.CopyToAsync(ms, context.RequestAborted).ConfigureAwait(false);
 
-		// Deserialize through the configured options so whole-message processors such as LZ4
-		// are applied before the untyped MessagePack value is converted to JSON.
-		object? value = MessagePackSerializer.Deserialize<object>(ms.GetBuffer().AsSpan(0, written), options);
+			int written = (int)ms.Length;
+			if (written == 0)
+			{
+				return;
+			}
+
+			// Deserialize through the configured options so whole-message processors such as LZ4
+			// are applied before the untyped MessagePack value is converted to JSON.
+			value = MessagePackSerializer.Deserialize<object>(ms.GetBuffer().AsSpan(0, written), options);
+		}
 		byte[] jsonBytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(value);
 
 		context.Request.Body = new MemoryStream(jsonBytes, writable: false);
