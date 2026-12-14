@@ -4,6 +4,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
+using System.Reflection;
 using static Xunit.TestContext;
 
 namespace EFCore.Tests;
@@ -11,6 +12,26 @@ namespace EFCore.Tests;
 public sealed partial class BaseDbContextActionsTests
 {
 	#region Create Tests
+
+	[Fact]
+	public void ConflictAwareCreateMethods_AreAbstractOnInterfaceAndImplementedPublicly()
+	{
+		Type interfaceType = typeof(IBaseDbContextActions<TestEntity, TestDbContext>);
+		Type implementationType = typeof(BaseDbContextActions<TestEntity, TestDbContext>);
+		MethodInfo? interfaceCreate = interfaceType.GetMethod(nameof(IBaseDbContextActions<,>.Create), [typeof(TestEntity), typeof(ECreateConflictBehavior), typeof(bool)]);
+		MethodInfo? interfaceCreateMany = interfaceType.GetMethod(nameof(IBaseDbContextActions<,>.CreateMany), [typeof(IEnumerable<TestEntity>), typeof(ECreateConflictBehavior), typeof(bool)]);
+		MethodInfo? implementationCreate = implementationType.GetMethod(nameof(BaseDbContextActions<,>.Create), [typeof(TestEntity), typeof(ECreateConflictBehavior), typeof(bool)]);
+		MethodInfo? implementationCreateMany = implementationType.GetMethod(nameof(BaseDbContextActions<,>.CreateMany), [typeof(IEnumerable<TestEntity>), typeof(ECreateConflictBehavior), typeof(bool)]);
+
+		interfaceCreate.ShouldNotBeNull();
+		interfaceCreate.IsAbstract.ShouldBeTrue();
+		interfaceCreateMany.ShouldNotBeNull();
+		interfaceCreateMany.IsAbstract.ShouldBeTrue();
+		implementationCreate.ShouldNotBeNull();
+		implementationCreate.IsPublic.ShouldBeTrue();
+		implementationCreateMany.ShouldNotBeNull();
+		implementationCreateMany.IsPublic.ShouldBeTrue();
+	}
 
 	[Fact]
 	public async Task Create_WithValidEntity_ShouldAddToDatabase()
@@ -63,6 +84,68 @@ public sealed partial class BaseDbContextActionsTests
 
 		TestEntity? savedEntity = await context.TestEntities.FindAsync(new object?[] { entity.Id }, Current.CancellationToken);
 		savedEntity.ShouldNotBeNull();
+	}
+
+	[Fact]
+	public async Task Create_WithFailConflict_ShouldReturnFalseForDuplicateUniqueKey()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await SeedConflictEntitiesAsync(provider);
+		BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions = CreateConflictActions(provider);
+
+		bool result = await actions.Create(new CreateConflictEntity { Code = "existing", Value = 99 }, ECreateConflictBehavior.Fail);
+
+		result.ShouldBeFalse();
+		await using AsyncServiceScope verificationScope = provider.CreateAsyncScope();
+		CreateConflictDbContext verificationContext = verificationScope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+		(await verificationContext.Entities.SingleAsync(Current.CancellationToken)).Value.ShouldBe(10);
+	}
+
+	[Fact]
+	public async Task Create_WithIgnoreConflict_ShouldKeepExistingEntity()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await SeedConflictEntitiesAsync(provider);
+		BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions = CreateConflictActions(provider);
+
+		bool result = await actions.Create(new CreateConflictEntity { Code = "existing", Value = 99 }, ECreateConflictBehavior.Ignore, removeNavigationProps: true);
+
+		result.ShouldBeTrue();
+		await using AsyncServiceScope verificationScope = provider.CreateAsyncScope();
+		CreateConflictDbContext verificationContext = verificationScope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+		CreateConflictEntity entity = await verificationContext.Entities.SingleAsync(Current.CancellationToken);
+		entity.Value.ShouldBe(10);
+		entity.Code.ShouldBe("existing");
+	}
+
+	[Fact]
+	public async Task Create_ThroughInterfaceWithUpdateConflict_ShouldUpdateExistingEntity()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await SeedConflictEntitiesAsync(provider);
+#pragma warning disable CA1859 // Use concrete types when possible for improved performance
+		IBaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions = CreateConflictActions(provider);
+#pragma warning restore CA1859 // Use concrete types when possible for improved performance
+
+		bool result = await actions.Create(new CreateConflictEntity { Code = "existing", Value = 30 }, ECreateConflictBehavior.Update);
+
+		result.ShouldBeTrue();
+		await using AsyncServiceScope verificationScope = provider.CreateAsyncScope();
+		CreateConflictDbContext verificationContext = verificationScope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+		CreateConflictEntity entity = await verificationContext.Entities.SingleAsync(Current.CancellationToken);
+		entity.Id.ShouldBe(1);
+		entity.Value.ShouldBe(30);
+	}
+
+	[Fact]
+	public async Task Create_WithConflictBehaviorAndNullEntity_ShouldThrow()
+	{
+		BaseDbContextActions<TestEntity, TestDbContext> actions = new(serviceProvider);
+
+		await Should.ThrowAsync<ArgumentNullException>(() => actions.Create(null!, ECreateConflictBehavior.Ignore));
 	}
 
 	[Fact]

@@ -54,7 +54,7 @@ public sealed class GenericEndpoints : ControllerBase
 	/// <param name="removeNavigationProps">Optional: If true, navigation properties and related entities are removed.</param>
 	/// <returns>Ok if successful, otherwise NoContent.</returns>
 	public async Task<ActionResult<IEnumerable<TEntity>>> CreateMany<TEntity, TContext>(IEnumerable<TEntity> models, IBaseDbContextActions<TEntity, TContext> baseAppDbContextActions,
-		 ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false) where TEntity : class?, new() where TContext : DbContext
+		ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false) where TEntity : class?, new() where TContext : DbContext
 	{
 		try
 		{

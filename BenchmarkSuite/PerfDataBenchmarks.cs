@@ -1795,7 +1795,7 @@ internal static class PdKeyBuilders
 
 	private static MemberExpression CreateKeyAccess<TKey>(object? keyValue)
 	{
-		return Expression.Field(Expression.Constant(new StrongBox<TKey>((TKey)keyValue!)), nameof(StrongBox<TKey>.Value));
+		return Expression.Field(Expression.Constant(new StrongBox<TKey>((TKey)keyValue!)), nameof(StrongBox<>.Value));
 	}
 }
 

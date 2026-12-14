@@ -1003,6 +1003,15 @@ public interface IBaseDbContextActions<TEntity, TContext> where TEntity : class?
 	Task Create(TEntity model, bool removeNavigationProps = false);
 
 	/// <summary>
+	/// Creates a record and applies the requested behavior when it conflicts with an existing primary or unique key.
+	/// </summary>
+	/// <param name="model">Record of type <typeparamref name="TEntity"/> to be added.</param>
+	/// <param name="conflictBehavior">Behavior to apply when a matching primary or unique key already exists.</param>
+	/// <param name="removeNavigationProps">Optional: If true, all navigation properties / related entities will be removed from the entity.</param>
+	/// <returns><see langword="true"/> when the operation completes without an error, including when the conflict is ignored.</returns>
+	Task<bool> Create(TEntity model, ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false);
+
+	/// <summary>
 	/// Creates new records in the table corresponding to type <typeparamref name="TEntity"/>.
 	/// </summary>
 	/// <param name="model">Records of type <typeparamref name="TEntity"/> to be added to the table.</param>
@@ -1016,16 +1025,7 @@ public interface IBaseDbContextActions<TEntity, TContext> where TEntity : class?
 	/// <param name="conflictBehavior">Behavior to apply when a matching primary or unique key already exists.</param>
 	/// <param name="removeNavigationProps">Optional: If true, all navigation properties / related entities will be removed from the entities.</param>
 	/// <returns><see langword="true"/> when the operation completes without an error, including when all conflicts are ignored.</returns>
-	async Task<bool> CreateMany(IEnumerable<TEntity> model, ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false)
-	{
-		if (conflictBehavior != ECreateConflictBehavior.Fail)
-		{
-			throw new NotSupportedException($"{GetType().Name} does not implement create conflict behavior {conflictBehavior}.");
-		}
-
-		await CreateMany(model, removeNavigationProps).ConfigureAwait(false);
-		return await SaveChanges().ConfigureAwait(false);
-	}
+	Task<bool> CreateMany(IEnumerable<TEntity> model, ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false);
 
 	/// <summary>
 	/// Delete record in the table corresponding to type <typeparamref name="TEntity"/> matching the object of type <typeparamref name="TEntity"/> passed in.

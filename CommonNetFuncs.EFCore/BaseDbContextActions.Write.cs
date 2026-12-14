@@ -45,6 +45,21 @@ public partial class BaseDbContextActions<TEntity, TContext> : IBaseDbContextAct
 	}
 
 	/// <summary>
+	/// Creates a record and applies the requested behavior when it conflicts with an existing primary or unique key.
+	/// </summary>
+	/// <param name="model">Record of type <typeparamref name="TEntity"/> to be added.</param>
+	/// <param name="conflictBehavior">Behavior to apply when a matching primary or unique key already exists.</param>
+	/// <param name="removeNavigationProps">Optional: If true, navigation properties and related entities are removed.</param>
+	/// <returns><see langword="true"/> when the operation completes without an error, including when the conflict is ignored.</returns>
+	/// <remarks>SaveChangesAsync is called internally to persist the operation.</remarks>
+	/// <exception cref="ArgumentNullException"><paramref name="model"/> is <see langword="null"/>.</exception>
+	public async Task<bool> Create(TEntity model, ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false)
+	{
+		ArgumentNullException.ThrowIfNull(model);
+		return await CreateMany([model], conflictBehavior, removeNavigationProps).ConfigureAwait(false);
+	}
+
+	/// <summary>
 	/// Creates new records in the table corresponding to type <typeparamref name="TEntity"/>.
 	/// </summary>
 	/// <param name="model">Records of type <typeparamref name="TEntity"/> to be added to the table.</param>
@@ -69,15 +84,13 @@ public partial class BaseDbContextActions<TEntity, TContext> : IBaseDbContextAct
 	}
 
 	/// <summary>
-	/// Creates new records and applies the requested behavior when an entity conflicts with an existing primary or unique key.
+	/// Creates records and applies the requested behavior when an entity conflicts with an existing primary or unique key.
 	/// </summary>
 	/// <param name="model">Records of type <typeparamref name="TEntity"/> to be added.</param>
 	/// <param name="conflictBehavior">Behavior to apply when a matching primary or unique key already exists.</param>
-	/// <param name="removeNavigationProps">Optional: If true, navigation properties and related entities are removed from the entities.</param>
+	/// <param name="removeNavigationProps">Optional: If true, navigation properties and related entities are removed.</param>
 	/// <returns><see langword="true"/> when the operation completes without an error, including when all conflicts are ignored.</returns>
-	/// <remarks>
-	/// SaveChangesAsync will be called internally to persist the changes to the database.
-	/// </remarks>
+	/// <remarks>SaveChangesAsync is called internally to persist the operation.</remarks>
 	public async Task<bool> CreateMany(IEnumerable<TEntity> model, ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false)
 	{
 		await using DbContext context = ServiceProvider.GetRequiredService<TContext>();
@@ -140,11 +153,6 @@ public partial class BaseDbContextActions<TEntity, TContext> : IBaseDbContextAct
 			logger.Error(ex, "{ErrorLocation} Error\n\tModels: {Models}", ex.GetLocationOfException(), JsonSerializer.Serialize(model, defaultJsonSerializerOptions));
 		}
 		return false;
-	}
-
-	async Task<bool> IBaseDbContextActions<TEntity, TContext>.CreateMany(IEnumerable<TEntity> model, ECreateConflictBehavior conflictBehavior, bool removeNavigationProps)
-	{
-		return await CreateMany(model, conflictBehavior, removeNavigationProps).ConfigureAwait(false);
 	}
 
 	private static async Task<List<TEntity>> GetCreateConflictsAsync(DbContext context, DbSet<TEntity> table, TEntity entity)
