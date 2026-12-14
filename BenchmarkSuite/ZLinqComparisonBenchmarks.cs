@@ -64,145 +64,145 @@ public class ZLinqComparisonBenchmarks
 	[Benchmark(Baseline = true)]
 	public List<int> Linq_ListInt_Where_ToList()
 	{
-		return intList.Where(x => x % 2 == 0).ToList();
+		return intList.Where(static x => x % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<int> ZLinq_ListInt_Where_ToList()
 	{
-		return intList.AsValueEnumerable().Where(x => x % 2 == 0).ToList();
+		return intList.AsValueEnumerable().Where(static x => x % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<int> Linq_ArrayInt_Where_ToList()
 	{
-		return intArray.Where(x => x % 2 == 0).ToList();
+		return intArray.Where(static x => x % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<int> ZLinq_ArrayInt_Where_ToList()
 	{
-		return intArray.AsValueEnumerable().Where(x => x % 2 == 0).ToList();
+		return intArray.AsValueEnumerable().Where(static x => x % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<string> Linq_ListString_Where_ToList()
 	{
-		return stringList.Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
+		return stringList.Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<string> ZLinq_ListString_Where_ToList()
 	{
-		return stringList.AsValueEnumerable().Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
+		return stringList.AsValueEnumerable().Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<string> Linq_NestedStringLists_Where_ToList()
 	{
-		return nestedStringLists.SelectMany(x => x).Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
+		return nestedStringLists.SelectMany(static x => x).Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<string> ZLinq_NestedStringLists_Where_ToList()
 	{
-		return nestedStringLists.AsValueEnumerable().SelectMany(x => x).Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
+		return nestedStringLists.AsValueEnumerable().SelectMany(static x => x).Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<string> Linq_NestedStringArrays_Where_ToList()
 	{
-		return nestedStringArrays.SelectMany(x => x).Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
+		return nestedStringArrays.SelectMany(static x => x).Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<string> ZLinq_NestedStringArrays_Where_ToList()
 	{
-		return nestedStringArrays.AsValueEnumerable().SelectMany(x => x).Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
+		return nestedStringArrays.AsValueEnumerable().SelectMany(static x => x).Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<int> Linq_NestedIntLists_Where_ToList()
 	{
-		return nestedIntLists.SelectMany(x => x).Where(x => x % 2 == 0).ToList();
+		return nestedIntLists.SelectMany(static x => x).Where(static x => x % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<int> ZLinq_NestedIntLists_Where_ToList()
 	{
-		return nestedIntLists.AsValueEnumerable().SelectMany(x => x).Where(x => x % 2 == 0).ToList();
+		return nestedIntLists.AsValueEnumerable().SelectMany(static x => x).Where(static x => x % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<int> Linq_NestedIntArrays_Where_ToList()
 	{
-		return nestedIntArrays.SelectMany(x => x).Where(x => x % 2 == 0).ToList();
+		return nestedIntArrays.SelectMany(static x => x).Where(static x => x % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<int> ZLinq_NestedIntArrays_Where_ToList()
 	{
-		return nestedIntArrays.AsValueEnumerable().SelectMany(x => x).Where(x => x % 2 == 0).ToList();
+		return nestedIntArrays.AsValueEnumerable().SelectMany(static x => x).Where(static x => x % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<string> Linq_ArrayString_Where_ToList()
 	{
-		return stringArray.Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
+		return stringArray.Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<string> ZLinq_ArrayString_Where_ToList()
 	{
-		return stringArray.AsValueEnumerable().Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
+		return stringArray.AsValueEnumerable().Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<SampleItem> Linq_ListClass_Where_ToList()
 	{
-		return itemList.Where(x => x.Id % 2 == 0).ToList();
+		return itemList.Where(static x => x.Id % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<SampleItem> ZLinq_ListClass_Where_ToList()
 	{
-		return itemList.AsValueEnumerable().Where(x => x.Id % 2 == 0).ToList();
+		return itemList.AsValueEnumerable().Where(static x => x.Id % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<SampleItem> Linq_ArrayClass_Where_ToList()
 	{
-		return itemArray.Where(x => x.Id % 2 == 0).ToList();
+		return itemArray.Where(static x => x.Id % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<SampleItem> ZLinq_ArrayClass_Where_ToList()
 	{
-		return itemArray.AsValueEnumerable().Where(x => x.Id % 2 == 0).ToList();
+		return itemArray.AsValueEnumerable().Where(static x => x.Id % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<SampleItem> Linq_NestedClassLists_Where_ToList()
 	{
-		return nestedItemLists.SelectMany(x => x).Where(x => x.Id % 2 == 0).ToList();
+		return nestedItemLists.SelectMany(static x => x).Where(static x => x.Id % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<SampleItem> ZLinq_NestedClassLists_Where_ToList()
 	{
-		return nestedItemLists.AsValueEnumerable().SelectMany(x => x).Where(x => x.Id % 2 == 0).ToList();
+		return nestedItemLists.AsValueEnumerable().SelectMany(static x => x).Where(static x => x.Id % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<SampleItem> Linq_NestedClassArrays_Where_ToList()
 	{
-		return nestedItemArrays.SelectMany(x => x).Where(x => x.Id % 2 == 0).ToList();
+		return nestedItemArrays.SelectMany(static x => x).Where(static x => x.Id % 2 == 0).ToList();
 	}
 
 	[Benchmark]
 	public List<SampleItem> ZLinq_NestedClassArrays_Where_ToList()
 	{
-		return nestedItemArrays.AsValueEnumerable().SelectMany(x => x).Where(x => x.Id % 2 == 0).ToList();
+		return nestedItemArrays.AsValueEnumerable().SelectMany(static x => x).Where(static x => x.Id % 2 == 0).ToList();
 	}
 
 	#endregion Where_ToList
@@ -212,73 +212,73 @@ public class ZLinqComparisonBenchmarks
 	[Benchmark]
 	public List<string> Linq_ListInt_Where_Select_ToList()
 	{
-		return intList.Where(x => x % 2 == 0).Select(x => x.ToString()).ToList();
+		return intList.Where(static x => x % 2 == 0).Select(static x => x.ToString()).ToList();
 	}
 
 	[Benchmark]
 	public List<string> ZLinq_ListInt_Where_Select_ToList()
 	{
-		return intList.AsValueEnumerable().Where(x => x % 2 == 0).Select(x => x.ToString()).ToList();
+		return intList.AsValueEnumerable().Where(static x => x % 2 == 0).Select(static x => x.ToString()).ToList();
 	}
 
 	[Benchmark]
 	public List<string> Linq_ArrayInt_Where_Select_ToList()
 	{
-		return intArray.Where(x => x % 2 == 0).Select(x => x.ToString()).ToList();
+		return intArray.Where(static x => x % 2 == 0).Select(static x => x.ToString()).ToList();
 	}
 
 	[Benchmark]
 	public List<string> ZLinq_ArrayInt_Where_Select_ToList()
 	{
-		return intArray.AsValueEnumerable().Where(x => x % 2 == 0).Select(x => x.ToString()).ToList();
+		return intArray.AsValueEnumerable().Where(static x => x % 2 == 0).Select(static x => x.ToString()).ToList();
 	}
 
 	[Benchmark]
 	public List<string> Linq_ListString_Where_Select_ToList()
 	{
-		return stringList.Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).Select(x => x.ToUpperInvariant()).ToList();
+		return stringList.Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).Select(static x => x.ToUpperInvariant()).ToList();
 	}
 
 	[Benchmark]
 	public List<string> ZLinq_ListString_Where_Select_ToList()
 	{
-		return stringList.AsValueEnumerable().Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).Select(x => x.ToUpperInvariant()).ToList();
+		return stringList.AsValueEnumerable().Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).Select(static x => x.ToUpperInvariant()).ToList();
 	}
 
 	[Benchmark]
 	public List<string> Linq_ArrayString_Where_Select_ToList()
 	{
-		return stringArray.Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).Select(x => x.ToUpperInvariant()).ToList();
+		return stringArray.Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).Select(static x => x.ToUpperInvariant()).ToList();
 	}
 
 	[Benchmark]
 	public List<string> ZLinq_ArrayString_Where_Select_ToList()
 	{
-		return stringArray.AsValueEnumerable().Where(x => int.Parse(x.Split('_')[1]) % 2 == 0).Select(x => x.ToUpperInvariant()).ToList();
+		return stringArray.AsValueEnumerable().Where(static x => int.Parse(x.Split('_')[1]) % 2 == 0).Select(static x => x.ToUpperInvariant()).ToList();
 	}
 
 	[Benchmark]
 	public List<string> Linq_ListClass_Where_Select_ToList()
 	{
-		return itemList.Where(x => x.Id % 2 == 0).Select(x => x.Name).ToList();
+		return itemList.Where(static x => x.Id % 2 == 0).Select(static x => x.Name).ToList();
 	}
 
 	[Benchmark]
 	public List<string> ZLinq_ListClass_Where_Select_ToList()
 	{
-		return itemList.AsValueEnumerable().Where(x => x.Id % 2 == 0).Select(x => x.Name).ToList();
+		return itemList.AsValueEnumerable().Where(static x => x.Id % 2 == 0).Select(static x => x.Name).ToList();
 	}
 
 	[Benchmark]
 	public List<string> Linq_ArrayClass_Where_Select_ToList()
 	{
-		return itemArray.Where(x => x.Id % 2 == 0).Select(x => x.Name).ToList();
+		return itemArray.Where(static x => x.Id % 2 == 0).Select(static x => x.Name).ToList();
 	}
 
 	[Benchmark]
 	public List<string> ZLinq_ArrayClass_Where_Select_ToList()
 	{
-		return itemArray.AsValueEnumerable().Where(x => x.Id % 2 == 0).Select(x => x.Name).ToList();
+		return itemArray.AsValueEnumerable().Where(static x => x.Id % 2 == 0).Select(static x => x.Name).ToList();
 	}
 
 	#endregion Where_Select_ToList
@@ -288,73 +288,73 @@ public class ZLinqComparisonBenchmarks
 	[Benchmark]
 	public int[] Linq_ListInt_OrderBy_ToArray()
 	{
-		return intList.OrderBy(x => x).ToArray();
+		return intList.OrderBy(static x => x).ToArray();
 	}
 
 	[Benchmark]
 	public int[] ZLinq_ListInt_OrderBy_ToArray()
 	{
-		return intList.AsValueEnumerable().OrderBy(x => x).ToArray();
+		return intList.AsValueEnumerable().OrderBy(static x => x).ToArray();
 	}
 
 	[Benchmark]
 	public int[] Linq_ArrayInt_OrderBy_ToArray()
 	{
-		return intArray.OrderBy(x => x).ToArray();
+		return intArray.OrderBy(static x => x).ToArray();
 	}
 
 	[Benchmark]
 	public int[] ZLinq_ArrayInt_OrderBy_ToArray()
 	{
-		return intArray.AsValueEnumerable().OrderBy(x => x).ToArray();
+		return intArray.AsValueEnumerable().OrderBy(static x => x).ToArray();
 	}
 
 	[Benchmark]
 	public string[] Linq_ListString_OrderBy_ToArray()
 	{
-		return stringList.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+		return stringList.OrderBy(static x => x, StringComparer.Ordinal).ToArray();
 	}
 
 	[Benchmark]
 	public string[] ZLinq_ListString_OrderBy_ToArray()
 	{
-		return stringList.AsValueEnumerable().OrderBy(x => x, StringComparer.Ordinal).ToArray();
+		return stringList.AsValueEnumerable().OrderBy(static x => x, StringComparer.Ordinal).ToArray();
 	}
 
 	[Benchmark]
 	public string[] Linq_ArrayString_OrderBy_ToArray()
 	{
-		return stringArray.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+		return stringArray.OrderBy(static x => x, StringComparer.Ordinal).ToArray();
 	}
 
 	[Benchmark]
 	public string[] ZLinq_ArrayString_OrderBy_ToArray()
 	{
-		return stringArray.AsValueEnumerable().OrderBy(x => x, StringComparer.Ordinal).ToArray();
+		return stringArray.AsValueEnumerable().OrderBy(static x => x, StringComparer.Ordinal).ToArray();
 	}
 
 	[Benchmark]
 	public SampleItem[] Linq_ListClass_OrderBy_ToArray()
 	{
-		return itemList.OrderBy(x => x.Id).ToArray();
+		return itemList.OrderBy(static x => x.Id).ToArray();
 	}
 
 	[Benchmark]
 	public SampleItem[] ZLinq_ListClass_OrderBy_ToArray()
 	{
-		return itemList.AsValueEnumerable().OrderBy(x => x.Id).ToArray();
+		return itemList.AsValueEnumerable().OrderBy(static x => x.Id).ToArray();
 	}
 
 	[Benchmark]
 	public SampleItem[] Linq_ArrayClass_OrderBy_ToArray()
 	{
-		return itemArray.OrderBy(x => x.Id).ToArray();
+		return itemArray.OrderBy(static x => x.Id).ToArray();
 	}
 
 	[Benchmark]
 	public SampleItem[] ZLinq_ArrayClass_OrderBy_ToArray()
 	{
-		return itemArray.AsValueEnumerable().OrderBy(x => x.Id).ToArray();
+		return itemArray.AsValueEnumerable().OrderBy(static x => x.Id).ToArray();
 	}
 
 	#endregion OrderBy_ToArray
@@ -364,73 +364,73 @@ public class ZLinqComparisonBenchmarks
 	[Benchmark]
 	public int Linq_ListInt_Where_Max()
 	{
-		return intList.Where(x => x % 3 == 0).DefaultIfEmpty(0).Max();
+		return intList.Where(static x => x % 3 == 0).DefaultIfEmpty(0).Max();
 	}
 
 	[Benchmark]
 	public int ZLinq_ListInt_Where_Max()
 	{
-		return intList.AsValueEnumerable().Where(x => x % 3 == 0).DefaultIfEmpty(0).Max();
+		return intList.AsValueEnumerable().Where(static x => x % 3 == 0).DefaultIfEmpty(0).Max();
 	}
 
 	[Benchmark]
 	public int Linq_ArrayInt_Where_Max()
 	{
-		return intArray.Where(x => x % 3 == 0).DefaultIfEmpty(0).Max();
+		return intArray.Where(static x => x % 3 == 0).DefaultIfEmpty(0).Max();
 	}
 
 	[Benchmark]
 	public int ZLinq_ArrayInt_Where_Max()
 	{
-		return intArray.AsValueEnumerable().Where(x => x % 3 == 0).DefaultIfEmpty(0).Max();
+		return intArray.AsValueEnumerable().Where(static x => x % 3 == 0).DefaultIfEmpty(0).Max();
 	}
 
 	[Benchmark]
 	public string Linq_ListString_Where_Max()
 	{
-		return stringList.Where(x => int.Parse(x.Split('_')[1]) % 3 == 0).DefaultIfEmpty(string.Empty).Max()!;
+		return stringList.Where(static x => int.Parse(x.Split('_')[1]) % 3 == 0).DefaultIfEmpty(string.Empty).Max()!;
 	}
 
 	[Benchmark]
 	public string ZLinq_ListString_Where_Max()
 	{
-		return stringList.AsValueEnumerable().Where(x => int.Parse(x.Split('_')[1]) % 3 == 0).DefaultIfEmpty(string.Empty).Max()!;
+		return stringList.AsValueEnumerable().Where(static x => int.Parse(x.Split('_')[1]) % 3 == 0).DefaultIfEmpty(string.Empty).Max()!;
 	}
 
 	[Benchmark]
 	public string Linq_ArrayString_Where_Max()
 	{
-		return stringArray.Where(x => int.Parse(x.Split('_')[1]) % 3 == 0).DefaultIfEmpty(string.Empty).Max()!;
+		return stringArray.Where(static x => int.Parse(x.Split('_')[1]) % 3 == 0).DefaultIfEmpty(string.Empty).Max()!;
 	}
 
 	[Benchmark]
 	public string ZLinq_ArrayString_Where_Max()
 	{
-		return stringArray.AsValueEnumerable().Where(x => int.Parse(x.Split('_')[1]) % 3 == 0).DefaultIfEmpty(string.Empty).Max()!;
+		return stringArray.AsValueEnumerable().Where(static x => int.Parse(x.Split('_')[1]) % 3 == 0).DefaultIfEmpty(string.Empty).Max()!;
 	}
 
 	[Benchmark]
 	public int Linq_ListClass_Where_Max()
 	{
-		return itemList.Where(x => x.Id % 3 == 0).Select(x => x.Id).DefaultIfEmpty(0).Max();
+		return itemList.Where(static x => x.Id % 3 == 0).Select(static x => x.Id).DefaultIfEmpty(0).Max();
 	}
 
 	[Benchmark]
 	public int ZLinq_ListClass_Where_Max()
 	{
-		return itemList.AsValueEnumerable().Where(x => x.Id % 3 == 0).Select(x => x.Id).DefaultIfEmpty(0).Max();
+		return itemList.AsValueEnumerable().Where(static x => x.Id % 3 == 0).Select(static x => x.Id).DefaultIfEmpty(0).Max();
 	}
 
 	[Benchmark]
 	public int Linq_ArrayClass_Where_Max()
 	{
-		return itemArray.Where(x => x.Id % 3 == 0).Select(x => x.Id).DefaultIfEmpty(0).Max();
+		return itemArray.Where(static x => x.Id % 3 == 0).Select(static x => x.Id).DefaultIfEmpty(0).Max();
 	}
 
 	[Benchmark]
 	public int ZLinq_ArrayClass_Where_Max()
 	{
-		return itemArray.AsValueEnumerable().Where(x => x.Id % 3 == 0).Select(x => x.Id).DefaultIfEmpty(0).Max();
+		return itemArray.AsValueEnumerable().Where(static x => x.Id % 3 == 0).Select(static x => x.Id).DefaultIfEmpty(0).Max();
 	}
 
 	#endregion Where_Max
@@ -516,73 +516,73 @@ public class ZLinqComparisonBenchmarks
 	[Benchmark]
 	public bool Linq_ListInt_Any_All()
 	{
-		return intList.Any(x => x % 2 == 0) && intList.Where(x => x % 2 == 0).All(x => x >= 0);
+		return intList.Any(static x => x % 2 == 0) && intList.Where(static x => x % 2 == 0).All(static x => x >= 0);
 	}
 
 	[Benchmark]
 	public bool ZLinq_ListInt_Any_All()
 	{
-		return intList.AsValueEnumerable().Any(x => x % 2 == 0) && intList.AsValueEnumerable().Where(x => x % 2 == 0).All(x => x >= 0);
+		return intList.AsValueEnumerable().Any(static x => x % 2 == 0) && intList.AsValueEnumerable().Where(static x => x % 2 == 0).All(static x => x >= 0);
 	}
 
 	[Benchmark]
 	public bool Linq_ArrayInt_Any_All()
 	{
-		return intArray.Any(x => x % 2 == 0) && intArray.Where(x => x % 2 == 0).All(x => x >= 0);
+		return intArray.Any(static x => x % 2 == 0) && intArray.Where(static x => x % 2 == 0).All(static x => x >= 0);
 	}
 
 	[Benchmark]
 	public bool ZLinq_ArrayInt_Any_All()
 	{
-		return intArray.AsValueEnumerable().Any(x => x % 2 == 0) && intArray.AsValueEnumerable().Where(x => x % 2 == 0).All(x => x >= 0);
+		return intArray.AsValueEnumerable().Any(static x => x % 2 == 0) && intArray.AsValueEnumerable().Where(static x => x % 2 == 0).All(static x => x >= 0);
 	}
 
 	[Benchmark]
 	public bool Linq_ListString_Any_All()
 	{
-		return stringList.Any(x => x.Length > 0) && stringList.Where(x => x.Length > 0).All(x => x.StartsWith("Item"));
+		return stringList.Any(static x => x.Length > 0) && stringList.Where(static x => x.Length > 0).All(static x => x.StartsWith("Item"));
 	}
 
 	[Benchmark]
 	public bool ZLinq_ListString_Any_All()
 	{
-		return stringList.AsValueEnumerable().Any(x => x.Length > 0) && stringList.AsValueEnumerable().Where(x => x.Length > 0).All(x => x.StartsWith("Item"));
+		return stringList.AsValueEnumerable().Any(static x => x.Length > 0) && stringList.AsValueEnumerable().Where(static x => x.Length > 0).All(static x => x.StartsWith("Item"));
 	}
 
 	[Benchmark]
 	public bool Linq_ArrayString_Any_All()
 	{
-		return stringArray.Any(x => x.Length > 0) && stringArray.Where(x => x.Length > 0).All(x => x.StartsWith("Item"));
+		return stringArray.Any(static x => x.Length > 0) && stringArray.Where(static x => x.Length > 0).All(static x => x.StartsWith("Item"));
 	}
 
 	[Benchmark]
 	public bool ZLinq_ArrayString_Any_All()
 	{
-		return stringArray.AsValueEnumerable().Any(x => x.Length > 0) && stringArray.AsValueEnumerable().Where(x => x.Length > 0).All(x => x.StartsWith("Item"));
+		return stringArray.AsValueEnumerable().Any(static x => x.Length > 0) && stringArray.AsValueEnumerable().Where(static x => x.Length > 0).All(static x => x.StartsWith("Item"));
 	}
 
 	[Benchmark]
 	public bool Linq_ListClass_Any_All()
 	{
-		return itemList.Any(x => x.Id % 2 == 0) && itemList.Where(x => x.Id % 2 == 0).All(x => x.Name.StartsWith("Item"));
+		return itemList.Any(static x => x.Id % 2 == 0) && itemList.Where(static x => x.Id % 2 == 0).All(static x => x.Name.StartsWith("Item"));
 	}
 
 	[Benchmark]
 	public bool ZLinq_ListClass_Any_All()
 	{
-		return itemList.AsValueEnumerable().Any(x => x.Id % 2 == 0) && itemList.AsValueEnumerable().Where(x => x.Id % 2 == 0).All(x => x.Name.StartsWith("Item"));
+		return itemList.AsValueEnumerable().Any(static x => x.Id % 2 == 0) && itemList.AsValueEnumerable().Where(static x => x.Id % 2 == 0).All(static x => x.Name.StartsWith("Item"));
 	}
 
 	[Benchmark]
 	public bool Linq_ArrayClass_Any_All()
 	{
-		return itemArray.Any(x => x.Id % 2 == 0) && itemArray.Where(x => x.Id % 2 == 0).All(x => x.Name.StartsWith("Item"));
+		return itemArray.Any(static x => x.Id % 2 == 0) && itemArray.Where(static x => x.Id % 2 == 0).All(static x => x.Name.StartsWith("Item"));
 	}
 
 	[Benchmark]
 	public bool ZLinq_ArrayClass_Any_All()
 	{
-		return itemArray.AsValueEnumerable().Any(x => x.Id % 2 == 0) && itemArray.AsValueEnumerable().Where(x => x.Id % 2 == 0).All(x => x.Name.StartsWith("Item"));
+		return itemArray.AsValueEnumerable().Any(static x => x.Id % 2 == 0) && itemArray.AsValueEnumerable().Where(static x => x.Id % 2 == 0).All(static x => x.Name.StartsWith("Item"));
 	}
 
 	#endregion Any_All

@@ -382,7 +382,7 @@ public sealed class QueryParametersTests
 		// Assert
 		result.ShouldNotBeNull();
 		result.Count().ShouldBe(3); // All become empty strings after cleaning
-		result.All(x => x?.Length == 0).ShouldBeTrue();
+		result.All(static x => x?.Length == 0).ShouldBeTrue();
 	}
 
 	[Fact]

@@ -157,7 +157,7 @@ public class EndpointQueue : IDisposable
 			// Queue<T> enumerates oldest -> newest, so the average is summed in the same order as before
 			if (processingTimes.Count > 0)
 			{
-				currentStats.AverageProcessingTime = TimeSpan.FromMilliseconds(processingTimes.Average(t => t.TotalMilliseconds));
+				currentStats.AverageProcessingTime = TimeSpan.FromMilliseconds(processingTimes.Average(static t => t.TotalMilliseconds));
 			}
 
 			return currentStats;

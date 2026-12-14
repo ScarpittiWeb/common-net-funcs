@@ -83,7 +83,7 @@ public class EndpointQueueTests : IDisposable
 		const int expectedResult = 42;
 
 		// Act
-		int? result = await queue.EnqueueAsync(_ => Task.FromResult(expectedResult), Current.CancellationToken);
+		int? result = await queue.EnqueueAsync(static _ => Task.FromResult(expectedResult), Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(expectedResult);
@@ -99,7 +99,7 @@ public class EndpointQueueTests : IDisposable
 		const int expectedResult = 99;
 
 		// Act
-		int? result = await queue.EnqueueAsync(_ => Task.FromResult(expectedResult), Current.CancellationToken);
+		int? result = await queue.EnqueueAsync(static _ => Task.FromResult(expectedResult), Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(expectedResult);
@@ -114,8 +114,8 @@ public class EndpointQueueTests : IDisposable
 		_queuesToDispose.Add(queue);
 
 		// Act
-		await queue.EnqueueAsync(_ => Task.FromResult(1), Current.CancellationToken);
-		await queue.EnqueueAsync(_ => Task.FromResult(2), Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(2), Current.CancellationToken);
 
 		// Assert
 		QueueStats stats = queue.Stats;
@@ -131,8 +131,8 @@ public class EndpointQueueTests : IDisposable
 		_queuesToDispose.Add(queue);
 
 		// Act
-		await queue.EnqueueAsync(_ => Task.FromResult(1), Current.CancellationToken);
-		await queue.EnqueueAsync(_ => Task.FromResult(2), Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(2), Current.CancellationToken);
 
 		// Wait a bit for processing
 		await Task.Delay(100, Current.CancellationToken);
@@ -152,7 +152,7 @@ public class EndpointQueueTests : IDisposable
 		DateTime startTime = DateTime.UtcNow;
 
 		// Act
-		await queue.EnqueueAsync(_ => Task.FromResult(1), Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), Current.CancellationToken);
 
 		// Wait a bit for processing
 		await Task.Delay(100, Current.CancellationToken);
@@ -172,13 +172,13 @@ public class EndpointQueueTests : IDisposable
 		_queuesToDispose.Add(queue);
 
 		// Act
-		await queue.EnqueueAsync(async _ =>
+		await queue.EnqueueAsync(static async _ =>
 		{
 			await Task.Delay(10, Current.CancellationToken);
 			return 1;
 		}, Current.CancellationToken);
 
-		await queue.EnqueueAsync(async _ =>
+		await queue.EnqueueAsync(static async _ =>
 		{
 			await Task.Delay(10, Current.CancellationToken);
 			return 2;
@@ -265,7 +265,7 @@ public class EndpointQueueTests : IDisposable
 		using CancellationTokenSource cts = new();
 
 		// Act
-		int? result = await queue.EnqueueAsync(_ => Task.FromResult(42), cts.Token);
+		int? result = await queue.EnqueueAsync(static _ => Task.FromResult(42), cts.Token);
 
 		// Assert
 		result.ShouldBe(42);
@@ -319,7 +319,7 @@ public class EndpointQueueTests : IDisposable
 		_queuesToDispose.Add(queue);
 
 		// Act
-		string? result = await queue.EnqueueAsync(async _ =>
+		string? result = await queue.EnqueueAsync(static async _ =>
 		{
 			await Task.Delay(10, Current.CancellationToken);
 			return "async result";
@@ -338,7 +338,7 @@ public class EndpointQueueTests : IDisposable
 		_queuesToDispose.Add(queue);
 
 		// Act
-		string? result = await queue.EnqueueAsync(_ => Task.FromResult<string?>(null), Current.CancellationToken);
+		string? result = await queue.EnqueueAsync(static _ => Task.FromResult<string?>(null), Current.CancellationToken);
 
 		// Assert
 		result.ShouldBeNull();
@@ -381,8 +381,8 @@ public class EndpointQueueTests : IDisposable
 		EndpointQueueImpl queue = new("test", options);
 
 		// Act
-		await queue.EnqueueAsync(_ => Task.FromResult(1), Current.CancellationToken);
-		await queue.EnqueueAsync(_ => Task.FromResult(2), Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(2), Current.CancellationToken);
 
 		// Wait for completion
 		await Task.Delay(50, Current.CancellationToken);
@@ -414,7 +414,7 @@ public class EndpointQueueTests : IDisposable
 		_queuesToDispose.Add(queue);
 
 		// Act - Queue a longer running task
-		int? result = await queue.EnqueueAsync(async _ =>
+		int? result = await queue.EnqueueAsync(static async _ =>
 		{
 			await Task.Delay(100, Current.CancellationToken);
 			return 42;
@@ -528,7 +528,7 @@ public class EndpointQueueTests : IDisposable
 		_queuesToDispose.Add(queue);
 
 		// Act
-		TestComplexObject? result = await queue.EnqueueAsync(_ => Task.FromResult(new TestComplexObject
+		TestComplexObject? result = await queue.EnqueueAsync(static _ => Task.FromResult(new TestComplexObject
 		{
 			Id = 123,
 			Name = "Test",

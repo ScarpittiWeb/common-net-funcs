@@ -120,6 +120,52 @@ public sealed class GenericMinimalDtoEndpointsTests
 		result.Result.ShouldBeOfType<NoContent>();
 	}
 
+	[Theory]
+	[InlineData(ECreateConflictBehavior.Fail, true)]
+	[InlineData(ECreateConflictBehavior.Ignore, false)]
+	[InlineData(ECreateConflictBehavior.Update, true)]
+	public async Task CreateMany_WithConflictHandling_WhenSuccessful_ForwardsOptions(ECreateConflictBehavior conflictBehavior, bool removeNavigationProps)
+	{
+		List<TestInDto> models = fixture.CreateMany<TestInDto>(3).ToList();
+		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
+		A.CallTo(() => dbContextActions.CreateMany(A<IEnumerable<TestEntity>>.Ignored, conflictBehavior, removeNavigationProps)).Returns(true);
+
+		Results<Ok<IEnumerable<TestOutDto>>, NoContent> result =
+			await GenericMinimalDtoEndpoints.CreateMany<TestEntity, TestDbContext, TestInDto, TestOutDto>(
+				models, dbContextActions, conflictBehavior, removeNavigationProps);
+
+		result.Result.ShouldBeOfType<Ok<IEnumerable<TestOutDto>>>();
+		A.CallTo(() => dbContextActions.CreateMany(A<IEnumerable<TestEntity>>.Ignored, conflictBehavior, removeNavigationProps)).MustHaveHappenedOnceExactly();
+	}
+
+	[Fact]
+	public async Task CreateMany_WithConflictHandling_WhenOperationFails_ReturnsNoContent()
+	{
+		List<TestInDto> models = fixture.CreateMany<TestInDto>(3).ToList();
+		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
+		A.CallTo(() => dbContextActions.CreateMany(A<IEnumerable<TestEntity>>.Ignored, ECreateConflictBehavior.Update, false)).Returns(false);
+
+		Results<Ok<IEnumerable<TestOutDto>>, NoContent> result =
+			await GenericMinimalDtoEndpoints.CreateMany<TestEntity, TestDbContext, TestInDto, TestOutDto>(
+				models, dbContextActions, ECreateConflictBehavior.Update);
+
+		result.Result.ShouldBeOfType<NoContent>();
+	}
+
+	[Fact]
+	public async Task CreateMany_WithConflictHandling_WhenOperationThrows_ReturnsNoContent()
+	{
+		List<TestInDto> models = fixture.CreateMany<TestInDto>(3).ToList();
+		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
+		A.CallTo(() => dbContextActions.CreateMany(A<IEnumerable<TestEntity>>.Ignored, ECreateConflictBehavior.Ignore, false)).Throws<InvalidOperationException>();
+
+		Results<Ok<IEnumerable<TestOutDto>>, NoContent> result =
+			await GenericMinimalDtoEndpoints.CreateMany<TestEntity, TestDbContext, TestInDto, TestOutDto>(
+				models, dbContextActions, ECreateConflictBehavior.Ignore);
+
+		result.Result.ShouldBeOfType<NoContent>();
+	}
+
 	#endregion
 
 	#region Delete Tests

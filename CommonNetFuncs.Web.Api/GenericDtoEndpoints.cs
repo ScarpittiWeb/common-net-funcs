@@ -29,16 +29,45 @@ public sealed class GenericDtoEndpoints : ControllerBase
 	{
 		try
 		{
-			await baseAppDbContextActions.CreateMany(models.Select(x => x.FastMap<TInDto, TModel>()), removeNavigationProps).ConfigureAwait(false);
+			await baseAppDbContextActions.CreateMany(models.Select(static x => x.FastMap<TInDto, TModel>()), removeNavigationProps).ConfigureAwait(false);
 			if (await baseAppDbContextActions.SaveChanges().ConfigureAwait(false))
 			{
-				return Ok(models.Select(x => x.FastMap<TInDto, TOutDto>()));
+				return Ok(models.Select(static x => x.FastMap<TInDto, TOutDto>()));
 			}
 		}
 		catch (Exception ex)
 		{
 			logger.Error(ex, ErrorLocationTemplate, ex.GetLocationOfException());
 
+		}
+		return NoContent();
+	}
+
+	/// <summary>
+	/// Basic endpoint to create more than one entity with explicit conflict handling.
+	/// </summary>
+	/// <typeparam name="TModel">Type of entity being created.</typeparam>
+	/// <typeparam name="TContext">DB Context to use for this operation.</typeparam>
+	/// <typeparam name="TInDto">The type of DTO containing values to create.</typeparam>
+	/// <typeparam name="TOutDto">The type of DTO to be returned.</typeparam>
+	/// <param name="models">Entities to create.</param>
+	/// <param name="baseAppDbContextActions">Instance of baseAppDbContextActions to use.</param>
+	/// <param name="conflictBehavior">Behavior to apply when a primary or unique key already exists.</param>
+	/// <param name="removeNavigationProps">Optional: If true, navigation properties and related entities are removed.</param>
+	/// <returns>Ok if successful, otherwise NoContent.</returns>
+	public async Task<ActionResult<IEnumerable<TOutDto>>> CreateMany<TModel, TContext, TInDto, TOutDto>(IEnumerable<TInDto> models, IBaseDbContextActions<TModel, TContext> baseAppDbContextActions,
+		ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false) where TModel : class?, new() where TContext : DbContext where TInDto : class, new() where TOutDto : class?, new()
+	{
+		try
+		{
+			if (await baseAppDbContextActions.CreateMany(models.Select(static x => x.FastMap<TInDto, TModel>()), conflictBehavior, removeNavigationProps).ConfigureAwait(false))
+			{
+				return Ok(models.Select(static x => x.FastMap<TInDto, TOutDto>()));
+			}
+		}
+		catch (Exception ex)
+		{
+			logger.Error(ex, ErrorLocationTemplate, ex.GetLocationOfException());
 		}
 		return NoContent();
 	}
@@ -87,9 +116,9 @@ public sealed class GenericDtoEndpoints : ControllerBase
 	{
 		try
 		{
-			if (models.Any() && baseAppDbContextActions.DeleteMany(models.Where(x => x != null).Select(x => x.FastMap<TInDto, TModel>()), removeNavigationProps) && await baseAppDbContextActions.SaveChanges().ConfigureAwait(false))
+			if (models.Any() && baseAppDbContextActions.DeleteMany(models.Where(static x => x != null).Select(static x => x.FastMap<TInDto, TModel>()), removeNavigationProps) && await baseAppDbContextActions.SaveChanges().ConfigureAwait(false))
 			{
-				return Ok(models.Select(x => x.FastMap<TInDto, TOutDto>()));
+				return Ok(models.Select(static x => x.FastMap<TInDto, TOutDto>()));
 			}
 		}
 		catch (Exception ex)
@@ -116,7 +145,7 @@ public sealed class GenericDtoEndpoints : ControllerBase
 		{
 			if (models.Any() && await baseAppDbContextActions.DeleteManyByKeys(models).ConfigureAwait(false)) //Does not work with PostgreSQL
 			{
-				return Ok(models.Select(x => x.FastMap<object, TOutDto>()));
+				return Ok(models.Select(static x => x.FastMap<object, TOutDto>()));
 			}
 		}
 		catch (Exception ex)

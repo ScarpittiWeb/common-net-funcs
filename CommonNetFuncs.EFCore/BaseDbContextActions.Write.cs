@@ -1,5 +1,7 @@
 ﻿using CommonNetFuncs.Core;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.Extensions.DependencyInjection;
 using System.Linq.Dynamic.Core;
@@ -43,6 +45,21 @@ public partial class BaseDbContextActions<TEntity, TContext> : IBaseDbContextAct
 	}
 
 	/// <summary>
+	/// Creates a record and applies the requested behavior when it conflicts with an existing primary or unique key.
+	/// </summary>
+	/// <param name="model">Record of type <typeparamref name="TEntity"/> to be added.</param>
+	/// <param name="conflictBehavior">Behavior to apply when a matching primary or unique key already exists.</param>
+	/// <param name="removeNavigationProps">Optional: If true, navigation properties and related entities are removed.</param>
+	/// <returns><see langword="true"/> when the operation completes without an error, including when the conflict is ignored.</returns>
+	/// <remarks>SaveChangesAsync is called internally to persist the operation.</remarks>
+	/// <exception cref="ArgumentNullException"><paramref name="model"/> is <see langword="null"/>.</exception>
+	public async Task<bool> Create(TEntity model, ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false)
+	{
+		ArgumentNullException.ThrowIfNull(model);
+		return await CreateMany([model], conflictBehavior, removeNavigationProps).ConfigureAwait(false);
+	}
+
+	/// <summary>
 	/// Creates new records in the table corresponding to type <typeparamref name="TEntity"/>.
 	/// </summary>
 	/// <param name="model">Records of type <typeparamref name="TEntity"/> to be added to the table.</param>
@@ -63,6 +80,155 @@ public partial class BaseDbContextActions<TEntity, TContext> : IBaseDbContextAct
 		catch (Exception ex)
 		{
 			logger.Error(ex, "{ErrorLocation} Error\n\tModel: {Model}", ex.GetLocationOfException(), JsonSerializer.Serialize(model, defaultJsonSerializerOptions));
+		}
+	}
+
+	/// <summary>
+	/// Creates records and applies the requested behavior when an entity conflicts with an existing primary or unique key.
+	/// </summary>
+	/// <param name="model">Records of type <typeparamref name="TEntity"/> to be added.</param>
+	/// <param name="conflictBehavior">Behavior to apply when a matching primary or unique key already exists.</param>
+	/// <param name="removeNavigationProps">Optional: If true, navigation properties and related entities are removed.</param>
+	/// <returns><see langword="true"/> when the operation completes without an error, including when all conflicts are ignored.</returns>
+	/// <remarks>SaveChangesAsync is called internally to persist the operation.</remarks>
+	public async Task<bool> CreateMany(IEnumerable<TEntity> model, ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false)
+	{
+		await using DbContext context = ServiceProvider.GetRequiredService<TContext>();
+		try
+		{
+			List<TEntity> models = [.. model];
+			if (models.Count == 0)
+			{
+				return false;
+			}
+
+			if (removeNavigationProps)
+			{
+				models.SetValue(x => x.RemoveNavigationProperties(context));
+			}
+
+			DbSet<TEntity> table = context.Set<TEntity>();
+			if (conflictBehavior == ECreateConflictBehavior.Fail)
+			{
+				await table.AddRangeAsync(models).ConfigureAwait(false);
+			}
+			else if (conflictBehavior is ECreateConflictBehavior.Ignore or ECreateConflictBehavior.Update)
+			{
+				foreach (TEntity entity in models)
+				{
+					List<TEntity> conflicts = await GetCreateConflictsAsync(context, table, entity).ConfigureAwait(false);
+					if (conflicts.Count == 0)
+					{
+						await table.AddAsync(entity).ConfigureAwait(false);
+						continue;
+					}
+
+					if (conflictBehavior == ECreateConflictBehavior.Ignore)
+					{
+						continue;
+					}
+
+					if (conflicts.Count > 1)
+					{
+						throw new InvalidOperationException($"Entity conflicts with {conflicts.Count} existing records. The update target is ambiguous.");
+					}
+
+					UpdateNonKeyProperties(context, conflicts[0], entity);
+				}
+			}
+			else
+			{
+				throw new ArgumentOutOfRangeException(nameof(conflictBehavior), conflictBehavior, "Unknown create conflict behavior.");
+			}
+
+			await context.SaveChangesAsync().ConfigureAwait(false);
+			return true;
+		}
+		catch (DbUpdateException duex)
+		{
+			logger.Error(duex, "{ErrorLocation} DBUpdate Error\n\tModels: {Models}", duex.GetLocationOfException(), JsonSerializer.Serialize(model, defaultJsonSerializerOptions));
+		}
+		catch (Exception ex)
+		{
+			logger.Error(ex, "{ErrorLocation} Error\n\tModels: {Models}", ex.GetLocationOfException(), JsonSerializer.Serialize(model, defaultJsonSerializerOptions));
+		}
+		return false;
+	}
+
+	private static async Task<List<TEntity>> GetCreateConflictsAsync(DbContext context, DbSet<TEntity> table, TEntity entity)
+	{
+		Expression<Func<TEntity, bool>>? conflictPredicate = BuildCreateConflictPredicate(context, entity);
+		if (conflictPredicate == null)
+		{
+			return [];
+		}
+
+		List<TEntity> conflicts = context.ChangeTracker.Entries<TEntity>().Select(static x => x.Entity).Where(conflictPredicate.Compile()).ToList();
+
+		List<TEntity> databaseConflicts = await table.IgnoreQueryFilters().Where(conflictPredicate).ToListAsync().ConfigureAwait(false);
+		foreach (TEntity conflict in databaseConflicts)
+		{
+			if (!conflicts.Contains(conflict, ReferenceEqualityComparer.Instance))
+			{
+				conflicts.Add(conflict);
+			}
+		}
+		return conflicts;
+	}
+
+	private static Expression<Func<TEntity, bool>>? BuildCreateConflictPredicate(DbContext context, TEntity entity)
+	{
+		IEntityType? entityType = context.Model.FindEntityType(typeof(TEntity)) ?? throw new InvalidOperationException($"Entity type {typeof(TEntity).Name} was not found in the EF Core model.");
+		ParameterExpression parameter = Expression.Parameter(typeof(TEntity), "entity");
+		Expression? conflict = null;
+		foreach (IReadOnlyList<IProperty> keyProperties in entityType.GetKeys().Select(static x => x.Properties.Cast<IProperty>().ToList())
+			.Concat(entityType.GetIndexes().Where(static x => x.IsUnique).Select(static x => x.Properties.Cast<IProperty>().ToList())))
+		{
+			Expression? keyMatch = null;
+			foreach (IProperty property in keyProperties)
+			{
+				if (property.IsShadowProperty())
+				{
+					keyMatch = null;
+					break;
+				}
+
+				object? value = property.GetGetter().GetClrValue(entity);
+				if (value == null || (property.ValueGenerated == ValueGenerated.OnAdd && Equals(value, GetDefaultValue(property.ClrType))))
+				{
+					keyMatch = null;
+					break;
+				}
+
+				Expression propertyAccess = property.PropertyInfo != null ? Expression.Property(parameter, property.PropertyInfo) : Expression.Field(parameter, property.FieldInfo
+					?? throw new InvalidOperationException($"Property {property.Name} on {typeof(TEntity).Name} is not backed by a CLR member."));
+				BinaryExpression equality = Expression.Equal(propertyAccess, Expression.Constant(value, property.ClrType));
+				keyMatch = keyMatch == null ? equality : Expression.AndAlso(keyMatch, equality);
+			}
+
+			if (keyMatch != null)
+			{
+				conflict = conflict == null ? keyMatch : Expression.OrElse(conflict, keyMatch);
+			}
+		}
+
+		return conflict == null ? null : Expression.Lambda<Func<TEntity, bool>>(conflict, parameter);
+	}
+
+	private static object? GetDefaultValue(Type type)
+	{
+		return type.IsValueType ? Activator.CreateInstance(type) : null;
+	}
+
+	private static void UpdateNonKeyProperties(DbContext context, TEntity existing, TEntity model)
+	{
+		IEntityType entityType = context.Model.FindEntityType(typeof(TEntity)) ?? throw new InvalidOperationException($"Entity type {typeof(TEntity).Name} was not found in the EF Core model.");
+		IKey primaryKey = entityType.FindPrimaryKey() ?? throw new InvalidOperationException($"Entity type {typeof(TEntity).Name} does not have a primary key.");
+		EntityEntry<TEntity> existingEntry = context.Entry(existing);
+
+		foreach (IProperty property in entityType.GetProperties().Where(x => !primaryKey.Properties.Contains(x) && !x.IsShadowProperty() && x.ValueGenerated == ValueGenerated.Never))
+		{
+			existingEntry.Property(property.Name).CurrentValue = property.GetGetter().GetClrValue(model);
 		}
 	}
 

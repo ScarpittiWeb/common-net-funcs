@@ -311,7 +311,7 @@ public sealed class OptionsClassesTests
 	{
 		// Arrange & Act & Assert
 
-		ArgumentException ex = Should.Throw<ArgumentException>(() => new RestHelperOptions(Url: "/api/test", ApiName: null!));
+		ArgumentException ex = Should.Throw<ArgumentException>(static () => new RestHelperOptions(Url: "/api/test", ApiName: null!));
 
 		ex.ParamName.ShouldBe("ApiName");
 		ex.Message.ShouldContain("ApiName cannot be null or whitespace");
@@ -322,7 +322,7 @@ public sealed class OptionsClassesTests
 	{
 		// Arrange & Act & Assert
 
-		ArgumentException ex = Should.Throw<ArgumentException>(() => new RestHelperOptions(Url: "/api/test", ApiName: ""));
+		ArgumentException ex = Should.Throw<ArgumentException>(static () => new RestHelperOptions(Url: "/api/test", ApiName: ""));
 
 		ex.ParamName.ShouldBe("ApiName");
 	}
@@ -332,7 +332,7 @@ public sealed class OptionsClassesTests
 	{
 		// Arrange & Act & Assert
 
-		ArgumentException ex = Should.Throw<ArgumentException>(() => new RestHelperOptions(Url: "/api/test", ApiName: "   "));
+		ArgumentException ex = Should.Throw<ArgumentException>(static () => new RestHelperOptions(Url: "/api/test", ApiName: "   "));
 
 		ex.ParamName.ShouldBe("ApiName");
 	}
@@ -342,7 +342,7 @@ public sealed class OptionsClassesTests
 	{
 		// Arrange & Act & Assert
 
-		ArgumentException ex = Should.Throw<ArgumentException>(() => new RestHelperOptions(Url: null!, ApiName: "TestApi"));
+		ArgumentException ex = Should.Throw<ArgumentException>(static () => new RestHelperOptions(Url: null!, ApiName: "TestApi"));
 
 		ex.ParamName.ShouldBe("Url");
 		ex.Message.ShouldContain("Url cannot be null or whitespace");
@@ -353,7 +353,7 @@ public sealed class OptionsClassesTests
 	{
 		// Arrange & Act & Assert
 
-		ArgumentException ex = Should.Throw<ArgumentException>(() => new RestHelperOptions(Url: "", ApiName: "TestApi"));
+		ArgumentException ex = Should.Throw<ArgumentException>(static () => new RestHelperOptions(Url: "", ApiName: "TestApi"));
 
 		ex.ParamName.ShouldBe("Url");
 	}
@@ -363,7 +363,7 @@ public sealed class OptionsClassesTests
 	{
 		// Arrange & Act & Assert
 
-		ArgumentException ex = Should.Throw<ArgumentException>(() => new RestHelperOptions(Url: "   ", ApiName: "TestApi"));
+		ArgumentException ex = Should.Throw<ArgumentException>(static () => new RestHelperOptions(Url: "   ", ApiName: "TestApi"));
 
 		ex.ParamName.ShouldBe("Url");
 	}
@@ -373,7 +373,7 @@ public sealed class OptionsClassesTests
 	{
 		// Arrange & Act & Assert
 
-		ArgumentException ex = Should.Throw<ArgumentException>(() => new RestHelperOptions(Url: "/api/test", ApiName: "TestApi", UseBearerToken: true, BearerToken: null));
+		ArgumentException ex = Should.Throw<ArgumentException>(static () => new RestHelperOptions(Url: "/api/test", ApiName: "TestApi", UseBearerToken: true, BearerToken: null));
 
 		ex.ParamName.ShouldBe("BearerToken");
 		ex.Message.ShouldContain("BearerToken cannot be null or whitespace when UseBearerToken is true");
@@ -397,7 +397,7 @@ public sealed class OptionsClassesTests
 	{
 		// Arrange
 
-		ResilienceOptions resilienceOptions = new(GetBearerTokenFunc: (_, __) => new ValueTask<string>("dynamic-token"));
+		ResilienceOptions resilienceOptions = new(GetBearerTokenFunc: static (_, __) => new ValueTask<string>("dynamic-token"));
 
 		// Act
 
@@ -497,14 +497,14 @@ public sealed class OptionsClassesTests
 	public void RestHelperOptions_Constructor_AcceptsEmptyBearerToken()
 	{
 		// Arrange & Act & Assert
-		Should.Throw<ArgumentException>(() => new RestHelperOptions(Url: "/api/test", ApiName: "TestApi", UseBearerToken: true, BearerToken: ""));
+		Should.Throw<ArgumentException>(static () => new RestHelperOptions(Url: "/api/test", ApiName: "TestApi", UseBearerToken: true, BearerToken: ""));
 	}
 
 	[Fact]
 	public void RestHelperOptions_Constructor_AcceptsWhitespaceBearerToken()
 	{
 		// Arrange & Act & Assert
-		Should.Throw<ArgumentException>(() => new RestHelperOptions(Url: "/api/test", ApiName: "TestApi", UseBearerToken: true, BearerToken: "   "));
+		Should.Throw<ArgumentException>(static () => new RestHelperOptions(Url: "/api/test", ApiName: "TestApi", UseBearerToken: true, BearerToken: "   "));
 	}
 
 	#endregion

@@ -121,7 +121,7 @@ internal static class PmPerceptualHash
 		}
 
 		// Step 5: compute median of the 64 values
-		double[] sorted = topLeft.OrderBy(v => v).ToArray();
+		double[] sorted = topLeft.OrderBy(static v => v).ToArray();
 		double median = (sorted[31] + sorted[32]) / 2.0;
 
 		// Step 6: set bit=1 if coefficient >= median
@@ -365,7 +365,7 @@ internal static class PmFingerprintCompare
 				}
 			}
 		}
-		return duplicates.OrderByDescending(r => r.SimilarityPercent).ToList();
+		return duplicates.OrderByDescending(static r => r.SimilarityPercent).ToList();
 	}
 
 	// Verbatim copy of ImageFingerprinting.HammingSimilarity
@@ -422,7 +422,7 @@ internal static class PmFingerprintCompare
 				}
 			}
 		}
-		return duplicates.OrderByDescending(r => r.SimilarityPercent).ToList();
+		return duplicates.OrderByDescending(static r => r.SimilarityPercent).ToList();
 	}
 }
 
@@ -1046,7 +1046,7 @@ internal static partial class PmHtmlEmail
 	internal static string OriginalFormatAllUrlsToHtml(string text, string? linkText = null)
 	{
 		StringBuilder textToFormat = new(text);
-		foreach (string url in UrlRegex().Matches(text).Select(x => x.Value))
+		foreach (string url in UrlRegex().Matches(text).Select(static x => x.Value))
 		{
 			textToFormat.Replace(url, CreateHtmlLink(url, linkText ?? "Click Here"));
 		}
@@ -1453,7 +1453,7 @@ internal static class PmValibotOriginal
 		}
 
 		// Handle Required attribute specifically
-		bool isRequired = validationAttrs.Any(x => x is RequiredAttribute);
+		bool isRequired = validationAttrs.Any(static x => x is RequiredAttribute);
 
 		return FinishPropertySchema(propType, isNullable, isRequired, outerPipes, itemPipes, ancestors, GetBaseSchema);
 	}
@@ -1794,7 +1794,7 @@ internal static class PmValibotOriginal
 		PropertyInfo? valuesProp = attr.GetType().GetProperty("AllowedValues") ?? attr.GetType().GetProperty("Values");
 		if (valuesProp?.GetValue(attr) is object[] values && values.Length > 0)
 		{
-			string literals = string.Join(", ", values.Select(x => x is string str ? $"v.literal('{str}')" : $"v.literal({x})"));
+			string literals = string.Join(", ", values.Select(static x => x is string str ? $"v.literal('{str}')" : $"v.literal({x})"));
 			return $"v.union([{literals}]{ErrorMessageArg(GetAttrErrorMessage(attr))})";
 		}
 		return null;
@@ -1805,7 +1805,7 @@ internal static class PmValibotOriginal
 		// Look for [SubsetOf(typeof(X))] attribute
 		Attribute? subsetAttr = type.GetCustomAttributes(false)
 			.OfType<Attribute>()
-			.FirstOrDefault(x => x.GetType().Name == "SubsetOfAttribute");
+			.FirstOrDefault(static x => x.GetType().Name == "SubsetOfAttribute");
 
 		if (subsetAttr != null)
 		{
@@ -1822,7 +1822,7 @@ internal static class PmValibotOriginal
 			}
 
 			// Fallback: look at constructor arguments via CustomAttributeData
-			CustomAttributeData? attrData = type.CustomAttributes.FirstOrDefault(x => x.AttributeType.Name == "SubsetOfAttribute");
+			CustomAttributeData? attrData = type.CustomAttributes.FirstOrDefault(static x => x.AttributeType.Name == "SubsetOfAttribute");
 
 			if (attrData?.ConstructorArguments.Count > 0 && attrData.ConstructorArguments[0].Value is Type ctorSourceType)
 			{
@@ -2176,7 +2176,7 @@ internal static class PmSkia
 		}
 
 		// Step 3: compute mean luminance
-		double mean = pixels.Average(p => (double)p);
+		double mean = pixels.Average(static p => (double)p);
 
 		// Step 4: set bit=1 if pixel >= mean, else 0
 		ulong hash = 0;
@@ -2499,12 +2499,12 @@ internal sealed class PmGeneratorScenario
 
 		IEnumerable<MetadataReference> references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
 			.Split(Path.PathSeparator)
-			.Where(x =>
+			.Where(static x =>
 			{
 				string fileName = Path.GetFileName(x);
 				return fileName.StartsWith("System.", StringComparison.Ordinal) || fileName is "netstandard.dll" or "mscorlib.dll";
 			})
-			.Select(x => (MetadataReference)MetadataReference.CreateFromFile(x))
+			.Select(static x => (MetadataReference)MetadataReference.CreateFromFile(x))
 			.ToList();
 
 		CSharpCompilation compilation = CSharpCompilation.Create("PmGeneratorBench", trees, references,
@@ -2536,7 +2536,7 @@ internal sealed class PmOriginalSubsetGenerator : IIncrementalGenerator
 		IncrementalValuesProvider<ClassDeclarationSyntax> classDeclarations = context.SyntaxProvider
 			.ForAttributeWithMetadataName( //Used to be CreateSyntaxProvider
 				FullyQualifiedAttributeName,
-				predicate: (node, _) => node is ClassDeclarationSyntax { AttributeLists.Count: > 0 },
+				predicate: static (node, _) => node is ClassDeclarationSyntax { AttributeLists.Count: > 0 },
 				transform: static (ctx, _) => GetSemanticTargetForGeneration(ctx))
 			.Where(static m => m is not null)!;
 
@@ -2592,7 +2592,7 @@ internal sealed class PmOriginalSubsetGenerator : IIncrementalGenerator
 				ReportDiagnosticOnce(context, "SG0003", "Class must be partial", $"The class '{subsetClassSymbol.Name}' decorated with SubsetOf attribute must be marked as partial", subsetClass.Identifier.GetLocation(), reportedDiagnostics);
 			}
 
-			AttributeData? subsetOfAttribute = subsetClassSymbol.GetAttributes().FirstOrDefault(a => string.Equals(a.AttributeClass?.Name, AttributeName));
+			AttributeData? subsetOfAttribute = subsetClassSymbol.GetAttributes().FirstOrDefault(static a => string.Equals(a.AttributeClass?.Name, AttributeName));
 
 			if (subsetOfAttribute == null)
 			{
@@ -2750,7 +2750,7 @@ internal sealed class PmOptimizedSubsetGenerator : IIncrementalGenerator
 			AddOnce(diagnostics, reported, "SG0003", "Class must be partial", $"The class '{subsetClassSymbol.Name}' decorated with SubsetOf attribute must be marked as partial", subsetClass.Identifier.GetLocation());
 		}
 
-		AttributeData? subsetOfAttribute = subsetClassSymbol.GetAttributes().FirstOrDefault(a => string.Equals(a.AttributeClass?.Name, AttributeName));
+		AttributeData? subsetOfAttribute = subsetClassSymbol.GetAttributes().FirstOrDefault(static a => string.Equals(a.AttributeClass?.Name, AttributeName));
 		if (subsetOfAttribute == null || subsetOfAttribute.ConstructorArguments[0].Value is not INamedTypeSymbol originalTypeSymbol)
 		{
 			return new PmSubsetModel(null, null, null, false, new PmEquatableArray<PmDiagnosticInfo>([.. diagnostics]));
@@ -3249,12 +3249,12 @@ public static class PmVerify
 		}
 
 		StringBuilder sb = new();
-		foreach (GeneratedSourceResult source in result.GeneratedSources.OrderBy(x => x.HintName, StringComparer.Ordinal))
+		foreach (GeneratedSourceResult source in result.GeneratedSources.OrderBy(static x => x.HintName, StringComparer.Ordinal))
 		{
 			sb.Append(source.HintName).Append('\n').Append(source.SourceText.ToString()).Append('\n');
 		}
 
-		foreach (string diagnostic in result.Diagnostics.Select(x => $"{x.Id}|{x.Severity}|{x.GetMessage(CultureInfo.InvariantCulture)}|{x.Location.Kind}|{x.Location.GetLineSpan()}").OrderBy(x => x, StringComparer.Ordinal))
+		foreach (string diagnostic in result.Diagnostics.Select(static x => $"{x.Id}|{x.Severity}|{x.GetMessage(CultureInfo.InvariantCulture)}|{x.Location.Kind}|{x.Location.GetLineSpan()}").OrderBy(static x => x, StringComparer.Ordinal))
 		{
 			sb.Append(diagnostic).Append('\n');
 		}

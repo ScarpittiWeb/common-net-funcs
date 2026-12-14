@@ -71,16 +71,16 @@ public static class ReinforcedTypingsFluentConfig
 			? builder.Context.SourceAssemblies
 			: [typeof(ReinforcedTypingsFluentConfig).Assembly];
 
-		Type[] allTypes = sourceAssemblies.AsValueEnumerable().SelectMany(x => x.GetTypes()).ToArray();
+		Type[] allTypes = sourceAssemblies.AsValueEnumerable().SelectMany(static x => x.GetTypes()).ToArray();
 
 		// ── Valibot schema generation ──────────────────────────────────────────
 		Type[] schemaTypes = allTypes
-			.Where(x => x.GetCustomAttribute<TsInterfaceAttribute>() != null && x.GetCustomAttribute<GenerateValibotSchemaAttribute>() != null)
+			.Where(static x => x.GetCustomAttribute<TsInterfaceAttribute>() != null && x.GetCustomAttribute<GenerateValibotSchemaAttribute>() != null)
 			.ToArray();
 
 		if (schemaTypes.Length > 0)
 		{
-			builder.ExportAsInterfaces(schemaTypes, x => x.WithCodeGenerator<ValibotSchemaGenerator>());
+			builder.ExportAsInterfaces(schemaTypes, static x => x.WithCodeGenerator<ValibotSchemaGenerator>());
 		}
 
 		// Resolved once from the consuming project's own RT settings (RtTargetDirectory when
@@ -95,8 +95,8 @@ public static class ReinforcedTypingsFluentConfig
 		// A type may carry both attributes at once - generate a single combined file per type (const
 		// section followed by collections section) instead of writing each independently, which would
 		// otherwise overwrite the other's output since they'd resolve to the same file path.
-		HashSet<Type> constTypes = allTypes.Where(x => x.GetCustomAttribute<TsConstAttribute>() != null).ToHashSet();
-		HashSet<Type> collectionTypes = allTypes.Where(x => x.GetCustomAttribute<TsCollectionAttribute>() != null).ToHashSet();
+		HashSet<Type> constTypes = allTypes.Where(static x => x.GetCustomAttribute<TsConstAttribute>() != null).ToHashSet();
+		HashSet<Type> collectionTypes = allTypes.Where(static x => x.GetCustomAttribute<TsCollectionAttribute>() != null).ToHashSet();
 
 		if (outputDir != null)
 		{
@@ -468,7 +468,7 @@ public static class ReinforcedTypingsFluentConfig
 			return fieldType.GetGenericArguments()[0];
 		}
 
-		Type? enumerableInterface = fieldType.GetInterfaces().FirstOrDefault(x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IEnumerable<>));
+		Type? enumerableInterface = fieldType.GetInterfaces().FirstOrDefault(static x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IEnumerable<>));
 
 		return enumerableInterface?.GetGenericArguments()[0];
 	}

@@ -114,21 +114,21 @@ internal static partial class Helpers
 
 		mediaInfo.Duration = mediaInfo.Streams
 			.AsValueEnumerable()
-			.Where(x => x?.Duration > TimeSpan.Zero)
-			.Select(x => x.Duration)
+			.Where(static x => x?.Duration > TimeSpan.Zero)
+			.Select(static x => x.Duration)
 			.DefaultIfEmpty(TimeSpan.Zero)
 			.Max();
 
 		mediaInfo.VideoFormat = mediaInfo.Streams
 			.AsValueEnumerable()
-			.Where(x => x?.CodecType == CodecType.Video)
-			.Select(x => x.CodecName)
+			.Where(static x => x?.CodecType == CodecType.Video)
+			.Select(static x => x.CodecName)
 			.FirstOrDefault();
 
 		mediaInfo.AudioFormat = mediaInfo.Streams
 			.AsValueEnumerable()
-			.Where(x => x?.CodecType == CodecType.Audio)
-			.Select(x => x.CodecName)
+			.Where(static x => x?.CodecType == CodecType.Audio)
+			.Select(static x => x.CodecName)
 			.FirstOrDefault();
 		return mediaInfo;
 	}

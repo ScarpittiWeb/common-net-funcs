@@ -77,7 +77,7 @@ public static class TypeChecks
 	/// <returns><see langword="true"/> if type parameter implements IEnumerable and is not a string</returns>
 	public static bool IsEnumerable(this Type type)
 	{
-		return EnumerableTypeCache.GetOrAdd(type, t => typeof(IEnumerable).IsAssignableFrom(t) && t != typeof(string));
+		return EnumerableTypeCache.GetOrAdd(type, static t => typeof(IEnumerable).IsAssignableFrom(t) && t != typeof(string));
 	}
 
 	/// <summary>
@@ -112,7 +112,7 @@ public static class TypeChecks
 			return false;
 		}
 
-		return NumericTypeCache.GetOrAdd(type, x =>
+		return NumericTypeCache.GetOrAdd(type, static x =>
 		{
 			if (x.IsGenericType && x.GetGenericTypeDefinition() == typeof(Nullable<>))
 			{
@@ -129,7 +129,7 @@ public static class TypeChecks
 
 	public static bool IsSimpleType(this Type type)
 	{
-		return SimpleTypeCache.GetOrAdd(type, x => x.IsPrimitive ||
+		return SimpleTypeCache.GetOrAdd(type, static x => x.IsPrimitive ||
 			x.IsEnum ||
 			x == typeof(string) ||
 			x == typeof(decimal) ||
@@ -151,7 +151,7 @@ public static class TypeChecks
 		ThrowHelper.ThrowIfNull(type, nameof(type));
 
 		// Direct generic type checks
-		return ReadOnlyCollectionTypeCache.GetOrAdd(type, x =>
+		return ReadOnlyCollectionTypeCache.GetOrAdd(type, static x =>
 		{
 			if (x.IsGenericType)
 			{

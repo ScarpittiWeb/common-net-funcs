@@ -96,8 +96,8 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		const string endpointKey = "same-endpoint";
 
 		// Act
-		int result1 = await service.ExecuteAsync(endpointKey, _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
-		int result2 = await service.ExecuteAsync(endpointKey, _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
+		int result1 = await service.ExecuteAsync(endpointKey, static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		int result2 = await service.ExecuteAsync(endpointKey, static _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken); // Allow stats to update
 
 		// Assert
@@ -116,8 +116,8 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object);
 
 		// Act
-		int result1 = await service.ExecuteAsync("endpoint-1", _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
-		int result2 = await service.ExecuteAsync("endpoint-2", _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
+		int result1 = await service.ExecuteAsync("endpoint-1", static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		int result2 = await service.ExecuteAsync("endpoint-2", static _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		result1.ShouldBe(1);
@@ -154,7 +154,7 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object);
 		const string endpointKey = "test-endpoint";
 
-		await service.ExecuteAsync(endpointKey, _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync(endpointKey, static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken); // Allow stats to update
 
 		// Act
@@ -204,9 +204,9 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		Mock<IServiceProvider> serviceProviderMock = new();
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object);
 
-		await service.ExecuteAsync("endpoint-1", _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
-		await service.ExecuteAsync("endpoint-2", _ => Task.FromResult(2), TaskPriority.High, Current.CancellationToken);
-		await service.ExecuteAsync("endpoint-3", _ => Task.FromResult(3), TaskPriority.Critical, Current.CancellationToken);
+		await service.ExecuteAsync("endpoint-1", static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("endpoint-2", static _ => Task.FromResult(2), TaskPriority.High, Current.CancellationToken);
+		await service.ExecuteAsync("endpoint-3", static _ => Task.FromResult(3), TaskPriority.Critical, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken); // Allow stats to update
 
 		// Act
@@ -246,7 +246,7 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		const string endpointKey = "test-endpoint";
 
 		// Queue a task first to create the queue
-		await service.ExecuteAsync(endpointKey, _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync(endpointKey, static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
 
 		// Act
 		bool result = await service.CancelTasksAsync(endpointKey, TaskPriority.Normal);
@@ -265,7 +265,7 @@ public sealed class PrioritizedEndpointQueueServiceTests
 
 		// Act
 #pragma warning disable CS8619 // Nullability of reference types in value doesn't match target type.
-		string? result = await service.ExecuteAsync<string>("test-key", _ => Task.FromResult<string?>(null), TaskPriority.Normal, Current.CancellationToken);
+		string? result = await service.ExecuteAsync<string>("test-key", static _ => Task.FromResult<string?>(null), TaskPriority.Normal, Current.CancellationToken);
 #pragma warning restore CS8619 // Nullability of reference types in value doesn't match target type.
 
 		// Assert
@@ -316,8 +316,8 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		Mock<IServiceProvider> serviceProviderMock = new();
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object);
 
-		await service.ExecuteAsync("endpoint-1", _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
-		await service.ExecuteAsync("endpoint-2", _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("endpoint-1", static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("endpoint-2", static _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
 
 		Dictionary<string, PrioritizedQueueStats> statsBefore = await service.GetAllQueueStatsAsync();
 		statsBefore.Count.ShouldBe(2);
@@ -338,10 +338,10 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object);
 
 		// Act
-		int intResult = await service.ExecuteAsync("key1", _ => Task.FromResult(42), TaskPriority.Normal, Current.CancellationToken);
-		string? stringResult = await service.ExecuteAsync("key2", _ => Task.FromResult("test"), TaskPriority.Normal, Current.CancellationToken);
-		bool boolResult = await service.ExecuteAsync("key3", _ => Task.FromResult(true), TaskPriority.Normal, Current.CancellationToken);
-		DateTime dateResult = await service.ExecuteAsync("key4", _ => Task.FromResult(DateTime.UtcNow), TaskPriority.Normal, Current.CancellationToken);
+		int intResult = await service.ExecuteAsync("key1", static _ => Task.FromResult(42), TaskPriority.Normal, Current.CancellationToken);
+		string? stringResult = await service.ExecuteAsync("key2", static _ => Task.FromResult("test"), TaskPriority.Normal, Current.CancellationToken);
+		bool boolResult = await service.ExecuteAsync("key3", static _ => Task.FromResult(true), TaskPriority.Normal, Current.CancellationToken);
+		DateTime dateResult = await service.ExecuteAsync("key4", static _ => Task.FromResult(DateTime.UtcNow), TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		intResult.ShouldBe(42);
@@ -404,7 +404,7 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		const string endpointKey = "recent-test";
 
 		// Create and use a queue recently
-		await service.ExecuteAsync(endpointKey, _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync(endpointKey, static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Get the cleanup method via reflection
@@ -486,17 +486,17 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		// Arrange
 		Mock<NLog.Logger> loggerMock = new();
 		Mock<IServiceProvider> serviceProviderMock = new();
-		serviceProviderMock.Setup(sp => sp.GetService(typeof(NLog.Logger))).Returns(loggerMock.Object);
+		serviceProviderMock.Setup(static sp => sp.GetService(typeof(NLog.Logger))).Returns(loggerMock.Object);
 
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object);
 		const string endpointKey = "logger-test";
 
 		// Act - Create a new queue (should trigger logger)
-		await service.ExecuteAsync(endpointKey, _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync(endpointKey, static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Assert - Custom logger should have been retrieved from service provider
-		serviceProviderMock.Verify(sp => sp.GetService(typeof(NLog.Logger)), Times.Once);
+		serviceProviderMock.Verify(static sp => sp.GetService(typeof(NLog.Logger)), Times.Once);
 	}
 
 	[Fact]
@@ -589,9 +589,9 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object);
 
 		// Create multiple queues
-		await service.ExecuteAsync("queue-1", _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
-		await service.ExecuteAsync("queue-2", _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
-		await service.ExecuteAsync("queue-3", _ => Task.FromResult(3), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("queue-1", static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("queue-2", static _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("queue-3", static _ => Task.FromResult(3), TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(150, Current.CancellationToken);
 
 		Dictionary<string, PrioritizedQueueStats> statsBefore = await service.GetAllQueueStatsAsync();
@@ -620,9 +620,9 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object);
 
 		// Create multiple queues
-		await service.ExecuteAsync("queue-A", _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
-		await service.ExecuteAsync("queue-B", _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
-		await service.ExecuteAsync("queue-C", _ => Task.FromResult(3), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("queue-A", static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("queue-B", static _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("queue-C", static _ => Task.FromResult(3), TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(150, Current.CancellationToken);
 
 		// Get the cleanup method via reflection
@@ -647,16 +647,16 @@ public sealed class PrioritizedEndpointQueueServiceTests
 	{
 		// Arrange
 		Mock<IServiceProvider> serviceProviderMock = new();
-		serviceProviderMock.Setup(sp => sp.GetService(typeof(NLog.Logger))).Returns((NLog.Logger?)null);
+		serviceProviderMock.Setup(static sp => sp.GetService(typeof(NLog.Logger))).Returns((NLog.Logger?)null);
 
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object);
 
 		// Act - Create a new queue (will trigger GetOrCreateQueue)
-		await service.ExecuteAsync("logger-test-queue", _ => Task.FromResult(42), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("logger-test-queue", static _ => Task.FromResult(42), TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Assert - ServiceProvider.GetService should have been called for NLog.Logger
-		serviceProviderMock.Verify(sp => sp.GetService(typeof(NLog.Logger)), Times.Once);
+		serviceProviderMock.Verify(static sp => sp.GetService(typeof(NLog.Logger)), Times.Once);
 	}
 
 	[Fact]
@@ -724,7 +724,7 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object, cleanupInterval, cutoffTimeMinutes);
 
 		// Create and execute a task
-		await service.ExecuteAsync("short-lived-queue", _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("short-lived-queue", static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(150, Current.CancellationToken);
 
 		// Verify queue exists
@@ -761,8 +761,8 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object, cleanupInterval, cutoffTimeMinutes);
 
 		// Create multiple queues
-		await service.ExecuteAsync("old-queue-1", _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
-		await service.ExecuteAsync("old-queue-2", _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("old-queue-1", static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("old-queue-2", static _ => Task.FromResult(2), TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(200, Current.CancellationToken);
 
 		Dictionary<string, PrioritizedQueueStats> statsBefore = await service.GetAllQueueStatsAsync();
@@ -798,7 +798,7 @@ public sealed class PrioritizedEndpointQueueServiceTests
 		PrioritizedEndpointQueueService service = new(serviceProviderMock.Object, cleanupInterval, cutoffTimeMinutes);
 
 		// Create a queue
-		await service.ExecuteAsync("queue-to-remove", _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
+		await service.ExecuteAsync("queue-to-remove", static _ => Task.FromResult(1), TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(150, Current.CancellationToken);
 
 		// Wait for cutoff

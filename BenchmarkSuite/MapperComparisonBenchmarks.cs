@@ -52,8 +52,8 @@ public class MapperComparisonBenchmarks
 		complexSource = new ComplexSource
 		{
 			Name = "Complex Object",
-			StringList = Enumerable.Range(0, 10).Select(i => $"Item {i}").ToList(),
-			Dictionary = Enumerable.Range(0, 10).ToDictionary(i => $"Key{i}", i => i),
+			StringList = Enumerable.Range(0, 10).Select(static i => $"Item {i}").ToList(),
+			Dictionary = Enumerable.Range(0, 10).ToDictionary(static i => $"Key{i}", static i => i),
 			NestedObject = new SimpleSource
 			{
 				StringProp = "Nested String",
@@ -64,11 +64,11 @@ public class MapperComparisonBenchmarks
 				GuidProp = Guid.NewGuid()
 			},
 			NumberSet = Enumerable.Range(0, 10).ToHashSet(),
-			StringQueue = new Queue<string>(Enumerable.Range(0, 10).Select(i => $"Queue {i}")),
-			DoubleStack = new Stack<double>(Enumerable.Range(0, 10).Select(i => (double)i))
+			StringQueue = new Queue<string>(Enumerable.Range(0, 10).Select(static i => $"Queue {i}")),
+			DoubleStack = new Stack<double>(Enumerable.Range(0, 10).Select(static i => (double)i))
 		};
 
-		simpleList = Enumerable.Range(0, 100).Select(i => new SimpleSource
+		simpleList = Enumerable.Range(0, 100).Select(static i => new SimpleSource
 		{
 			StringProp = $"String {i}",
 			IntProp = i,

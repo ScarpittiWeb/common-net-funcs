@@ -391,7 +391,7 @@ public static partial class Collections
 	[return: NotNullIfNotNull(nameof(items))]
 	public static IEnumerable<string>? SelectNonEmpty(this IEnumerable<string?>? items)
 	{
-		return items?.Where(x => !x.IsNullOrWhiteSpace()).Select(x => x!);
+		return items?.Where(static x => !x.IsNullOrWhiteSpace()).Select(static x => x!);
 	}
 
 	/// <summary>
@@ -403,7 +403,7 @@ public static partial class Collections
 	[return: NotNullIfNotNull(nameof(items))]
 	public static IEnumerable<T>? SelectNonNull<T>(this IEnumerable<T?>? items)
 	{
-		return items?.Where(x => x != null!).Select(x => x!);
+		return items?.Where(static x => x != null!).Select(static x => x!);
 	}
 
 	/// <summary>
@@ -887,7 +887,7 @@ public static partial class Collections
 
 		public TypeAccessor(Type type)
 		{
-			PropertyInfo[] properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(x => x.CanRead).ToArray();
+			PropertyInfo[] properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(static x => x.CanRead).ToArray();
 
 			SchemaTable = new DataTable();
 			PropertyGetters = new Func<object, object>[properties.Length];

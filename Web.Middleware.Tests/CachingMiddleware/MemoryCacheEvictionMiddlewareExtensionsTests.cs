@@ -21,7 +21,7 @@ public sealed class MemoryCacheEvictionMiddlewareExtensionsTests
 		services.MemoryValueCaching();
 
 		// Assert
-		services.ShouldContain(x => x.ServiceType == typeof(IMemoryCache));
+		services.ShouldContain(static x => x.ServiceType == typeof(IMemoryCache));
 	}
 
 	[RetryFact(3)]
@@ -34,7 +34,7 @@ public sealed class MemoryCacheEvictionMiddlewareExtensionsTests
 		services.MemoryValueCaching();
 
 		// Assert
-		ServiceDescriptor? trackerDescriptor = services.FirstOrDefault(x => x.ServiceType == typeof(CacheTracker));
+		ServiceDescriptor? trackerDescriptor = services.FirstOrDefault(static x => x.ServiceType == typeof(CacheTracker));
 		trackerDescriptor.ShouldNotBeNull();
 		trackerDescriptor.Lifetime.ShouldBe(ServiceLifetime.Singleton);
 	}
@@ -49,7 +49,7 @@ public sealed class MemoryCacheEvictionMiddlewareExtensionsTests
 		services.MemoryValueCaching();
 
 		// Assert
-		ServiceDescriptor? metricsDescriptor = services.FirstOrDefault(x => x.ServiceType == typeof(CacheMetrics));
+		ServiceDescriptor? metricsDescriptor = services.FirstOrDefault(static x => x.ServiceType == typeof(CacheMetrics));
 		metricsDescriptor.ShouldNotBeNull();
 		metricsDescriptor.Lifetime.ShouldBe(ServiceLifetime.Singleton);
 	}
@@ -73,13 +73,13 @@ public sealed class MemoryCacheEvictionMiddlewareExtensionsTests
 		// Arrange
 		ServiceCollection services = new();
 		services.AddMemoryCache();
-		int initialMemoryCacheCount = services.Count(x => x.ServiceType == typeof(IMemoryCache));
+		int initialMemoryCacheCount = services.Count(static x => x.ServiceType == typeof(IMemoryCache));
 
 		// Act
 		services.MemoryValueCaching();
 
 		// Assert
-		int finalMemoryCacheCount = services.Count(x => x.ServiceType == typeof(IMemoryCache));
+		int finalMemoryCacheCount = services.Count(static x => x.ServiceType == typeof(IMemoryCache));
 		finalMemoryCacheCount.ShouldBe(initialMemoryCacheCount);
 	}
 

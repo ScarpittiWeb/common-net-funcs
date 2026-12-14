@@ -17,7 +17,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstAll_ExportsUnignoredFieldsAsConstLiteral()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -41,7 +41,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstSelected_OnlyExportsFieldsMarkedWithTsExportConst()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -59,7 +59,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstAll_EmitsWarningCommentWhenEnabled()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = true;
@@ -74,7 +74,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstEmptyAfterIgnoring_StillWritesEmptyObjectLiteral()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -95,7 +95,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstRichTypes_SerializesEveryFieldKindCorrectly()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -123,7 +123,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	{
 		// TimeSpan has no dedicated case in SerializeTsValue, so it recurses into
 		// SerializeTsObjectLiteral over TimeSpan's own public properties.
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -139,7 +139,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstCamelCaseForProperties_LowercasesFirstCharacterOfFieldNames()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -156,7 +156,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstExportPureTypings_EmitsAmbientDeclareConstInsteadOfLiteral()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -180,7 +180,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstUseModulesFalse_WrapsInNamespaceMirroringCSharpNamespace()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = false;
 			ctx.Global.WriteWarningComment = false;
@@ -198,7 +198,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstUseModulesFalse_NoRootNamespace_NoTopLevelExport()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = false;
 			ctx.Global.WriteWarningComment = false;
@@ -218,7 +218,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsCollectionsAll_ExcludesIgnoredDictionaryAndScalarFields()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -237,7 +237,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsCollectionsSelected_OnlyExportsFieldsMarkedWithTsExportCollection()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -253,7 +253,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsCollectionsWithNoEligibleFields_WritesNoFile()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.RootNamespace = CollectionsRoot;
@@ -269,7 +269,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsCollectionsReferences_UseModulesTrue_ImportsRealGeneratedTypeNames()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -293,7 +293,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsCollectionsReferences_UnresolvedToUnknown_FallsBackToUnknown()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -310,7 +310,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsCollectionsReferences_UseModulesFalse_QualifiesWithNamespaceInsteadOfImporting()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = false;
 			ctx.Global.WriteWarningComment = false;
@@ -328,7 +328,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsCollectionsCrossNamespace_UseModulesTrue_ComputesRelativeImportPath()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -350,7 +350,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsCollectionsExportPureTypings_EmitsAmbientReadonlyArrayDeclaration()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -368,7 +368,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsCollectionsCamelCaseForProperties_LowercasesFirstCharacterOfFieldNames()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -388,7 +388,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstAndTsInterfaceAutoI_WritesToDistinctConstantsFileName()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -408,7 +408,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsCollectionAndTsInterfacePlain_WritesToDistinctConstantsFileName()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -428,7 +428,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_TsConstAndTsCollectionAndTsClass_CombinesBothSectionsInDistinctConstantsFileName()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -451,7 +451,7 @@ public sealed class ReinforcedTypingsFluentConfigTests
 	[Fact]
 	public void Configure_WithGenerateValibotSchemaTypesPresent_DoesNotThrow()
 	{
-		Should.NotThrow(() => RtTestHarness.RunConfigure(ctx =>
+		Should.NotThrow(static () => RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 		}));
@@ -516,7 +516,7 @@ public sealed class ReinforcedTypingsFluentConfigBehaviorTests
 	[Fact]
 	public void Configure_TsConstSerializesFalseDatesAndSkipsIgnoredOrUnreadableProperties()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -535,7 +535,7 @@ public sealed class ReinforcedTypingsFluentConfigBehaviorTests
 	[Fact]
 	public void Configure_TsCollectionsHandlesGenericDictionariesEnumerablesNullableAndUnexportedEnums()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -554,7 +554,7 @@ public sealed class ReinforcedTypingsFluentConfigBehaviorTests
 	[Fact]
 	public void Configure_PureTypingsUsesNamespaceAndGlobalDeclarationsAccordingToNamespace()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = false;
 			ctx.Global.ExportPureTypings = true;
@@ -574,7 +574,7 @@ public sealed class ReinforcedTypingsFluentConfigBehaviorTests
 	[Fact]
 	public void Configure_DiscardNamespacesFlattensModuleOutput()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.DiscardNamespacesWhenUsingModules = true;
@@ -589,7 +589,7 @@ public sealed class ReinforcedTypingsFluentConfigBehaviorTests
 	[Fact]
 	public void Configure_ChildCollectionImportsParentTypeWithParentRelativePath()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Global.UseModules = true;
 			ctx.Global.WriteWarningComment = false;
@@ -604,7 +604,7 @@ public sealed class ReinforcedTypingsFluentConfigBehaviorTests
 	[Fact]
 	public void Configure_NonHierarchicalTargetResolvesTargetFileDirectory()
 	{
-		string outDir = RtTestHarness.RunConfigure(ctx =>
+		string outDir = RtTestHarness.RunConfigure(static ctx =>
 		{
 			ctx.Hierarchical = false;
 			ctx.TargetFile = Path.Combine(ctx.TargetDirectory!, "bundle.ts");

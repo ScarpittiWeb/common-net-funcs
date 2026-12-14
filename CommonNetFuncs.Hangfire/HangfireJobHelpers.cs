@@ -213,7 +213,7 @@ public static class HangfireJobHelpers
 		IReadOnlyList<object> jobArgs = job.Args;
 
 		// Build name→index map once instead of O(n) Array.FindIndex per key
-		Dictionary<string, int> paramIndexMap = paramInfos.Select((p, i) => (p.Name!, i)).ToDictionary(x => x.Item1, x => x.i, StringComparer.OrdinalIgnoreCase);
+		Dictionary<string, int> paramIndexMap = paramInfos.Select(static (p, i) => (p.Name!, i)).ToDictionary(static x => x.Item1, static x => x.i, StringComparer.OrdinalIgnoreCase);
 
 		foreach (KeyValuePair<string, string> kvp in matchParameters)
 		{

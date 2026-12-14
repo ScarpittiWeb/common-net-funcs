@@ -158,7 +158,7 @@ public static class ImageFingerprinting
 				}
 			}
 		}
-		return duplicates.OrderByDescending(r => r.SimilarityPercent).ToList();
+		return duplicates.OrderByDescending(static r => r.SimilarityPercent).ToList();
 	}
 
 	/// <summary>Convenience: scan a directory and return all duplicate pairs.</summary>

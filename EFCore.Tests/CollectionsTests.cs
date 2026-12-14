@@ -1338,7 +1338,7 @@ public sealed class EfCoreCollectionsBehaviorTests
 	private static (IServiceProvider Provider, CoverageContext Context) CreateProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContextPool<CoverageContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+		services.AddDbContextPool<CoverageContext>(static options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		ServiceProvider provider = services.BuildServiceProvider();
 		return (provider, provider.GetRequiredService<CoverageContext>());
 	}
@@ -1349,7 +1349,7 @@ public sealed class EfCoreCollectionsBehaviorTests
 	private static IServiceProvider CreateThrowingTrackingProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContext<ThrowOnTrackingContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+		services.AddDbContext<ThrowOnTrackingContext>(static options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		return services.BuildServiceProvider();
 	}
 
@@ -1424,7 +1424,7 @@ public sealed class EfCoreCollectionsBehaviorTests
 	{
 		DateTime local = new(2024, 6, 15, 10, 30, 0, DateTimeKind.Local);
 		IProperty property = Substitute.For<IProperty>();
-		property.When(x => x.GetColumnType()).Do(_ => throw new InvalidCastException("not relational"));
+		property.When(static x => x.GetColumnType()).Do(static _ => throw new InvalidCastException("not relational"));
 		IEntityType entityType = Substitute.For<IEntityType>();
 		PropertyInfo clrProperty = typeof(CoverageDateEntity).GetProperty(nameof(CoverageDateEntity.CreatedDate))!;
 		entityType.FindProperty(clrProperty.Name).Returns(property);

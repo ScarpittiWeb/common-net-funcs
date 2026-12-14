@@ -44,7 +44,7 @@ internal static class EndpointUpdateHelper
 			List<ValidationResult> failedValidations = [];
 			if (!Validator.TryValidateObject(updateModel, new(updateModel), failedValidations))
 			{
-				return new(EntityUpdateStatus.ValidationFailed, Errors: failedValidations.ToDictionary(x => x.MemberNames.FirstOrDefault() ?? "Error", x => new string[] { x.ErrorMessage! }));
+				return new(EntityUpdateStatus.ValidationFailed, Errors: failedValidations.ToDictionary(static x => x.MemberNames.FirstOrDefault() ?? "Error", static x => new string[] { x.ErrorMessage! }));
 			}
 
 			updateModel.CopyPropertiesTo(dbModel);

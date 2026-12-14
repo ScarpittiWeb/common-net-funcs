@@ -224,7 +224,7 @@ public sealed class CacheManagerTests
 
 		// Act
 
-		string result = cacheManager.GetOrAddCache(1, k => $"Value{k}");
+		string result = cacheManager.GetOrAddCache(1, static k => $"Value{k}");
 
 		// Assert
 
@@ -243,7 +243,7 @@ public sealed class CacheManagerTests
 
 		// Act
 
-		string result = cacheManager.GetOrAddCache(1, _ => "New");
+		string result = cacheManager.GetOrAddCache(1, static _ => "New");
 
 		// Assert
 
@@ -260,7 +260,7 @@ public sealed class CacheManagerTests
 
 		// Act
 
-		string result = cacheManager.GetOrAddLimitedCache(1, k => $"Value{k}");
+		string result = cacheManager.GetOrAddLimitedCache(1, static k => $"Value{k}");
 
 		// Assert
 
@@ -279,7 +279,7 @@ public sealed class CacheManagerTests
 
 		// Act
 
-		string result = cacheManager.GetOrAddLimitedCache(1, _ => "New");
+		string result = cacheManager.GetOrAddLimitedCache(1, static _ => "New");
 
 		// Assert
 
@@ -598,7 +598,7 @@ public sealed class CacheManagerFifoTests
 
 		// Act
 
-		string result = cacheManager.GetOrAddCache(1, k => $"Value{k}");
+		string result = cacheManager.GetOrAddCache(1, static k => $"Value{k}");
 
 		// Assert
 
@@ -617,7 +617,7 @@ public sealed class CacheManagerFifoTests
 
 		// Act
 
-		string result = cacheManager.GetOrAddCache(1, _ => "New");
+		string result = cacheManager.GetOrAddCache(1, static _ => "New");
 
 		// Assert
 
@@ -634,7 +634,7 @@ public sealed class CacheManagerFifoTests
 
 		// Act
 
-		string result = cacheManager.GetOrAddLimitedCache(1, k => $"Value{k}");
+		string result = cacheManager.GetOrAddLimitedCache(1, static k => $"Value{k}");
 
 		// Assert
 
@@ -653,7 +653,7 @@ public sealed class CacheManagerFifoTests
 
 		// Act
 
-		string result = cacheManager.GetOrAddLimitedCache(1, _ => "New");
+		string result = cacheManager.GetOrAddLimitedCache(1, static _ => "New");
 
 		// Assert
 

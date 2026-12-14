@@ -108,6 +108,6 @@ public sealed class UseCustomHeadersMiddlewareTests
 	public void Constructor_NullNext_ThrowsArgumentNullException()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => new UseCustomHeadersMiddleware(null!));
+		Should.Throw<ArgumentNullException>(static () => new UseCustomHeadersMiddleware(null!));
 	}
 }

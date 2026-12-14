@@ -78,7 +78,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? result = await testDbContext.UpdateMany(whereExpression: _ => true, updateSetters: s => s.SetProperty(x => x.Name, newName), cancellationToken: Current.CancellationToken);
+		int? result = await testDbContext.UpdateMany(whereExpression: static _ => true, updateSetters: static s => s.SetProperty(static x => x.Name, newName), cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -87,7 +87,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		{
 			TestDbContext context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
 			List<TestEntity> updatedEntities = await context.TestEntities.ToListAsync(cancellationToken: Current.CancellationToken);
-			updatedEntities.ShouldAllBe(e => e.Name == newName);
+			updatedEntities.ShouldAllBe(static e => e.Name == newName);
 		}
 	}
 
@@ -200,7 +200,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		TimeSpan timeout = TimeSpan.FromSeconds(30);
 
 		// Act
-		int? result = await testDbContext.UpdateMany(whereExpression: _ => true, updateSetters: s => s.SetProperty(x => x.Name, "NewName"), queryTimeout: timeout, cancellationToken: Current.CancellationToken);
+		int? result = await testDbContext.UpdateMany(whereExpression: static _ => true, updateSetters: static s => s.SetProperty(static x => x.Name, "NewName"), queryTimeout: timeout, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -225,8 +225,8 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 
 		// Act
 		int? result = await testDbContext.UpdateMany(
-			whereExpression: _ => true,
-			updateSetters: s => s.SetProperty(x => x.Name, "NewName"),
+			whereExpression: static _ => true,
+			updateSetters: static s => s.SetProperty(static x => x.Name, "NewName"),
 			cancellationToken: cts.Token);
 
 		// Assert - SQLite may complete before cancellation or return 0 or null
@@ -253,7 +253,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? result = await testDbContext.UpdateMany(whereExpression: x => x.Name == "EvenName", updateSetters: s => s.SetProperty(x => x.Name, "UpdatedEvenName"), cancellationToken: Current.CancellationToken);
+		int? result = await testDbContext.UpdateMany(whereExpression: static x => x.Name == "EvenName", updateSetters: static s => s.SetProperty(static x => x.Name, "UpdatedEvenName"), cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -261,10 +261,10 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		using (IServiceScope scope = serviceProvider.CreateScope())
 		{
 			TestDbContext context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
-			List<TestEntity> updatedEntities = await context.TestEntities.Where(x => x.Name == "UpdatedEvenName").ToListAsync(Current.CancellationToken);
+			List<TestEntity> updatedEntities = await context.TestEntities.Where(static x => x.Name == "UpdatedEvenName").ToListAsync(Current.CancellationToken);
 			updatedEntities.Count.ShouldBe(5);
 
-			List<TestEntity> notUpdatedEntities = await context.TestEntities.Where(x => x.Name == "OddName").ToListAsync(Current.CancellationToken);
+			List<TestEntity> notUpdatedEntities = await context.TestEntities.Where(static x => x.Name == "OddName").ToListAsync(Current.CancellationToken);
 			notUpdatedEntities.Count.ShouldBe(5);
 		}
 	}
@@ -288,7 +288,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? result = await testDbContext.UpdateMany(whereExpression: _ => true, updateSetters: s => s.SetProperty(x => x.Name, x => x.Name + "_Updated"), cancellationToken: Current.CancellationToken);
+		int? result = await testDbContext.UpdateMany(whereExpression: static _ => true, updateSetters: static s => s.SetProperty(static x => x.Name, static x => x.Name + "_Updated"), cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -297,7 +297,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		{
 			TestDbContext context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
 			List<TestEntity> updatedEntities = await context.TestEntities.ToListAsync(Current.CancellationToken);
-			updatedEntities.ShouldAllBe(e => e.Name.EndsWith("_Updated"));
+			updatedEntities.ShouldAllBe(static e => e.Name.EndsWith("_Updated"));
 		}
 	}
 
@@ -351,7 +351,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? result = await testDbContext.UpdateMany(whereExpression: _ => true, updateSetters: s => s.SetProperty(x => x.Name, newName), cancellationToken: Current.CancellationToken);
+		int? result = await testDbContext.UpdateMany(whereExpression: static _ => true, updateSetters: static s => s.SetProperty(static x => x.Name, newName), cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -359,7 +359,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		using (IServiceScope scope = serviceProvider.CreateScope())
 		{
 			TestDbContext context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
-			int updatedCount = await context.TestEntities.CountAsync(x => x.Name == newName, Current.CancellationToken);
+			int updatedCount = await context.TestEntities.CountAsync(static x => x.Name == newName, Current.CancellationToken);
 			updatedCount.ShouldBe(100);
 		}
 	}
@@ -450,8 +450,8 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 
 		// Act
 		int? result = await testDbContext.UpdateMany(
-			whereExpression: _ => true,
-			updateSetters: s => s.SetProperty(x => x.Name, "AllParamsTest"),
+			whereExpression: static _ => true,
+			updateSetters: static s => s.SetProperty(static x => x.Name, "AllParamsTest"),
 			queryTimeout: TimeSpan.FromSeconds(30),
 			cancellationToken: cts.Token);
 
@@ -462,7 +462,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		{
 			TestDbContext context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
 			List<TestEntity> updatedEntities = await context.TestEntities.ToListAsync(Current.CancellationToken);
-			updatedEntities.ShouldAllBe(e => e.Name == "AllParamsTest");
+			updatedEntities.ShouldAllBe(static e => e.Name == "AllParamsTest");
 		}
 	}
 
@@ -534,7 +534,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? result = await testDbContext.DeleteMany(x => x.Name == "ToDelete", cancellationToken: Current.CancellationToken);
+		int? result = await testDbContext.DeleteMany(static x => x.Name == "ToDelete", cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -546,7 +546,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 			remainingCount.ShouldBe(5);
 
 			List<TestEntity> remaining = await context.TestEntities.ToListAsync(Current.CancellationToken);
-			remaining.ShouldAllBe(e => e.Name == "ToKeep");
+			remaining.ShouldAllBe(static e => e.Name == "ToKeep");
 		}
 	}
 
@@ -750,7 +750,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? result = await testDbContext.DeleteMany(x => x.Name == "Group1" || x.Name == "Group3", cancellationToken: Current.CancellationToken);
+		int? result = await testDbContext.DeleteMany(static x => x.Name == "Group1" || x.Name == "Group3", cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -760,7 +760,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 			TestDbContext context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
 			List<TestEntity> remaining = await context.TestEntities.ToListAsync(Current.CancellationToken);
 			remaining.Count.ShouldBe(4);
-			remaining.ShouldAllBe(e => e.Name == "Group2");
+			remaining.ShouldAllBe(static e => e.Name == "Group2");
 		}
 	}
 
@@ -784,7 +784,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? result = await testDbContext.DeleteMany(x => x.Name != "Keep", cancellationToken: Current.CancellationToken);
+		int? result = await testDbContext.DeleteMany(static x => x.Name != "Keep", cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -794,7 +794,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 			TestDbContext context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
 			List<TestEntity> remaining = await context.TestEntities.ToListAsync(Current.CancellationToken);
 			remaining.Count.ShouldBe(4);
-			remaining.ShouldAllBe(e => e.Name == "Keep");
+			remaining.ShouldAllBe(static e => e.Name == "Keep");
 		}
 	}
 
@@ -857,7 +857,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		// The operation may complete before cancellation or throw, or return null
 		try
 		{
-			int? result = await testDbContext.DeleteMany(x => x.Id > 0, cancellationToken: Current.CancellationToken);
+			int? result = await testDbContext.DeleteMany(static x => x.Id > 0, cancellationToken: Current.CancellationToken);
 			// If it completes, result could be null, 0, or the count
 			result.ShouldBeOneOf(null, 0, 5);
 		}
@@ -935,8 +935,8 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act - Delete in multiple batches
-		int? result1 = await testDbContext.DeleteMany(x => x.Name == "Batch1", cancellationToken: Current.CancellationToken);
-		int? result2 = await testDbContext.DeleteMany(x => x.Name == "Batch2", cancellationToken: Current.CancellationToken);
+		int? result1 = await testDbContext.DeleteMany(static x => x.Name == "Batch1", cancellationToken: Current.CancellationToken);
+		int? result2 = await testDbContext.DeleteMany(static x => x.Name == "Batch2", cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result1.ShouldNotBeNull();
@@ -949,7 +949,7 @@ public sealed class BaseDbContextActionsExecuteTests : IDisposable
 			TestDbContext context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
 			List<TestEntity> remaining = await context.TestEntities.ToListAsync(Current.CancellationToken);
 			remaining.Count.ShouldBe(5);
-			remaining.ShouldAllBe(e => e.Name == "Batch3");
+			remaining.ShouldAllBe(static e => e.Name == "Batch3");
 		}
 	}
 

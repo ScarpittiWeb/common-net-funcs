@@ -39,7 +39,7 @@ public sealed class FfmpegRawCallsHelpersTests
 		RawMediaInfo result = await Helpers.GetMediaInfoAsync(testVideoPath);
 
 		// Assert
-		MediaStream? videoStream = result.Streams.FirstOrDefault(s => s?.CodecType == CodecType.Video);
+		MediaStream? videoStream = result.Streams.FirstOrDefault(static s => s?.CodecType == CodecType.Video);
 		videoStream.ShouldNotBeNull();
 		videoStream.CodecType.ShouldBe(CodecType.Video);
 		videoStream.CodecName.ShouldNotBeNullOrWhiteSpace();
@@ -61,7 +61,7 @@ public sealed class FfmpegRawCallsHelpersTests
 		RawMediaInfo result = await Helpers.GetMediaInfoAsync(testAudioVideoPath);
 
 		// Assert - Should have both video and audio streams
-		MediaStream? audioStream = result.Streams.FirstOrDefault(s => s?.CodecType == CodecType.Audio);
+		MediaStream? audioStream = result.Streams.FirstOrDefault(static s => s?.CodecType == CodecType.Audio);
 		audioStream.ShouldNotBeNull();
 		audioStream.CodecType.ShouldBe(CodecType.Audio);
 		audioStream.CodecName.ShouldNotBeNullOrWhiteSpace();
@@ -69,7 +69,7 @@ public sealed class FfmpegRawCallsHelpersTests
 		result.AudioFormat.ShouldBe(audioStream.CodecName);
 
 		// Should also have video stream
-		MediaStream? videoStream = result.Streams.FirstOrDefault(s => s?.CodecType == CodecType.Video);
+		MediaStream? videoStream = result.Streams.FirstOrDefault(static s => s?.CodecType == CodecType.Video);
 		videoStream.ShouldNotBeNull();
 	}
 
@@ -90,7 +90,7 @@ public sealed class FfmpegRawCallsHelpersTests
 		RawMediaInfo result = await Helpers.GetMediaInfoAsync(testVideoPath);
 
 		// Assert - Frame rate should be calculated properly
-		MediaStream? videoStream = result.Streams.FirstOrDefault(s => s?.CodecType == CodecType.Video);
+		MediaStream? videoStream = result.Streams.FirstOrDefault(static s => s?.CodecType == CodecType.Video);
 
 		// Frame rate should be greater than 0 for valid video
 		videoStream?.FrameRate.ShouldBeGreaterThanOrEqualTo(0);
@@ -117,7 +117,7 @@ public sealed class FfmpegRawCallsHelpersTests
 		result.Duration.ShouldBeGreaterThan(TimeSpan.Zero);
 		if (result.Streams.AnyFast())
 		{
-			TimeSpan maxStreamDuration = result.Streams.Where(x => x?.Duration > TimeSpan.Zero).Select(x => x.Duration).DefaultIfEmpty(TimeSpan.Zero).Max();
+			TimeSpan maxStreamDuration = result.Streams.Where(static x => x?.Duration > TimeSpan.Zero).Select(static x => x.Duration).DefaultIfEmpty(TimeSpan.Zero).Max();
 
 			if (maxStreamDuration > TimeSpan.Zero)
 			{
@@ -157,16 +157,16 @@ public sealed class FfmpegRawCallsHelpersTests
 		RawMediaInfo result = await Helpers.GetMediaInfoAsync(testSubtitlesPath);
 
 		// Assert - Should have video, audio, and subtitle streams
-		MediaStream? subtitleStream = result.Streams.FirstOrDefault(s => s?.CodecType == CodecType.Subtitle);
+		MediaStream? subtitleStream = result.Streams.FirstOrDefault(static s => s?.CodecType == CodecType.Subtitle);
 		subtitleStream.ShouldNotBeNull();
 		subtitleStream.CodecType.ShouldBe(CodecType.Subtitle);
 		subtitleStream.CodecName.ShouldNotBeNullOrWhiteSpace();
 		subtitleStream.Duration.ShouldBeGreaterThan(TimeSpan.Zero);
 
 		// Should also have video and audio streams
-		MediaStream? videoStream = result.Streams.FirstOrDefault(s => s?.CodecType == CodecType.Video);
+		MediaStream? videoStream = result.Streams.FirstOrDefault(static s => s?.CodecType == CodecType.Video);
 		videoStream.ShouldNotBeNull();
-		MediaStream? audioStream = result.Streams.FirstOrDefault(s => s?.CodecType == CodecType.Audio);
+		MediaStream? audioStream = result.Streams.FirstOrDefault(static s => s?.CodecType == CodecType.Audio);
 		audioStream.ShouldNotBeNull();
 	}
 
@@ -198,9 +198,9 @@ public sealed class FfmpegRawCallsHelpersTests
 
 		// Assert - Should have exactly 3 streams (video, audio, subtitle)
 		result.Streams.Length.ShouldBe(3);
-		result.Streams.Count(s => s?.CodecType == CodecType.Video).ShouldBe(1);
-		result.Streams.Count(s => s?.CodecType == CodecType.Audio).ShouldBe(1);
-		result.Streams.Count(s => s?.CodecType == CodecType.Subtitle).ShouldBe(1);
+		result.Streams.Count(static s => s?.CodecType == CodecType.Video).ShouldBe(1);
+		result.Streams.Count(static s => s?.CodecType == CodecType.Audio).ShouldBe(1);
+		result.Streams.Count(static s => s?.CodecType == CodecType.Subtitle).ShouldBe(1);
 	}
 }
 

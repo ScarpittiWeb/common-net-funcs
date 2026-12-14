@@ -307,7 +307,7 @@ public sealed partial class BaseDbContextActionsTests
 		// Assert
 		results.ShouldNotBeNull();
 		results.Count.ShouldBe(entities.Count);
-		results.Select(x => x.Id).ShouldBe(entities.Select(x => x.Id));
+		results.Select(static x => x.Id).ShouldBe(entities.Select(static x => x.Id));
 	}
 
 	[Fact]
@@ -370,11 +370,11 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		List<string>? results = await testDbContext.GetAll(x => x.Name, cancellationToken: Current.CancellationToken);
+		List<string>? results = await testDbContext.GetAll(static x => x.Name, cancellationToken: Current.CancellationToken);
 
 		results.ShouldNotBeNull();
 		results.Count.ShouldBe(entities.Count);
-		results.ShouldAllBe(x => !string.IsNullOrEmpty(x));
+		results.ShouldAllBe(static x => !string.IsNullOrEmpty(x));
 	}
 
 	[Fact]
@@ -386,11 +386,11 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		List<string>? results = await testDbContext.GetAllFull(x => x.Name, cancellationToken: Current.CancellationToken);
+		List<string>? results = await testDbContext.GetAllFull(static x => x.Name, cancellationToken: Current.CancellationToken);
 
 		results.ShouldNotBeNull();
 		results.Count.ShouldBe(entities.Count);
-		results.ShouldAllBe(x => !string.IsNullOrEmpty(x));
+		results.ShouldAllBe(static x => !string.IsNullOrEmpty(x));
 	}
 
 	[Fact]
@@ -612,7 +612,7 @@ public sealed partial class BaseDbContextActionsTests
 		// Act
 		List<string> results = [];
 		IAsyncEnumerable<string>? stream = testDbContext.GetAllStreaming(
-			x => x.Name,
+			static x => x.Name,
 			globalFilterOptions: filterOptions,
 			cancellationToken: Current.CancellationToken);
 
@@ -642,7 +642,7 @@ public sealed partial class BaseDbContextActionsTests
 		// Act
 		List<string> results = [];
 		IAsyncEnumerable<string>? stream = testDbContext.GetAllFullStreaming(
-			x => x.Name,
+			static x => x.Name,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: filterOptions,
 			cancellationToken: Current.CancellationToken);
@@ -671,7 +671,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		List<string>? results = await testDbContext.GetAll(
-			x => x.Name,
+			static x => x.Name,
 			globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = true },
 			cancellationToken: Current.CancellationToken);
 
@@ -692,7 +692,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		List<string>? results = await testDbContext.GetAllFull(
-			x => x.Name,
+			static x => x.Name,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = ["Filter1"] },
 			cancellationToken: Current.CancellationToken);
@@ -949,7 +949,7 @@ public sealed partial class BaseDbContextActionsTests
 		using CancellationTokenSource cts = new();
 		await cts.CancelAsync();
 
-		List<TestEntity>? result = await testDbContext.GetWithFilter(_ => true, cancellationToken: cts.Token);
+		List<TestEntity>? result = await testDbContext.GetWithFilter(static _ => true, cancellationToken: cts.Token);
 
 		result.ShouldBeNull();
 	}
@@ -1129,7 +1129,7 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddAsync(entity, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		FullQueryOptions options = new() { SplitQueryOverride = true };
 
@@ -1149,7 +1149,7 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddAsync(entity, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		FullQueryOptions options = new() { SplitQueryOverride = false };
 
@@ -1169,7 +1169,7 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddAsync(entity, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		FullQueryOptions options = new() { SplitQueryOverride = false };
 		List<TestEntity> results = new();
@@ -1202,7 +1202,7 @@ public sealed partial class BaseDbContextActionsTests
 		// Act
 		List<TestEntity> results = [];
 		IAsyncEnumerable<TestEntity>? stream = testDbContext.GetWithFilterStreaming(
-			x => x.Id > 0,
+			static x => x.Id > 0,
 			globalFilterOptions: filterOptions,
 			cancellationToken: Current.CancellationToken);
 
@@ -1232,7 +1232,7 @@ public sealed partial class BaseDbContextActionsTests
 		// Act
 		List<TestEntity> results = [];
 		IAsyncEnumerable<TestEntity>? stream = testDbContext.GetWithFilterFullStreaming(
-			x => x.Id > 0,
+			static x => x.Id > 0,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: filterOptions,
 			cancellationToken: Current.CancellationToken);
@@ -1263,8 +1263,8 @@ public sealed partial class BaseDbContextActionsTests
 		// Act
 		List<string> results = [];
 		IAsyncEnumerable<string>? stream = testDbContext.GetWithFilterStreaming(
-			x => x.Id > 0,
-			x => x.Name,
+			static x => x.Id > 0,
+			static x => x.Name,
 			globalFilterOptions: filterOptions,
 			cancellationToken: Current.CancellationToken);
 
@@ -1294,8 +1294,8 @@ public sealed partial class BaseDbContextActionsTests
 		// Act
 		List<string> results = [];
 		IAsyncEnumerable<string>? stream = testDbContext.GetWithFilterFullStreaming(
-			x => x.Id > 0,
-			x => x.Name,
+			static x => x.Id > 0,
+			static x => x.Name,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: filterOptions,
 			cancellationToken: Current.CancellationToken);
@@ -1324,8 +1324,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		List<string>? results = await testDbContext.GetWithFilter(
-			x => x.Id > 0,
-			x => x.Name,
+			static x => x.Id > 0,
+			static x => x.Name,
 			globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = false },
 			cancellationToken: Current.CancellationToken);
 
@@ -1346,8 +1346,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		List<string>? results = await testDbContext.GetWithFilterFull(
-			x => x.Id > 0,
-			x => x.Name,
+			static x => x.Id > 0,
+			static x => x.Name,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = null },
 			cancellationToken: Current.CancellationToken);
@@ -1368,7 +1368,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		List<TestEntity>? results = await testDbContext.GetWithFilter(true, x => x.Id > 0, fullQueryOptions: new FullQueryOptions { SplitQueryOverride = true }, cancellationToken: Current.CancellationToken);
+		List<TestEntity>? results = await testDbContext.GetWithFilter(true, static x => x.Id > 0, fullQueryOptions: new FullQueryOptions { SplitQueryOverride = true }, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		results.ShouldNotBeNull();
@@ -1385,7 +1385,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		List<TestEntity>? results = await testDbContext.GetWithFilter(true, x => x.Id > 0, fullQueryOptions: new FullQueryOptions { SplitQueryOverride = false }, cancellationToken: Current.CancellationToken);
+		List<TestEntity>? results = await testDbContext.GetWithFilter(true, static x => x.Id > 0, fullQueryOptions: new FullQueryOptions { SplitQueryOverride = false }, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		results.ShouldNotBeNull();
@@ -1403,7 +1403,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		List<TestEntity> results = new();
-		await foreach (TestEntity entity in testDbContext.GetWithFilterStreaming(true, x => x.Id > 0, fullQueryOptions: new FullQueryOptions { SplitQueryOverride = true },
+		await foreach (TestEntity entity in testDbContext.GetWithFilterStreaming(true, static x => x.Id > 0, fullQueryOptions: new FullQueryOptions { SplitQueryOverride = true },
 			cancellationToken: Current.CancellationToken) ?? AsyncEnumerable.Empty<TestEntity>())
 		{
 			results.Add(entity);
@@ -1425,7 +1425,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		List<TestEntity> results = new();
-		await foreach (TestEntity entity in testDbContext.GetWithFilterStreaming(true, x => x.Id > 0, fullQueryOptions: new FullQueryOptions { SplitQueryOverride = false },
+		await foreach (TestEntity entity in testDbContext.GetWithFilterStreaming(true, static x => x.Id > 0, fullQueryOptions: new FullQueryOptions { SplitQueryOverride = false },
 			cancellationToken: Current.CancellationToken) ?? AsyncEnumerable.Empty<TestEntity>())
 		{
 			results.Add(entity);
@@ -1446,7 +1446,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		List<TestEntity>? results = await testDbContext.GetWithFilter(true, x => x.Id > 0, trackEntities: true, cancellationToken: Current.CancellationToken);
+		List<TestEntity>? results = await testDbContext.GetWithFilter(true, static x => x.Id > 0, trackEntities: true, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		results.ShouldNotBeNull();
@@ -1465,7 +1465,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		List<TestEntity> results = new();
-		await foreach (TestEntity entity in testDbContext.GetWithFilterStreaming(true, x => x.Id > 0, trackEntities: true, cancellationToken: Current.CancellationToken) ?? AsyncEnumerable.Empty<TestEntity>())
+		await foreach (TestEntity entity in testDbContext.GetWithFilterStreaming(true, static x => x.Id > 0, trackEntities: true, cancellationToken: Current.CancellationToken) ?? AsyncEnumerable.Empty<TestEntity>())
 		{
 			results.Add(entity);
 		}
@@ -1530,21 +1530,21 @@ public sealed partial class BaseDbContextActionsTests
 		// Arrange
 		const string dbName = nameof(GetWithFilterFull_WithNavigationProperties_ShouldSucceed);
 		ServiceCollection services = new();
-		services.AddDbContextPool<TestDbContext>(options => options.UseInMemoryDatabase(databaseName: dbName));
+		services.AddDbContextPool<TestDbContext>(static options => options.UseInMemoryDatabase(databaseName: dbName));
 		IServiceProvider provider = services.BuildServiceProvider();
 		TestDbContext ctx = provider.GetRequiredService<TestDbContext>();
 		await ctx.Database.EnsureCreatedAsync(Current.CancellationToken);
 
 		TestEntity parent = fixture.Build<TestEntity>()
-			.Without(x => x.Details)
-			.With(x => x.Name, "CircularTest")
+			.Without(static x => x.Details)
+			.With(static x => x.Name, "CircularTest")
 			.Create();
 		await ctx.TestEntities.AddAsync(parent, Current.CancellationToken);
 		await ctx.SaveChangesAsync(Current.CancellationToken);
 
 		TestEntityDetail detail = fixture.Build<TestEntityDetail>()
-			.With(x => x.TestEntityId, parent.Id)
-			.Without(x => x.TestEntity)
+			.With(static x => x.TestEntityId, parent.Id)
+			.Without(static x => x.TestEntity)
 			.Create();
 		await ctx.AddAsync(detail, Current.CancellationToken);
 		await ctx.SaveChangesAsync(Current.CancellationToken);
@@ -1555,7 +1555,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act - GetWithFilterFull uses ExecuteWithCircularRefHandling
 		List<TestEntity>? results = await testDbContext.GetWithFilterFull(
-			x => x.Name == "CircularTest",
+			static x => x.Name == "CircularTest",
 			fullQueryOptions: fullQueryOptions,
 			cancellationToken: Current.CancellationToken);
 
@@ -1573,26 +1573,26 @@ public sealed partial class BaseDbContextActionsTests
 		// Arrange
 		const string dbName = nameof(GetWithFilterStreamingFull_WithNavigationProperties_ShouldSucceed);
 		ServiceCollection services = new();
-		services.AddDbContextPool<TestDbContext>(options => options.UseInMemoryDatabase(databaseName: dbName));
+		services.AddDbContextPool<TestDbContext>(static options => options.UseInMemoryDatabase(databaseName: dbName));
 		IServiceProvider provider = services.BuildServiceProvider();
 		IServiceScope scope = provider.CreateScope();
 		TestDbContext ctx = scope.ServiceProvider.GetRequiredService<TestDbContext>();
 		await ctx.Database.EnsureCreatedAsync(Current.CancellationToken);
 
 		TestEntity parent = fixture.Build<TestEntity>()
-			.Without(x => x.Details)
-			.With(x => x.Name, "StreamTest")
+			.Without(static x => x.Details)
+			.With(static x => x.Name, "StreamTest")
 			.Create();
 		await ctx.TestEntities.AddAsync(parent, Current.CancellationToken);
 		await ctx.SaveChangesAsync(Current.CancellationToken);
 
 		TestEntityDetail detail1 = fixture.Build<TestEntityDetail>()
-			.With(x => x.TestEntityId, parent.Id)
-			.Without(x => x.TestEntity)
+			.With(static x => x.TestEntityId, parent.Id)
+			.Without(static x => x.TestEntity)
 			.Create();
 		TestEntityDetail detail2 = fixture.Build<TestEntityDetail>()
-			.With(x => x.TestEntityId, parent.Id)
-			.Without(x => x.TestEntity)
+			.With(static x => x.TestEntityId, parent.Id)
+			.Without(static x => x.TestEntity)
 			.Create();
 		await ctx.AddRangeAsync(new object[] { detail1, detail2 }, Current.CancellationToken);
 		await ctx.SaveChangesAsync(Current.CancellationToken);
@@ -1603,7 +1603,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act - GetWithFilterFullStreaming uses ExecuteStreamingWithCircularRefHandling
 		IAsyncEnumerable<TestEntity>? stream = testDbContext.GetWithFilterFullStreaming(
-			x => x.Name == "StreamTest",
+			static x => x.Name == "StreamTest",
 			fullQueryOptions: fullQueryOptions,
 			cancellationToken: Current.CancellationToken);
 
@@ -1983,8 +1983,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, int>> orderExpression = x => x.Id;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, int>> orderExpression = static x => x.Id;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
@@ -1992,7 +1992,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Assert
 		result.ShouldNotBeNull();
-		result.Id.ShouldBe(entities.Max(x => x.Id));
+		result.Id.ShouldBe(entities.Max(static x => x.Id));
 	}
 
 	[Theory]
@@ -2005,8 +2005,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, int>> orderExpression = x => x.Id;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, int>> orderExpression = static x => x.Id;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
@@ -2014,7 +2014,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Assert
 		result.ShouldNotBeNull();
-		result.Id.ShouldBe(entities.Max(x => x.Id));
+		result.Id.ShouldBe(entities.Max(static x => x.Id));
 	}
 
 	[Fact]
@@ -2026,10 +2026,10 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		TestEntity? result = await testDbContext.GetMaxByOrderFull(_ => true, x => x.Id, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMaxByOrderFull(static _ => true, static x => x.Id, cancellationToken: Current.CancellationToken);
 
 		result.ShouldNotBeNull();
-		result.Id.ShouldBe(entities.Max(x => x.Id));
+		result.Id.ShouldBe(entities.Max(static x => x.Id));
 	}
 
 	[Theory]
@@ -2047,11 +2047,11 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions options = new() { SplitQueryOverride = splitQueryOverride };
 
 		// Act
-		TestEntity? result = await testDbContext.GetMaxByOrderFull(_ => true, x => x.Id, fullQueryOptions: options, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMaxByOrderFull(static _ => true, static x => x.Id, fullQueryOptions: options, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
-		result.Id.ShouldBe(entities.Max(x => x.Id));
+		result.Id.ShouldBe(entities.Max(static x => x.Id));
 	}
 
 	[Theory]
@@ -2067,11 +2067,11 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		TestEntity? result = await testDbContext.GetMaxByOrder(_ => true, x => x.Id, trackEntities: trackEntities, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMaxByOrder(static _ => true, static x => x.Id, trackEntities: trackEntities, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
-		result.Id.ShouldBe(entities.Max(x => x.Id));
+		result.Id.ShouldBe(entities.Max(static x => x.Id));
 	}
 
 	[Fact]
@@ -2082,8 +2082,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, int>> orderExpression = x => x.Id;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, int>> orderExpression = static x => x.Id;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -2105,8 +2105,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, int>> orderExpression = x => x.Id;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, int>> orderExpression = static x => x.Id;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -2134,10 +2134,10 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		TestEntity? result = await testDbContext.GetMinByOrder(_ => true, x => x.Id, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMinByOrder(static _ => true, static x => x.Id, cancellationToken: Current.CancellationToken);
 
 		result.ShouldNotBeNull();
-		result.Id.ShouldBe(entities.Min(x => x.Id));
+		result.Id.ShouldBe(entities.Min(static x => x.Id));
 	}
 
 	[Theory]
@@ -2151,10 +2151,10 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		TestEntity? result = await testDbContext.GetMinByOrder(full, _ => true, x => x.Id, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMinByOrder(full, static _ => true, static x => x.Id, cancellationToken: Current.CancellationToken);
 
 		result.ShouldNotBeNull();
-		result.Id.ShouldBe(entities.Min(x => x.Id));
+		result.Id.ShouldBe(entities.Min(static x => x.Id));
 	}
 
 	[Fact]
@@ -2166,10 +2166,10 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		TestEntity? result = await testDbContext.GetMinByOrderFull(_ => true, x => x.Id, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMinByOrderFull(static _ => true, static x => x.Id, cancellationToken: Current.CancellationToken);
 
 		result.ShouldNotBeNull();
-		result.Id.ShouldBe(entities.Min(x => x.Id));
+		result.Id.ShouldBe(entities.Min(static x => x.Id));
 	}
 
 	[Theory]
@@ -2187,11 +2187,11 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions options = new() { SplitQueryOverride = splitQueryOverride };
 
 		// Act
-		TestEntity? result = await testDbContext.GetMinByOrderFull(_ => true, x => x.Id, fullQueryOptions: options, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMinByOrderFull(static _ => true, static x => x.Id, fullQueryOptions: options, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
-		result.Id.ShouldBe(entities.Min(x => x.Id));
+		result.Id.ShouldBe(entities.Min(static x => x.Id));
 	}
 
 	[Theory]
@@ -2207,11 +2207,11 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		TestEntity? result = await testDbContext.GetMinByOrder(_ => true, x => x.Id, trackEntities: trackEntities, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMinByOrder(static _ => true, static x => x.Id, trackEntities: trackEntities, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
-		result.Id.ShouldBe(entities.Min(x => x.Id));
+		result.Id.ShouldBe(entities.Min(static x => x.Id));
 	}
 
 	[Fact]
@@ -2222,8 +2222,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, int>> orderExpression = x => x.Id;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, int>> orderExpression = static x => x.Id;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -2245,8 +2245,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, int>> orderExpression = x => x.Id;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, int>> orderExpression = static x => x.Id;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -2324,9 +2324,9 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		int result = await testDbContext.GetMax(_ => true, x => x.Id, cancellationToken: Current.CancellationToken);
+		int result = await testDbContext.GetMax(static _ => true, static x => x.Id, cancellationToken: Current.CancellationToken);
 
-		result.ShouldBe(entities.Max(x => x.Id));
+		result.ShouldBe(entities.Max(static x => x.Id));
 	}
 
 	[Theory]
@@ -2340,9 +2340,9 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		int result = await testDbContext.GetMax(full, _ => true, x => x.Id, cancellationToken: Current.CancellationToken);
+		int result = await testDbContext.GetMax(full, static _ => true, static x => x.Id, cancellationToken: Current.CancellationToken);
 
-		result.ShouldBe(entities.Max(x => x.Id));
+		result.ShouldBe(entities.Max(static x => x.Id));
 	}
 
 	[Theory]
@@ -2358,10 +2358,10 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int result = await testDbContext.GetMax(_ => true, x => x.Id, trackEntities: trackEntities, cancellationToken: Current.CancellationToken);
+		int result = await testDbContext.GetMax(static _ => true, static x => x.Id, trackEntities: trackEntities, cancellationToken: Current.CancellationToken);
 
 		// Assert
-		result.ShouldBe(entities.Max(x => x.Id));
+		result.ShouldBe(entities.Max(static x => x.Id));
 	}
 
 	[Fact]
@@ -2372,8 +2372,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, int>> selectExpression = x => x.Id;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, int>> selectExpression = static x => x.Id;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -2395,8 +2395,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, int>> selectExpression = x => x.Id;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, int>> selectExpression = static x => x.Id;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -2427,7 +2427,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? max = await testDbContext.GetMax(x => x.Id > 0, x => x.Id, cancellationToken: Current.CancellationToken);
+		int? max = await testDbContext.GetMax(static x => x.Id > 0, static x => x.Id, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		max.ShouldNotBeNull();
@@ -2450,7 +2450,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? max = await testDbContext.GetMax(x => x.Id < 5, x => x.Id, cancellationToken: Current.CancellationToken);
+		int? max = await testDbContext.GetMax(static x => x.Id < 5, static x => x.Id, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		max.ShouldNotBeNull();
@@ -2493,9 +2493,9 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		int result = await testDbContext.GetMin(_ => true, x => x.Id, cancellationToken: Current.CancellationToken);
+		int result = await testDbContext.GetMin(static _ => true, static x => x.Id, cancellationToken: Current.CancellationToken);
 
-		result.ShouldBe(entities.Min(x => x.Id));
+		result.ShouldBe(entities.Min(static x => x.Id));
 	}
 
 	[Theory]
@@ -2509,9 +2509,9 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		int result = await testDbContext.GetMin(full, _ => true, x => x.Id, cancellationToken: Current.CancellationToken);
+		int result = await testDbContext.GetMin(full, static _ => true, static x => x.Id, cancellationToken: Current.CancellationToken);
 
-		result.ShouldBe(entities.Min(x => x.Id));
+		result.ShouldBe(entities.Min(static x => x.Id));
 	}
 
 	[Theory]
@@ -2527,10 +2527,10 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int result = await testDbContext.GetMin(_ => true, x => x.Id, trackEntities: trackEntities, cancellationToken: Current.CancellationToken);
+		int result = await testDbContext.GetMin(static _ => true, static x => x.Id, trackEntities: trackEntities, cancellationToken: Current.CancellationToken);
 
 		// Assert
-		result.ShouldBe(entities.Min(x => x.Id));
+		result.ShouldBe(entities.Min(static x => x.Id));
 	}
 
 	[Fact]
@@ -2541,8 +2541,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, int>> selectExpression = x => x.Id;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, int>> selectExpression = static x => x.Id;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -2564,8 +2564,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, int>> selectExpression = x => x.Id;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, int>> selectExpression = static x => x.Id;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -2596,7 +2596,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? min = await testDbContext.GetMin(x => x.Id > 0, x => x.Id, cancellationToken: Current.CancellationToken);
+		int? min = await testDbContext.GetMin(static x => x.Id > 0, static x => x.Id, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		min.ShouldNotBeNull();
@@ -2619,7 +2619,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		int? min = await testDbContext.GetMin(x => x.Id > 1, x => x.Id, cancellationToken: Current.CancellationToken);
+		int? min = await testDbContext.GetMin(static x => x.Id > 1, static x => x.Id, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		min.ShouldNotBeNull();
@@ -2662,7 +2662,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		int count = await testDbContext.GetCount(_ => true, cancellationToken: Current.CancellationToken);
+		int count = await testDbContext.GetCount(static _ => true, cancellationToken: Current.CancellationToken);
 
 		count.ShouldBe(entities.Count);
 	}
@@ -2675,7 +2675,7 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -2703,7 +2703,7 @@ public sealed partial class BaseDbContextActionsTests
 			BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(sqliteProvider);
 
 			// Act
-			int count = await testDbContext.GetCount(x => x.Id > 0, queryTimeout: TimeSpan.FromSeconds(30), cancellationToken: Current.CancellationToken);
+			int count = await testDbContext.GetCount(static x => x.Id > 0, queryTimeout: TimeSpan.FromSeconds(30), cancellationToken: Current.CancellationToken);
 
 			// Assert
 			count.ShouldBe(2);
@@ -2752,8 +2752,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		List<TestEntity>? results = await testDbContext.GetNavigationWithFilter(where, select, cancellationToken: Current.CancellationToken);
 
@@ -2772,8 +2772,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		List<TestEntity>? results = await testDbContext.GetNavigationWithFilterFull(where, select, cancellationToken: Current.CancellationToken);
 
@@ -2793,8 +2793,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		// Act
 		List<TestEntity>? results = await testDbContext.GetNavigationWithFilter(where, select, cancellationToken: Current.CancellationToken);
@@ -2818,8 +2818,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		// Act
 		List<TestEntity>? results = await testDbContext.GetNavigationWithFilter(full, where, select, cancellationToken: Current.CancellationToken);
@@ -2841,8 +2841,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		// Act
 		List<TestEntity> results = new();
@@ -2870,8 +2870,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		// Act
 		List<TestEntity> results = new();
@@ -2897,8 +2897,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		// Act
 		List<TestEntity> results = new();
@@ -2928,8 +2928,8 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		FullQueryOptions options = new() { SplitQueryOverride = splitQueryOverride };
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		// Act
 		List<TestEntity>? result = await testDbContext.GetNavigationWithFilterFull(where, select, fullQueryOptions: options, cancellationToken: Current.CancellationToken);
@@ -2948,8 +2948,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddAsync(entity, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> whereExpression = _ => true;
-		Expression<Func<TestEntity, TestEntity>> selectExpression = x => x;
+		Expression<Func<TestEntity, bool>> whereExpression = static _ => true;
+		Expression<Func<TestEntity, TestEntity>> selectExpression = static x => x;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -2971,8 +2971,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddAsync(entity, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> whereExpression = _ => true;
-		Expression<Func<TestEntity, TestEntity>> selectExpression = x => x;
+		Expression<Func<TestEntity, bool>> whereExpression = static _ => true;
+		Expression<Func<TestEntity, TestEntity>> selectExpression = static x => x;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -3005,8 +3005,8 @@ public sealed partial class BaseDbContextActionsTests
 		// Act
 		List<TestEntity> results = [];
 		IAsyncEnumerable<TestEntity>? stream = testDbContext.GetNavigationWithFilterStreaming<TestEntityDetail>(
-			d => d.Id > 0,
-			d => d.TestEntity!,
+			static d => d.Id > 0,
+			static d => d.TestEntity!,
 			globalFilterOptions: filterOptions,
 			cancellationToken: Current.CancellationToken);
 
@@ -3040,8 +3040,8 @@ public sealed partial class BaseDbContextActionsTests
 		// Act
 		List<TestEntity> results = [];
 		IAsyncEnumerable<TestEntity>? stream = testDbContext.GetNavigationWithFilterFullStreaming<TestEntityDetail>(
-			d => d.Id > 0,
-			d => d.TestEntity!,
+			static d => d.Id > 0,
+			static d => d.TestEntity!,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: filterOptions,
 			cancellationToken: Current.CancellationToken);
@@ -3074,8 +3074,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		List<TestEntity>? results = await testDbContext.GetNavigationWithFilter<TestEntityDetail>(
-			d => d.Id > 0,
-			d => d.TestEntity!,
+			static d => d.Id > 0,
+			static d => d.TestEntity!,
 			globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = true },
 			cancellationToken: Current.CancellationToken);
 
@@ -3100,8 +3100,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		List<TestEntity>? results = await testDbContext.GetNavigationWithFilterFull<TestEntityDetail>(
-			d => d.Id > 0,
-			d => d.TestEntity!,
+			static d => d.Id > 0,
+			static d => d.TestEntity!,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = ["Filter1"] },
 			cancellationToken: Current.CancellationToken);
@@ -3124,7 +3124,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(whereExpression: _ => true, selectExpression: x => x, orderByString: nameof(TestEntity.Id), skip: 1, pageSize: 2,
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(whereExpression: static _ => true, selectExpression: static x => x, orderByString: nameof(TestEntity.Id), skip: 1, pageSize: 2,
 			cancellationToken: Current.CancellationToken);
 
 		result.Entities.Count.ShouldBe(2);
@@ -3142,7 +3142,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(full, whereExpression: _ => true, selectExpression: x => x, orderByString: nameof(TestEntity.Id), skip: 1, pageSize: 2,
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(full, whereExpression: static _ => true, selectExpression: static x => x, orderByString: nameof(TestEntity.Id), skip: 1, pageSize: 2,
 			cancellationToken: Current.CancellationToken);
 
 		result.Entities.Count.ShouldBe(2);
@@ -3158,7 +3158,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(whereExpression: _ => true, selectExpression: x => x, ascendingOrderExpression: x => x.Id, skip: 1, pageSize: 2,
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(whereExpression: static _ => true, selectExpression: static x => x, ascendingOrderExpression: static x => x.Id, skip: 1, pageSize: 2,
 			cancellationToken: Current.CancellationToken);
 
 		result.Entities.Count.ShouldBe(2);
@@ -3176,7 +3176,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(full, whereExpression: _ => true, selectExpression: x => x, ascendingOrderExpression: x => x.Id, skip: 1, pageSize: 2,
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(full, whereExpression: static _ => true, selectExpression: static x => x, ascendingOrderExpression: static x => x.Id, skip: 1, pageSize: 2,
 			cancellationToken: Current.CancellationToken);
 
 		result.Entities.Count.ShouldBe(2);
@@ -3195,7 +3195,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions options = new() { SplitQueryOverride = true };
 
 		// Act
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(whereExpression: _ => true, selectExpression: x => x, orderByString: nameof(TestEntity.Id),
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(whereExpression: static _ => true, selectExpression: static x => x, orderByString: nameof(TestEntity.Id),
 			skip: 1, pageSize: 2, fullQueryOptions: options, cancellationToken: Current.CancellationToken);
 
 		// Assert
@@ -3215,13 +3215,13 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions options = new() { SplitQueryOverride = true };
 
 		// Act
-		GenericPagingModel<string> result = await testDbContext.GetWithPagingFilterFull(whereExpression: _ => true, selectExpression: x => x.Name, orderByString: nameof(TestEntity.Id),
+		GenericPagingModel<string> result = await testDbContext.GetWithPagingFilterFull(whereExpression: static _ => true, selectExpression: static x => x.Name, orderByString: nameof(TestEntity.Id),
 			skip: 1, pageSize: 2, fullQueryOptions: options, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.Entities.Count.ShouldBe(2);
 		result.TotalRecords.ShouldBe(5);
-		result.Entities.ShouldAllBe(x => !string.IsNullOrEmpty(x));
+		result.Entities.ShouldAllBe(static x => !string.IsNullOrEmpty(x));
 	}
 
 	[Fact]
@@ -3236,7 +3236,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions options = new() { SplitQueryOverride = true };
 
 		// Act
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(whereExpression: _ => true, selectExpression: x => x, ascendingOrderExpression: x => x.Id, skip: 1,
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(whereExpression: static _ => true, selectExpression: static x => x, ascendingOrderExpression: static x => x.Id, skip: 1,
 			pageSize: 2, fullQueryOptions: options, cancellationToken: Current.CancellationToken);
 
 		// Assert
@@ -3255,7 +3255,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(whereExpression: _ => true, selectExpression: x => x, orderByString: nameof(TestEntity.Id),
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(whereExpression: static _ => true, selectExpression: static x => x, orderByString: nameof(TestEntity.Id),
 			skip: 0, pageSize: 0, cancellationToken: Current.CancellationToken);
 
 		// Assert - This overload uses pageSize directly, so 0 means 0 entities
@@ -3274,7 +3274,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(whereExpression: _ => true, selectExpression: x => x, ascendingOrderExpression: x => x.Id,
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(whereExpression: static _ => true, selectExpression: static x => x, ascendingOrderExpression: static x => x.Id,
 			skip: 0, pageSize: 0, cancellationToken: Current.CancellationToken);
 
 		// Assert - This overload treats 0 as int.MaxValue
@@ -3293,7 +3293,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(whereExpression: _ => true, selectExpression: x => x, orderByString: nameof(TestEntity.Id),
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(whereExpression: static _ => true, selectExpression: static x => x, orderByString: nameof(TestEntity.Id),
 			skip: 10, pageSize: 2, cancellationToken: Current.CancellationToken);
 
 		// Assert
@@ -3313,9 +3313,9 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(
-			whereExpression: _ => true,
-			selectExpression: x => x,
-			ascendingOrderExpression: x => x.Id,
+			whereExpression: static _ => true,
+			selectExpression: static x => x,
+			ascendingOrderExpression: static x => x.Id,
 			skip: 10, // Skip more than exists
 			pageSize: 2,
 			cancellationToken: Current.CancellationToken);
@@ -3333,8 +3333,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, TestEntity>> selectExpression = x => x;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, TestEntity>> selectExpression = static x => x;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -3357,8 +3357,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, TestEntity>> selectExpression = x => x;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, TestEntity>> selectExpression = static x => x;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -3381,8 +3381,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, TestEntity>> selectExpression = x => x;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, TestEntity>> selectExpression = static x => x;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -3406,8 +3406,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, TestEntity>> selectExpression = x => x;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, TestEntity>> selectExpression = static x => x;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -3435,8 +3435,8 @@ public sealed partial class BaseDbContextActionsTests
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, TestEntity>> selectExpression = x => x;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, TestEntity>> selectExpression = static x => x;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		FullQueryOptions options = new() { SplitQueryOverride = true };
 
@@ -3460,8 +3460,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		GenericPagingModel<TestEntity> results = await testDbContext.GetWithPagingFilter(
-			x => x.Id > 0,
-			x => x,
+			static x => x.Id > 0,
+			static x => x,
 			skip: 0,
 			pageSize: 3,
 			globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = true },
@@ -3485,9 +3485,9 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		GenericPagingModel<TestEntity> results = await testDbContext.GetWithPagingFilter(
-			x => x.Id > 0,
-			x => x,
-			x => x.Id,
+			static x => x.Id > 0,
+			static x => x,
+			static x => x.Id,
 			skip: 0,
 			pageSize: 3,
 			globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = ["Filter1"] },
@@ -3511,9 +3511,9 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		GenericPagingModel<TestEntity> results = await testDbContext.GetWithPagingFilterFull(
-			x => x.Id > 0,
-			x => x,
-			x => x.Id,
+			static x => x.Id > 0,
+			static x => x,
+			static x => x.Id,
 			skip: 0,
 			pageSize: 3,
 			fullQueryOptions: new FullQueryOptions(),
@@ -3537,7 +3537,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act - pageSize 0 should return all records
-		GenericPagingModel<TestEntity>? result = await testDbContext.GetWithPagingFilter(x => x.Id > 0, e => e, skip: 0, pageSize: 0, cancellationToken: Current.CancellationToken);
+		GenericPagingModel<TestEntity>? result = await testDbContext.GetWithPagingFilter(static x => x.Id > 0, static e => e, skip: 0, pageSize: 0, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -3557,7 +3557,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		GenericPagingModel<TestEntity>? result = await testDbContext.GetWithPagingFilterFull(x => x.Id > 0, e => e, orderByString: "Id", skip: 0, pageSize: 0, fullQueryOptions: new FullQueryOptions(), cancellationToken: Current.CancellationToken);
+		GenericPagingModel<TestEntity>? result = await testDbContext.GetWithPagingFilterFull(static x => x.Id > 0, static e => e, orderByString: "Id", skip: 0, pageSize: 0, fullQueryOptions: new FullQueryOptions(), cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -3592,7 +3592,7 @@ public sealed partial class BaseDbContextActionsTests
 	{
 		// Arrange - Test GetWithPagingFilterFull with navigation properties (circular reference handling)
 		TestEntity[] entities = fixture.Build<TestEntity>()
-			.Without(x => x.Details)
+			.Without(static x => x.Details)
 			.CreateMany(5)
 			.ToArray();
 
@@ -3601,7 +3601,7 @@ public sealed partial class BaseDbContextActionsTests
 			entity.Details = new List<TestEntityDetail>
 			{
 				fixture.Build<TestEntityDetail>()
-					.Without(x => x.TestEntity)
+					.Without(static x => x.TestEntity)
 					.Create()
 			};
 		}
@@ -3615,8 +3615,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act - GetWithPagingFilterFull uses ExecuteWithCircularRefHandling
 		GenericPagingModel<TestEntity>? result = await testDbContext.GetWithPagingFilterFull(
-			x => x.Id > 0,
-			x => x,
+			static x => x.Id > 0,
+			static x => x,
 			nameof(TestEntity.Id),
 			skip: 0,
 			pageSize: 10,
@@ -3640,7 +3640,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryAll(x => x.Name);
+		IQueryable<string> query = testDbContext.GetQueryAll(static x => x.Name);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3682,7 +3682,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilter(_ => true);
+		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilter(static _ => true);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3696,7 +3696,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilterFull(_ => true);
+		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilterFull(static _ => true);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3724,7 +3724,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilterFull(_ => true, handlingCircularRefException: true);
+		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilterFull(static _ => true, handlingCircularRefException: true);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3738,7 +3738,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryAllFull(x => x.Name);
+		IQueryable<string> query = testDbContext.GetQueryAllFull(static x => x.Name);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3752,7 +3752,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryWithFilter(_ => true, x => x.Name);
+		IQueryable<string> query = testDbContext.GetQueryWithFilter(static _ => true, static x => x.Name);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3766,7 +3766,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryWithFilterFull(_ => true, x => x.Name);
+		IQueryable<string> query = testDbContext.GetQueryWithFilterFull(static _ => true, static x => x.Name);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3779,8 +3779,8 @@ public sealed partial class BaseDbContextActionsTests
 		// Arrange
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		// Act
 		IQueryable<TestEntity> query = testDbContext.GetQueryNavigationWithFilterFull(where, select);
@@ -3797,7 +3797,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(_ => true, x => x, nameof(TestEntity.Id));
+		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(static _ => true, static x => x, nameof(TestEntity.Id));
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3811,7 +3811,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(_ => true, x => x, x => x.Id);
+		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(static _ => true, static x => x, static x => x.Id);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3847,7 +3847,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions options = new() { SplitQueryOverride = splitQueryOverride };
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilterFull(_ => true, fullQueryOptions: options);
+		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilterFull(static _ => true, fullQueryOptions: options);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3864,8 +3864,8 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		FullQueryOptions options = new() { SplitQueryOverride = splitQueryOverride };
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		// Act
 		IQueryable<TestEntity> query = testDbContext.GetQueryNavigationWithFilterFull(where, select, fullQueryOptions: options);
@@ -3886,7 +3886,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions options = new() { SplitQueryOverride = splitQueryOverride };
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(_ => true, x => x, nameof(TestEntity.Id), fullQueryOptions: options);
+		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(static _ => true, static x => x, nameof(TestEntity.Id), fullQueryOptions: options);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3904,7 +3904,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions options = new() { SplitQueryOverride = splitQueryOverride };
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(_ => true, x => x, x => x.Id, fullQueryOptions: options);
+		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(static _ => true, static x => x, static x => x.Id, fullQueryOptions: options);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3936,7 +3936,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryAll(x => x.Name, trackEntities: trackEntities);
+		IQueryable<string> query = testDbContext.GetQueryAll(static x => x.Name, trackEntities: trackEntities);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3952,7 +3952,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilter(_ => true, trackEntities: trackEntities);
+		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilter(static _ => true, trackEntities: trackEntities);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -3968,7 +3968,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryWithFilter(_ => true, x => x.Name, trackEntities: trackEntities);
+		IQueryable<string> query = testDbContext.GetQueryWithFilter(static _ => true, static x => x.Name, trackEntities: trackEntities);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -4000,7 +4000,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryAllFull(x => x.Name, trackEntities: trackEntities);
+		IQueryable<string> query = testDbContext.GetQueryAllFull(static x => x.Name, trackEntities: trackEntities);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -4016,7 +4016,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilterFull(_ => true, trackEntities: trackEntities);
+		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilterFull(static _ => true, trackEntities: trackEntities);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -4032,7 +4032,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryWithFilterFull(_ => true, x => x.Name, trackEntities: trackEntities);
+		IQueryable<string> query = testDbContext.GetQueryWithFilterFull(static _ => true, static x => x.Name, trackEntities: trackEntities);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -4047,8 +4047,8 @@ public sealed partial class BaseDbContextActionsTests
 		// Arrange
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
-		Expression<Func<TestEntityDetail, bool>> where = d => d.TestEntityId == 1;
-		Expression<Func<TestEntityDetail, TestEntity>> select = d => d.TestEntity!;
+		Expression<Func<TestEntityDetail, bool>> where = static d => d.TestEntityId == 1;
+		Expression<Func<TestEntityDetail, TestEntity>> select = static d => d.TestEntity!;
 
 		// Act
 		IQueryable<TestEntity> query = testDbContext.GetQueryNavigationWithFilterFull(where, select, trackEntities: trackEntities);
@@ -4068,8 +4068,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(
-			_ => true,
-			x => x,
+			static _ => true,
+			static x => x,
 			nameof(TestEntity.Id),
 			trackEntities: trackEntities);
 
@@ -4088,9 +4088,9 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(
-			_ => true,
-			x => x,
-			x => x.Id,
+			static _ => true,
+			static x => x,
+			static x => x.Id,
 			trackEntities: trackEntities);
 
 		// Assert
@@ -4119,7 +4119,7 @@ public sealed partial class BaseDbContextActionsTests
 	public void GetQueryWithFilter_WithGlobalFilterOptions_ShouldReturnQueryable()
 	{
 		// Arrange
-		Expression<Func<TestEntity, bool>> filter = _ => true;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -4154,7 +4154,7 @@ public sealed partial class BaseDbContextActionsTests
 	public void GetQueryWithFilterFull_WithGlobalFilterOptions_ShouldReturnQueryable()
 	{
 		// Arrange
-		Expression<Func<TestEntity, bool>> filter = _ => true;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -4172,8 +4172,8 @@ public sealed partial class BaseDbContextActionsTests
 	public void GetQueryNavigationWithFilterFull_WithGlobalFilterOptions_ShouldReturnQueryable()
 	{
 		// Arrange
-		Expression<Func<TestEntity, bool>> whereExpression = _ => true;
-		Expression<Func<TestEntity, TestEntity>> selectExpression = x => x;
+		Expression<Func<TestEntity, bool>> whereExpression = static _ => true;
+		Expression<Func<TestEntity, TestEntity>> selectExpression = static x => x;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -4191,8 +4191,8 @@ public sealed partial class BaseDbContextActionsTests
 	public void GetQueryPagingWithFilterFull_WithGlobalFilterOptions_ShouldReturnQueryable()
 	{
 		// Arrange
-		Expression<Func<TestEntity, bool>> filter = _ => true;
-		Expression<Func<TestEntity, TestEntity>> selectExpression = x => x;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
+		Expression<Func<TestEntity, TestEntity>> selectExpression = static x => x;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -4228,7 +4228,7 @@ public sealed partial class BaseDbContextActionsTests
 	public void GetQueryWithFilter_WithSpecificFilterNamesToDisable_ShouldReturnQueryable()
 	{
 		// Arrange
-		Expression<Func<TestEntity, bool>> filter = _ => true;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -4265,7 +4265,7 @@ public sealed partial class BaseDbContextActionsTests
 	public void GetQueryWithFilterFull_WithSpecificFilterNamesToDisable_ShouldReturnQueryable()
 	{
 		// Arrange
-		Expression<Func<TestEntity, bool>> filter = _ => true;
+		Expression<Func<TestEntity, bool>> filter = static _ => true;
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		GlobalFilterOptions options = new()
 		{
@@ -4300,7 +4300,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryAll(x => x.Name, globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = ["Filter1"] });
+		IQueryable<string> query = testDbContext.GetQueryAll(static x => x.Name, globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = ["Filter1"] });
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -4313,7 +4313,7 @@ public sealed partial class BaseDbContextActionsTests
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilter(x => x.Id > 0, globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = false });
+		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilter(static x => x.Id > 0, globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = false });
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -4327,8 +4327,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		IQueryable<string> query = testDbContext.GetQueryWithFilter(
-			x => x.Id > 0,
-			x => x.Name,
+			static x => x.Id > 0,
+			static x => x.Name,
 			globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = null });
 
 		// Assert
@@ -4358,7 +4358,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		IQueryable<string> query = testDbContext.GetQueryAllFull(
-			x => x.Name,
+			static x => x.Name,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = ["Filter1", "Filter2"] });
 
@@ -4374,7 +4374,7 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		IQueryable<TestEntity> query = testDbContext.GetQueryWithFilterFull(
-			x => x.Id > 0,
+			static x => x.Id > 0,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = true });
 
@@ -4390,8 +4390,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		IQueryable<string> query = testDbContext.GetQueryWithFilterFull(
-			x => x.Id > 0,
-			x => x.Name,
+			static x => x.Id > 0,
+			static x => x.Name,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = [] });
 
@@ -4407,8 +4407,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		IQueryable<TestEntity> query = testDbContext.GetQueryNavigationWithFilterFull<TestEntityDetail>(
-			d => d.Id > 0,
-			d => d.TestEntity!,
+			static d => d.Id > 0,
+			static d => d.TestEntity!,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = false });
 
@@ -4424,8 +4424,8 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(
-			x => x.Id > 0,
-			x => x,
+			static x => x.Id > 0,
+			static x => x,
 			"Id",
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = ["Filter1"] });
@@ -4442,9 +4442,9 @@ public sealed partial class BaseDbContextActionsTests
 
 		// Act
 		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(
-			x => x.Id > 0,
-			x => x,
-			x => x.Id,
+			static x => x.Id > 0,
+			static x => x,
+			static x => x.Id,
 			fullQueryOptions: new FullQueryOptions(),
 			globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = true });
 
@@ -4552,7 +4552,7 @@ public sealed partial class BaseDbContextActionsTests
 		GlobalFilterOptions filterOptions = new() { DisableAllFilters = false };
 
 		// Act
-		List<string>? results = await testDbContext.GetAll(e => e.Name, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		List<string>? results = await testDbContext.GetAll(static e => e.Name, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		results.ShouldNotBeNull();
@@ -4589,7 +4589,7 @@ public sealed partial class BaseDbContextActionsTests
 		GlobalFilterOptions filterOptions = new() { DisableAllFilters = false };
 
 		// Act
-		IAsyncEnumerable<string>? stream = testDbContext.GetAllStreaming(e => e.Name, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		IAsyncEnumerable<string>? stream = testDbContext.GetAllStreaming(static e => e.Name, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		stream.ShouldNotBeNull();
@@ -4607,7 +4607,7 @@ public sealed partial class BaseDbContextActionsTests
 		GlobalFilterOptions filterOptions = new() { DisableAllFilters = false };
 
 		// Act
-		List<string>? results = await testDbContext.GetWithFilter(e => e.Id > 0, e => e.Name, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		List<string>? results = await testDbContext.GetWithFilter(static e => e.Id > 0, static e => e.Name, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		results.ShouldNotBeNull();
@@ -4645,7 +4645,7 @@ public sealed partial class BaseDbContextActionsTests
 		GlobalFilterOptions filterOptions = new() { DisableAllFilters = false };
 
 		// Act
-		TestEntity? result = await testDbContext.GetMaxByOrder(e => e.Id > 0, e => e.Id, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMaxByOrder(static e => e.Id > 0, static e => e.Id, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -4663,7 +4663,7 @@ public sealed partial class BaseDbContextActionsTests
 		GlobalFilterOptions filterOptions = new() { DisableAllFilters = false };
 
 		// Act
-		TestEntity? result = await testDbContext.GetMinByOrder(e => e.Id > 0, e => e.Id, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMinByOrder(static e => e.Id > 0, static e => e.Id, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -4681,7 +4681,7 @@ public sealed partial class BaseDbContextActionsTests
 		GlobalFilterOptions filterOptions = new() { DisableAllFilters = false };
 
 		// Act
-		int result = await testDbContext.GetMax(e => e.Id > 0, e => e.Id, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		int result = await testDbContext.GetMax(static e => e.Id > 0, static e => e.Id, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldBeGreaterThan(0);
@@ -4699,7 +4699,7 @@ public sealed partial class BaseDbContextActionsTests
 		GlobalFilterOptions filterOptions = new() { DisableAllFilters = false };
 
 		// Act
-		int result = await testDbContext.GetMin(e => e.Id > 0, e => e.Id, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		int result = await testDbContext.GetMin(static e => e.Id > 0, static e => e.Id, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldBeGreaterThan(0);
@@ -4717,7 +4717,7 @@ public sealed partial class BaseDbContextActionsTests
 		GlobalFilterOptions filterOptions = new() { DisableAllFilters = false };
 
 		// Act
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(e => e.Id > 0, e => e, "Id", 0, 2, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(static e => e.Id > 0, static e => e, "Id", 0, 2, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -4736,7 +4736,7 @@ public sealed partial class BaseDbContextActionsTests
 		GlobalFilterOptions filterOptions = new() { DisableAllFilters = false };
 
 		// Act
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(e => e.Id > 0, e => e, e => e.Id, 0, 2, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilter(static e => e.Id > 0, static e => e, static e => e.Id, 0, 2, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -4756,7 +4756,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullQueryOptions = new() { SplitQueryOverride = false };
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(e => e.Id > 0, e => e, "Id", fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions);
+		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(static e => e.Id > 0, static e => e, "Id", fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -4775,7 +4775,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullQueryOptions = new() { SplitQueryOverride = false };
 
 		// Act
-		List<string>? results = await testDbContext.GetAllFull(e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		List<string>? results = await testDbContext.GetAllFull(static e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		results.ShouldNotBeNull();
@@ -4795,7 +4795,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullQueryOptions = new() { SplitQueryOverride = true };
 
 		// Act
-		IAsyncEnumerable<string>? stream = testDbContext.GetAllFullStreaming(e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		IAsyncEnumerable<string>? stream = testDbContext.GetAllFullStreaming(static e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		stream.ShouldNotBeNull();
@@ -4833,7 +4833,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullQueryOptions = new() { SplitQueryOverride = null };
 
 		// Act
-		List<string>? results = await testDbContext.GetWithFilterFull(e => e.Id > 0, e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		List<string>? results = await testDbContext.GetWithFilterFull(static e => e.Id > 0, static e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		results.ShouldNotBeNull();
@@ -4853,7 +4853,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullQueryOptions = new() { SplitQueryOverride = null };
 
 		// Act
-		IAsyncEnumerable<string>? stream = testDbContext.GetWithFilterFullStreaming(e => e.Id > 0, e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		IAsyncEnumerable<string>? stream = testDbContext.GetWithFilterFullStreaming(static e => e.Id > 0, static e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		stream.ShouldNotBeNull();
@@ -4872,7 +4872,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullQueryOptions = new() { SplitQueryOverride = false };
 
 		// Act
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(e => e.Id > 0, e => e, "Id", 0, 2, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(static e => e.Id > 0, static e => e, "Id", 0, 2, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -4892,7 +4892,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullQueryOptions = new() { SplitQueryOverride = true };
 
 		// Act
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(e => e.Id > 0, e => e, e => e.Id, 0, 2, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(static e => e.Id > 0, static e => e, static e => e.Id, 0, 2, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -4912,7 +4912,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullQueryOptions = new() { SplitQueryOverride = null };
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryAllFull(e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions);
+		IQueryable<string> query = testDbContext.GetQueryAllFull(static e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -4932,7 +4932,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullQueryOptions = new() { SplitQueryOverride = null };
 
 		// Act
-		IQueryable<string> query = testDbContext.GetQueryWithFilterFull(e => e.Id > 0, e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions);
+		IQueryable<string> query = testDbContext.GetQueryWithFilterFull(static e => e.Id > 0, static e => e.Name, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -4952,7 +4952,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullQueryOptions = new() { SplitQueryOverride = null };
 
 		// Act
-		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(e => e.Id > 0, e => e, e => e.Id, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions);
+		IQueryable<TestEntity> query = testDbContext.GetQueryPagingWithFilterFull(static e => e.Id > 0, static e => e, static e => e.Id, fullQueryOptions: fullQueryOptions, globalFilterOptions: filterOptions);
 
 		// Assert
 		query.ShouldNotBeNull();
@@ -5016,7 +5016,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullOptions = new() { SplitQueryOverride = true };
 
 		// Act
-		List<string>? result = await testDbContext.GetAllFull(e => e.Name, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		List<string>? result = await testDbContext.GetAllFull(static e => e.Name, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -5036,7 +5036,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullOptions = new() { SplitQueryOverride = false };
 
 		// Act
-		List<TestEntity>? result = await testDbContext.GetWithFilterFull(e => e.Id > 0, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		List<TestEntity>? result = await testDbContext.GetWithFilterFull(static e => e.Id > 0, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -5056,7 +5056,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullOptions = new() { SplitQueryOverride = false };
 
 		// Act
-		List<string>? result = await testDbContext.GetWithFilterFull(e => e.Id > 0, e => e.Name, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		List<string>? result = await testDbContext.GetWithFilterFull(static e => e.Id > 0, static e => e.Name, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -5076,7 +5076,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullOptions = new() { SplitQueryOverride = false };
 
 		// Act
-		TestEntity? result = await testDbContext.GetOneWithFilterFull(e => e.Id > 0, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetOneWithFilterFull(static e => e.Id > 0, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -5095,7 +5095,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullOptions = new() { SplitQueryOverride = false };
 
 		// Act
-		string? result = await testDbContext.GetOneWithFilterFull(e => e.Id > 0, e => e.Name, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		string? result = await testDbContext.GetOneWithFilterFull(static e => e.Id > 0, static e => e.Name, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -5114,7 +5114,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullOptions = new() { SplitQueryOverride = false };
 
 		// Act
-		TestEntity? result = await testDbContext.GetMaxByOrderFull(e => e.Id > 0, e => e.Id, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		TestEntity? result = await testDbContext.GetMaxByOrderFull(static e => e.Id > 0, static e => e.Id, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -5133,7 +5133,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullOptions = new() { SplitQueryOverride = false };
 
 		// Act - use orderByString instead of null
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(e => e.Id > 0, e => e, orderByString: "Id", skip: 0, pageSize: 5, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(static e => e.Id > 0, static e => e, orderByString: "Id", skip: 0, pageSize: 5, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();
@@ -5154,7 +5154,7 @@ public sealed partial class BaseDbContextActionsTests
 		FullQueryOptions fullOptions = new() { SplitQueryOverride = false };
 
 		// Act
-		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(e => e.Id > 0, e => e, e => e.Id, skip: 0, pageSize: 5, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
+		GenericPagingModel<TestEntity> result = await testDbContext.GetWithPagingFilterFull(static e => e.Id > 0, static e => e, static e => e.Id, skip: 0, pageSize: 5, fullQueryOptions: fullOptions, globalFilterOptions: filterOptions, cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldNotBeNull();

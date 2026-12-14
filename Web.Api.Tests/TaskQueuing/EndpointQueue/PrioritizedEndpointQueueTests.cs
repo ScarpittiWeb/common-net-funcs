@@ -34,7 +34,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		const int expectedResult = 42;
 
 		// Act
-		int? result = await queue.EnqueueAsync(_ => Task.FromResult(expectedResult), 1, TaskPriority.Normal, Current.CancellationToken);
+		int? result = await queue.EnqueueAsync(static _ => Task.FromResult(expectedResult), 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(expectedResult);
@@ -86,7 +86,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		const string expectedResult = "test-result";
 
 		// Act
-		string? result = await queue.EnqueueAsync(_ => Task.FromResult(expectedResult), 1, TaskPriority.Normal, Current.CancellationToken);
+		string? result = await queue.EnqueueAsync(static _ => Task.FromResult(expectedResult), 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(expectedResult);
@@ -99,7 +99,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Act
-		await queue.EnqueueAsync(_ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken); // Give time for processing
 
 		// Assert
@@ -146,7 +146,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue(processTimeWindow: 10);
 
 		// Act
-		await queue.EnqueueAsync(async _ =>
+		await queue.EnqueueAsync(static async _ =>
 		{
 			await Task.Delay(10, Current.CancellationToken);
 			return 1;
@@ -182,7 +182,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		// Act
 		try
 		{
-			await queue.EnqueueAsync<int>(_ => throw new InvalidOperationException(), 1, TaskPriority.Normal, Current.CancellationToken);
+			await queue.EnqueueAsync<int>(static _ => throw new InvalidOperationException(), 1, TaskPriority.Normal, Current.CancellationToken);
 		}
 		catch (InvalidOperationException)
 		{
@@ -205,7 +205,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		DateTime beforeEnqueue = DateTime.UtcNow;
 
 		// Act
-		await queue.EnqueueAsync(_ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken); // Give time for processing
 
 		// Assert
@@ -222,9 +222,9 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Act
-		await queue.EnqueueAsync(_ => Task.FromResult(1), 1, TaskPriority.Low, Current.CancellationToken);
-		await queue.EnqueueAsync(_ => Task.FromResult(2), 5, TaskPriority.Normal, Current.CancellationToken);
-		await queue.EnqueueAsync(_ => Task.FromResult(3), 10, TaskPriority.High, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), 1, TaskPriority.Low, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(2), 5, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(3), 10, TaskPriority.High, Current.CancellationToken);
 
 		await Task.Delay(200, Current.CancellationToken); // Give time for processing
 
@@ -390,8 +390,8 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue(processTimeWindow: 10);
 
 		// Act
-		await queue.EnqueueAsync(async _ => { await Task.Delay(20, Current.CancellationToken); return 1; }, 1, TaskPriority.Low, Current.CancellationToken);
-		await queue.EnqueueAsync(async _ => { await Task.Delay(30, Current.CancellationToken); return 2; }, 1, TaskPriority.High, Current.CancellationToken);
+		await queue.EnqueueAsync(static async _ => { await Task.Delay(20, Current.CancellationToken); return 1; }, 1, TaskPriority.Low, Current.CancellationToken);
+		await queue.EnqueueAsync(static async _ => { await Task.Delay(30, Current.CancellationToken); return 2; }, 1, TaskPriority.High, Current.CancellationToken);
 
 		await Task.Delay(200, Current.CancellationToken); // Give time for processing
 
@@ -408,7 +408,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue(processTimeWindow: 10);
 
 		// Act
-		await queue.EnqueueAsync(async _ => { await Task.Delay(20, Current.CancellationToken); return 1; }, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync(static async _ => { await Task.Delay(20, Current.CancellationToken); return 1; }, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(200, Current.CancellationToken);
 
 		// Assert
@@ -631,7 +631,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 
 		// Act
 		PrioritizedQueueStats stats1 = queue.Stats;
-		await queue.EnqueueAsync(_ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 		PrioritizedQueueStats stats2 = queue.Stats;
 
@@ -647,7 +647,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Act
-		string? result = await queue.EnqueueAsync(_ => Task.FromResult<string?>(null), 1, TaskPriority.Normal, Current.CancellationToken);
+		string? result = await queue.EnqueueAsync(static _ => Task.FromResult<string?>(null), 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		result.ShouldBeNull();
@@ -746,11 +746,11 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Act
-		await queue.EnqueueAsync(_ => Task.FromResult(1), 1, TaskPriority.Low, Current.CancellationToken);
-		await queue.EnqueueAsync(_ => Task.FromResult(2), 1, TaskPriority.Normal, Current.CancellationToken);
-		await queue.EnqueueAsync(_ => Task.FromResult(3), 1, TaskPriority.High, Current.CancellationToken);
-		await queue.EnqueueAsync(_ => Task.FromResult(4), 1, TaskPriority.Critical, Current.CancellationToken);
-		await queue.EnqueueAsync(_ => Task.FromResult(5), 1, TaskPriority.Emergency, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), 1, TaskPriority.Low, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(2), 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(3), 1, TaskPriority.High, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(4), 1, TaskPriority.Critical, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(5), 1, TaskPriority.Emergency, Current.CancellationToken);
 
 		await Task.Delay(300, Current.CancellationToken);
 
@@ -775,7 +775,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 
 		// The processing task should not be started yet (no way to directly verify, but we can test behavior)
 		// Now enqueue something
-		int? result = await queue.EnqueueAsync(_ => Task.FromResult(42), 1, TaskPriority.Normal, Current.CancellationToken);
+		int? result = await queue.EnqueueAsync(static _ => Task.FromResult(42), 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(42);
@@ -934,7 +934,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Enqueue and process a task to ensure processing task is started
-		await queue.EnqueueAsync(_ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Act
@@ -999,12 +999,12 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Act - Process a task to start the processing loop
-		await queue.EnqueueAsync(_ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Queue is now empty, processing task should be waiting
 		// Enqueue another task to verify it's still responsive
-		int? result = await queue.EnqueueAsync(_ => Task.FromResult(2), 1, TaskPriority.Normal, Current.CancellationToken);
+		int? result = await queue.EnqueueAsync(static _ => Task.FromResult(2), 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(2);
@@ -1127,7 +1127,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		{
 			try
 			{
-				await queue.EnqueueAsync<int>(_ => throw new InvalidOperationException(), 1, TaskPriority.Normal, Current.CancellationToken);
+				await queue.EnqueueAsync<int>(static _ => throw new InvalidOperationException(), 1, TaskPriority.Normal, Current.CancellationToken);
 			}
 			catch (InvalidOperationException)
 			{
@@ -1205,7 +1205,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Start processing by enqueueing a task
-		await queue.EnqueueAsync(_ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Queue is now empty and waiting
@@ -1215,7 +1215,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		await Task.Delay(200, Current.CancellationToken); // Give time for shutdown
 
 		// Assert - Should not hang
-		Should.NotThrow(() => { }); // If we get here without hanging, test passes
+		Should.NotThrow(static () => { }); // If we get here without hanging, test passes
 	}
 
 	[Fact]
@@ -1254,14 +1254,14 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Process first task
-		int? result1 = await queue.EnqueueAsync(_ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
+		int? result1 = await queue.EnqueueAsync(static _ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
 		result1.ShouldBe(1);
 
 		// Wait for longer than the 100ms timeout in the processing loop
 		await Task.Delay(250, Current.CancellationToken);
 
 		// Act - Enqueue another task after idle period
-		int? result2 = await queue.EnqueueAsync(_ => Task.FromResult(2), 1, TaskPriority.Normal, Current.CancellationToken);
+		int? result2 = await queue.EnqueueAsync(static _ => Task.FromResult(2), 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		result2.ShouldBe(2);
@@ -1348,7 +1348,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Start processing by enqueueing and completing a task
-		await queue.EnqueueAsync(_ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync(static _ => Task.FromResult(1), 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Queue is now empty - processing loop will dequeue null multiple times
@@ -1357,7 +1357,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		await Task.Delay(350, Current.CancellationToken); // More than 3 timeout cycles
 
 		// Enqueue another task to verify queue is still responsive
-		int? result = await queue.EnqueueAsync(_ => Task.FromResult(2), 1, TaskPriority.Normal, Current.CancellationToken);
+		int? result = await queue.EnqueueAsync(static _ => Task.FromResult(2), 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(2);
@@ -1438,7 +1438,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Enqueue and process at least one task to ensure resources are initialized
-		await queue.EnqueueAsync<int?>(async _ => 42, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 42, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(50, Current.CancellationToken); // Let it process
 
 		// Act - Call Dispose multiple times rapidly to potentially hit ObjectDisposedException catch
@@ -1458,7 +1458,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Enqueue a quick task to start the processing loop
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Wait briefly for processing to start
 		await Task.Delay(50, Current.CancellationToken);
@@ -1593,7 +1593,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		disposables.Add(queue);
 
 		// Start the queue by enqueueing a task
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(50, Current.CancellationToken);
 
 		// Pre-dispose the cancellation token source to simulate race condition
@@ -1613,14 +1613,14 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Enqueue first task to start the processing loop
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken); // Processing loop is now waiting
 
 		// Wait longer than the 100ms timeout to ensure timeout occurs multiple times
 		await Task.Delay(350, Current.CancellationToken);
 
 		// Act - Enqueue another task after multiple timeout cycles
-		int? result = await queue.EnqueueAsync<int?>(async _ => 2, 1, TaskPriority.Normal, Current.CancellationToken);
+		int? result = await queue.EnqueueAsync<int?>(static async _ => 2, 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Give time for stats to update
 		await Task.Delay(50, Current.CancellationToken);
@@ -1637,7 +1637,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Enqueue a task to start processing
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Act - Dispose and measure time (should complete within 5 second timeout + buffer)
@@ -1754,7 +1754,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Process a task to ensure processing loop is started
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Act - Dispose sets shutdown flag and cancels processing
@@ -1776,7 +1776,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Act - Enqueue a task that completes synchronously
-		int? result = await queue.EnqueueAsync(_ => Task.FromResult<int?>(42), 1, TaskPriority.Normal, Current.CancellationToken);
+		int? result = await queue.EnqueueAsync(static _ => Task.FromResult<int?>(42), 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(42);
@@ -1789,7 +1789,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Process a task
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(50, Current.CancellationToken);
 
 		// Act - Call dispose multiple times rapidly
@@ -1896,7 +1896,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Start the processing loop by enqueueing a task
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(50, Current.CancellationToken);
 
 		// Act - Dispose triggers cancellation which should be caught by outer catch
@@ -1915,7 +1915,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Start processing
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Queue is now idle and waiting for new tasks
@@ -2047,7 +2047,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Process an initial task to ensure processing loop is running
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Act - Dispose triggers cancellation of the processing loop
@@ -2205,7 +2205,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		disposables.Add(queue);
 
 		// Start the processing loop with a task
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Queue is now idle, waiting in newTaskEvent.Wait with 100ms timeout
@@ -2229,7 +2229,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Process one task to start the loop
-		await queue.EnqueueAsync<int?>(async _ => 42, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 42, 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Wait a bit less than the timeout to ensure we're in the Wait call
 		await Task.Delay(80, Current.CancellationToken);
@@ -2295,7 +2295,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		disposables.Add(queue);
 
 		// Start the processing loop
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Queue is now idle (currentTask == null condition)
@@ -2321,7 +2321,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		disposables.Add(queue);
 
 		// Start processing with initial task
-		await queue.EnqueueAsync<int?>(async _ => 42, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 42, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Queue is now idle and waiting in newTaskEvent.Wait with 100ms timeout
@@ -2346,7 +2346,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		disposables.Add(queue);
 
 		// Process initial task
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken);
 
 		// Now the loop is idle, waiting for tasks
@@ -2394,7 +2394,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		PrioritizedEndpointQueue queue = CreateQueue();
 
 		// Process a quick task
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(80, Current.CancellationToken);
 
 		// Loop is now at the point where currentTask is null (no tasks in queue)
@@ -2420,7 +2420,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		disposables.Add(queue);
 
 		// Start and complete a task to get processing loop running
-		await queue.EnqueueAsync<int?>(async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 1, 1, TaskPriority.Normal, Current.CancellationToken);
 		await Task.Delay(50, Current.CancellationToken);
 
 		// Now the queue is empty (currentTask will be null after dequeue)
@@ -2445,7 +2445,7 @@ public sealed class PrioritizedEndpointQueueTests : IDisposable
 		disposables.Add(queue);
 
 		// Process initial task
-		await queue.EnqueueAsync<int?>(async _ => 42, 1, TaskPriority.Normal, Current.CancellationToken);
+		await queue.EnqueueAsync<int?>(static async _ => 42, 1, TaskPriority.Normal, Current.CancellationToken);
 
 		// Wait for it to complete and enter wait state
 		await Task.Delay(70, Current.CancellationToken);

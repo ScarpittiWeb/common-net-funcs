@@ -228,7 +228,7 @@ public static class NavigationProperties
 	{
 		navigationPropertiesOptions ??= new NavigationPropertiesOptions();
 		HashSet<string> navigations = GetNavigations<T>(context, navigationPropertiesOptions);
-		return navigations.Aggregate(query, (current, path) => current.Include(path));
+		return navigations.Aggregate(query, static (current, path) => current.Include(path));
 	}
 
 	private readonly record struct NavigationNode(string Name, Type Type);
@@ -394,7 +394,7 @@ public static class NavigationProperties
 	/// <returns>A string representation of the navigation property types to ignore, or null if the list is null.</returns>
 	private static string? CreateNavPropsIgnoreString(this List<Type>? navPropAttributesToIgnore)
 	{
-		return navPropAttributesToIgnore != null ? string.Join("|", navPropAttributesToIgnore.OrderBy(x => x.Name)) : null;
+		return navPropAttributesToIgnore != null ? string.Join("|", navPropAttributesToIgnore.OrderBy(static x => x.Name)) : null;
 	}
 
 	private static readonly ConcurrentDictionary<Type, Action<object>> NavigationSetterCache = new();
@@ -448,7 +448,7 @@ public static class NavigationProperties
 
 		if (assignments.Count == 0)
 		{
-			return new Action<object>(_ => { });
+			return new Action<object>(static _ => { });
 		}
 
 		// Create a block with all assignments and compile the expression tree into a delegate

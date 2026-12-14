@@ -138,7 +138,7 @@ public class SubsetValidatorGeneratorTests
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert
-		Diagnostic? diagnostic = result.Diagnostics.FirstOrDefault(d => d.Id == "SG0003");
+		Diagnostic? diagnostic = result.Diagnostics.FirstOrDefault(static d => d.Id == "SG0003");
 		diagnostic.ShouldNotBeNull();
 		diagnostic.GetMessage().ShouldContain("must be marked as partial");
 	}
@@ -178,7 +178,7 @@ public class SubsetValidatorGeneratorTests
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert
-		Diagnostic? diagnostic = result.Diagnostics.FirstOrDefault(d => d.Id == SG0002);
+		Diagnostic? diagnostic = result.Diagnostics.FirstOrDefault(static d => d.Id == SG0002);
 		diagnostic.ShouldNotBeNull();
 		diagnostic.GetMessage().ShouldContain("is not present in the parent class");
 	}
@@ -266,7 +266,7 @@ public class SubsetValidatorGeneratorTests
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert
-		Diagnostic? diagnostic = result.Diagnostics.FirstOrDefault(d => d.Id == SG0002);
+		Diagnostic? diagnostic = result.Diagnostics.FirstOrDefault(static d => d.Id == SG0002);
 		diagnostic.ShouldNotBeNull();
 		diagnostic.GetMessage().ShouldContain("BaseProperty");
 	}
@@ -385,7 +385,7 @@ public class SubsetValidatorGeneratorTests
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert - No type mismatch diagnostic should be reported
-		result.Diagnostics.Any(d => d.Id == SG0001).ShouldBeFalse();
+		result.Diagnostics.Any(static d => d.Id == SG0001).ShouldBeFalse();
 	}
 
 	[Fact]
@@ -422,7 +422,7 @@ public class SubsetValidatorGeneratorTests
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert
-		Diagnostic? diagnostic = result.Diagnostics.FirstOrDefault(d => d.Id == SG0001);
+		Diagnostic? diagnostic = result.Diagnostics.FirstOrDefault(static d => d.Id == SG0001);
 		diagnostic.ShouldNotBeNull();
 		diagnostic.GetMessage().ShouldContain("has a different type");
 	}
@@ -636,8 +636,8 @@ public class SubsetValidatorGeneratorTests
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert
-		result.Diagnostics.Count(d => d.Id == SG0001).ShouldBe(1); // Type mismatch
-		result.Diagnostics.Count(d => d.Id == SG0002).ShouldBe(1); // Property not found
+		result.Diagnostics.Count(static d => d.Id == SG0001).ShouldBe(1); // Type mismatch
+		result.Diagnostics.Count(static d => d.Id == SG0002).ShouldBe(1); // Property not found
 	}
 
 	[Fact]
@@ -759,7 +759,7 @@ public class SubsetValidatorGeneratorTests
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert - Should only have one diagnostic for ExtraProperty
-		result.Diagnostics.Count(d => d.Id == SG0002 && d.GetMessage().Contains("ExtraProperty")).ShouldBe(1);
+		result.Diagnostics.Count(static d => d.Id == SG0002 && d.GetMessage().Contains("ExtraProperty")).ShouldBe(1);
 	}
 
 	[Fact]
@@ -898,7 +898,7 @@ using System;
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert - Should report one diagnostic per class
-		result.Diagnostics.Count(d => d.Id == SG0001).ShouldBe(2);
+		result.Diagnostics.Count(static d => d.Id == SG0001).ShouldBe(2);
 	}
 
 	[Fact]
@@ -1090,7 +1090,7 @@ using System;
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert - Should report partial keyword diagnostic
-		result.Diagnostics.Any(d => d.GetMessage().Contains("partial")).ShouldBeTrue();
+		result.Diagnostics.Any(static d => d.GetMessage().Contains("partial")).ShouldBeTrue();
 	}
 
 	[Fact]
@@ -1600,7 +1600,7 @@ using System;
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert - no type mismatch errors due to ignoreType
-		result.Diagnostics.Any(d => d.Id == SG0001).ShouldBeFalse();
+		result.Diagnostics.Any(static d => d.Id == SG0001).ShouldBeFalse();
 	}
 
 	[Fact]
@@ -2063,7 +2063,7 @@ using System.Collections.Generic;
 		GeneratorDriverRunResult result = driver.GetRunResult();
 
 		// Assert - should report type mismatch (List<string> vs List<int>)
-		result.Diagnostics.Any(d => d.Id == SG0001).ShouldBeTrue();
+		result.Diagnostics.Any(static d => d.Id == SG0001).ShouldBeTrue();
 	}
 
 	[Fact]
@@ -2302,9 +2302,9 @@ public sealed class SubsetValidatorGeneratorBehaviorTests
 			}
 			""";
 
-		Diagnostic[] diagnostics = Run(source).Diagnostics.OrderBy(d => d.Location.GetLineSpan().StartLinePosition.Line).ToArray();
+		Diagnostic[] diagnostics = Run(source).Diagnostics.OrderBy(static d => d.Location.GetLineSpan().StartLinePosition.Line).ToArray();
 
-		diagnostics.Select(d => d.Id).ShouldBe(["SG0001", "SG0002", "SG0002"]);
+		diagnostics.Select(static d => d.Id).ShouldBe(["SG0001", "SG0002", "SG0002"]);
 		diagnostics[0].Descriptor.Title.ToString().ShouldBe("Property type mismatch");
 		diagnostics[0].GetMessage().ShouldBe("Property 'Name' has a different type than in the original class 'Person'. Expected: String, Found: Int32");
 		diagnostics[0].Severity.ShouldBe(DiagnosticSeverity.Error);
@@ -2379,7 +2379,7 @@ public sealed class SubsetValidatorGeneratorBehaviorTests
 		string generated = result.GeneratedTrees.ShouldHaveSingleItem().ToString();
 
 		generated.ShouldContain($"[{expectedAttribute}(typeof(Person))]");
-		result.Diagnostics.Any(d => d.Id == "SG0002").ShouldBe(inheritedPropertyDiagnostic);
+		result.Diagnostics.Any(static d => d.Id == "SG0002").ShouldBe(inheritedPropertyDiagnostic);
 	}
 
 	[Theory]

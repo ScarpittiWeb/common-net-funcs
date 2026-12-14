@@ -324,8 +324,8 @@ public static class ExpressionTrees
 			ParameterExpression boxingVariable, List<Expression> expressions, bool useCache)
 	{
 		FieldInfo[] fields = GetAllRelevantFields(type);
-		FieldInfo[] readonlyFields = Array.FindAll(fields, f => f.IsInitOnly);
-		FieldInfo[] writableFields = Array.FindAll(fields, f => !f.IsInitOnly);
+		FieldInfo[] readonlyFields = Array.FindAll(fields, static f => f.IsInitOnly);
+		FieldInfo[] writableFields = Array.FindAll(fields, static f => !f.IsInitOnly);
 
 		// READONLY FIELDS COPY (with boxing)
 		bool shouldUseBoxing = readonlyFields.Length > 0;
@@ -495,7 +495,7 @@ public static class ExpressionTrees
 		// Use HashSet for deduplication and check for classes in single pass
 		HashSet<Type> distinctFieldTypes = new(allFields.Length);
 
-		foreach (Type fieldType in allFields.Select(x => x.FieldType))
+		foreach (Type fieldType in allFields.Select(static x => x.FieldType))
 		{
 			if (!fieldType.IsValueType && fieldType != typeof(string))
 			{

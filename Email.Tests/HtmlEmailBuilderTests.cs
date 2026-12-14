@@ -74,9 +74,9 @@ public sealed class HtmlEmailBuilderTests
 	public void FormatAllUrlsToHtml_Should_Replace_Many_Urls()
 	{
 		// Arrange - more URLs than the single-pass limit
-		string[] urls = Enumerable.Range(0, 40).Select(i => $"https://example.com/{i}/").ToArray();
+		string[] urls = Enumerable.Range(0, 40).Select(static i => $"https://example.com/{i}/").ToArray();
 		string input = string.Join(" text ", urls);
-		string expected = string.Join(" text ", urls.Select(x => x.CreateHtmlLink()));
+		string expected = string.Join(" text ", urls.Select(static x => x.CreateHtmlLink()));
 
 		// Act
 		string result = input.FormatAllUrlsToHtml();

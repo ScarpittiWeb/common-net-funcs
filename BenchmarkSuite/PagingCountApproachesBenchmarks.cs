@@ -34,11 +34,11 @@ public class PagingCountApproachesBenchmarks
 	public async Task GlobalSetup()
 	{
 		ServiceCollection services = new();
-		services.AddDbContext<BenchmarkDbContext>(options => options.UseInMemoryDatabase("PagingBenchmarkDb_" + Guid.NewGuid()));
+		services.AddDbContext<BenchmarkDbContext>(static options => options.UseInMemoryDatabase("PagingBenchmarkDb_" + Guid.NewGuid()));
 		serviceProvider = services.BuildServiceProvider();
 		using IServiceScope serviceScope = serviceProvider.CreateScope();
 		BenchmarkDbContext context = serviceScope.ServiceProvider.GetRequiredService<BenchmarkDbContext>();
-		List<BenchmarkEntity> entities = Enumerable.Range(1, RecordCount).Select(i => new BenchmarkEntity { Id = i, Name = $"Entity_{i}", Value = i * 10, CreatedDate = DateTime.UtcNow.AddDays(-i), IsActive = i % 2 == 0 }).ToList();
+		List<BenchmarkEntity> entities = Enumerable.Range(1, RecordCount).Select(static i => new BenchmarkEntity { Id = i, Name = $"Entity_{i}", Value = i * 10, CreatedDate = DateTime.UtcNow.AddDays(-i), IsActive = i % 2 == 0 }).ToList();
 		context.BenchmarkEntities.AddRange(entities);
 		await context.SaveChangesAsync();
 	}
@@ -49,7 +49,7 @@ public class PagingCountApproachesBenchmarks
 		scope = serviceProvider.CreateScope();
 		BenchmarkDbContext context = scope.ServiceProvider.GetRequiredService<BenchmarkDbContext>();
 		unfilteredQuery = context.Set<BenchmarkEntity>().AsNoTracking();
-		filteredQuery = context.Set<BenchmarkEntity>().AsNoTracking().Where(x => x.IsActive);
+		filteredQuery = context.Set<BenchmarkEntity>().AsNoTracking().Where(static x => x.IsActive);
 	}
 
 	[IterationCleanup]

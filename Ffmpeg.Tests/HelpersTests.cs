@@ -158,7 +158,7 @@ public sealed class HelpersTests : IDisposable
 		await FfmpegHelpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
 
 		// Assert
-		bag.ShouldContain(x => x.Contains(fileName) && x.Contains("Success=True"));
+		bag.ShouldContain(static x => x.Contains(fileName) && x.Contains("Success=True"));
 		File.Exists(tempLogFile).ShouldBeTrue();
 		string logContent = await File.ReadAllTextAsync(tempLogFile);
 		logContent.ShouldContain(fileName);
@@ -178,7 +178,7 @@ public sealed class HelpersTests : IDisposable
 		await FfmpegHelpers.RecordResults(fileName, success, bag, originalSize, endSize);
 
 		// Assert
-		bag.ShouldContain(x => x.Contains(fileName) && x.Contains("Success=False"));
+		bag.ShouldContain(static x => x.Contains(fileName) && x.Contains("Success=False"));
 	}
 
 	[RetryFact(3)]
@@ -711,7 +711,7 @@ public sealed class HelpersTests : IDisposable
 		await FfmpegHelpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
 
 		// Assert
-		bag.ShouldContain(x => x.Contains(fileName) && !x.Contains("SizeRatio"));
+		bag.ShouldContain(static x => x.Contains(fileName) && !x.Contains("SizeRatio"));
 	}
 
 	[RetryFact(3)]
@@ -728,7 +728,7 @@ public sealed class HelpersTests : IDisposable
 		await FfmpegHelpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
 
 		// Assert
-		bag.ShouldContain(x => x.Contains(fileName) && !x.Contains("SizeRatio"));
+		bag.ShouldContain(static x => x.Contains(fileName) && !x.Contains("SizeRatio"));
 	}
 
 	[RetryFact(3)]
@@ -745,7 +745,7 @@ public sealed class HelpersTests : IDisposable
 		await FfmpegHelpers.RecordResults(fileName, success, bag, tempLogFile, originalSize, endSize);
 
 		// Assert
-		bag.ShouldContain(x => x.Contains(fileName) && !x.Contains("SizeRatio"));
+		bag.ShouldContain(static x => x.Contains(fileName) && !x.Contains("SizeRatio"));
 	}
 
 	private static DataReceivedEventArgs CreateDataReceivedEventArgs(string? data)

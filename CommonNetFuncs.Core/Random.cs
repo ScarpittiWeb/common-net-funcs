@@ -708,7 +708,7 @@ public static class Random
 	/// <returns>Shuffled IEnumerable of items</returns>
 	public static IEnumerable<T> ShuffleLinq<T>(this IEnumerable<T> items)
 	{
-		return items.OrderBy(_ => GetRandomInt());
+		return items.OrderBy(static _ => GetRandomInt());
 	}
 
 	/// <summary>
@@ -946,7 +946,7 @@ public static class Random
 		}
 		else
 		{
-			HashSet<int> blackListCharVals = blacklistedCharacters.Select(x => (int)x).ToHashSet();
+			HashSet<int> blackListCharVals = blacklistedCharacters.Select(static x => (int)x).ToHashSet();
 			ValueEnumerable<FromRange, int> whiteListCharVals = ValueEnumerable.Range(lowerAsciiBound, upperAsciiBound - lowerAsciiBound);
 			if (whiteListCharVals.Intersect(blackListCharVals).Count() == whiteListCharVals.Count())
 			{
@@ -1030,7 +1030,7 @@ public static class Random
 		}
 		else
 		{
-			HashSet<int> blackListCharVals = blacklistedCharacters.Select(x => (int)x).ToHashSet();
+			HashSet<int> blackListCharVals = blacklistedCharacters.Select(static x => (int)x).ToHashSet();
 			ValueEnumerable<FromRange, int> whiteListCharVals = ValueEnumerable.Range(lowerAsciiBound, upperAsciiBound - lowerAsciiBound);
 			if (whiteListCharVals.Intersect(blackListCharVals).Count() == whiteListCharVals.Count())
 			{

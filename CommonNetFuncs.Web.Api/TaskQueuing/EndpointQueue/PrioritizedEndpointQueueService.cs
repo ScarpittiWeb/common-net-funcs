@@ -71,7 +71,7 @@ public class PrioritizedEndpointQueueService : IPrioritizedEndpointQueueService,
 
 	public virtual Task<Dictionary<string, PrioritizedQueueStats>> GetAllQueueStatsAsync()
 	{
-		Dictionary<string, PrioritizedQueueStats> allStats = queues.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.Stats);
+		Dictionary<string, PrioritizedQueueStats> allStats = queues.ToDictionary(static kvp => kvp.Key, static kvp => kvp.Value.Stats);
 
 		return Task.FromResult(allStats);
 	}

@@ -214,13 +214,13 @@ public sealed class ProviderDirectQueryZeroRetryTests
 				break;
 			case Operation.RunUpdateQueryAsync:
 				(await query.RunUpdateQueryAsync(SqlText, connectionString, maxRetry: 0, cancellationToken: Current.CancellationToken)).ShouldSatisfyAllConditions(
-					result => result.Success.ShouldBeFalse(),
-					result => result.RecordsChanged.ShouldBe(0));
+					static result => result.Success.ShouldBeFalse(),
+					static result => result.RecordsChanged.ShouldBe(0));
 				break;
 			case Operation.RunUpdateQuery:
 				query.RunUpdateQuery(SqlText, connectionString, maxRetry: 0).ShouldSatisfyAllConditions(
-					result => result.Success.ShouldBeFalse(),
-					result => result.RecordsChanged.ShouldBe(0));
+					static result => result.Success.ShouldBeFalse(),
+					static result => result.RecordsChanged.ShouldBe(0));
 				break;
 			case Operation.GetDataStreamAsync:
 				{

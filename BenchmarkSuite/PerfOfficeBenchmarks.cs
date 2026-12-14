@@ -874,7 +874,7 @@ public class PoOpenXmlRowBuildBenchmarks
 		sheetData.AppendChild(headerRow);
 		y++;
 
-		foreach (T item in data.Where(x => !x.ToNString().IsNullOrEmpty()))
+		foreach (T item in data.Where(static x => !x.ToNString().IsNullOrEmpty()))
 		{
 			Row dataRow = new() { RowIndex = y };
 			for (int i = 0; i < colCount; i++)
@@ -956,7 +956,7 @@ public class PoOpenXmlRowBuildBenchmarks
 		sheetData.AppendChild(headerRow);
 		y++;
 
-		foreach (T item in data.Where(x => !x.ToNString().IsNullOrEmpty()))
+		foreach (T item in data.Where(static x => !x.ToNString().IsNullOrEmpty()))
 		{
 			// One row-number string per row instead of one per cell
 			rowText = y.ToString(CultureInfo.InvariantCulture);
@@ -1079,7 +1079,7 @@ public class PoNpoiExportLoopBenchmarks
 		int x = 0;
 		Dictionary<int, int> maxColumnWidths = [];
 
-		foreach (string propName in props.Select(p => p.Name))
+		foreach (string propName in props.Select(static p => p.Name))
 		{
 			maxColumnWidths[x] = (propName.Length + 6) * 256;
 			x++;
@@ -1282,7 +1282,7 @@ public class PoExcelReadSetterBenchmarks
 
 	internal static Dictionary<uint, PropertyInfo> CreateColumnMap(out PropertyInfo[] ordered)
 	{
-		ordered = typeof(PoReadRow).GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.CanWrite).ToArray();
+		ordered = typeof(PoReadRow).GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(static p => p.CanWrite).ToArray();
 		Dictionary<uint, PropertyInfo> map = [];
 		for (int i = 0; i < ordered.Length; i++)
 		{
@@ -1704,7 +1704,7 @@ public class PoSaxCellWriteBenchmarks
 	public void Setup()
 	{
 		DataTable table = PoData.CreateDataTable(PoData.CreateExportRows(1000));
-		rows = table.Rows.Cast<DataRow>().Select(r => r.ItemArray).ToArray();
+		rows = table.Rows.Cast<DataRow>().Select(static r => r.ItemArray).ToArray();
 		colLetters = new string[table.Columns.Count];
 		for (int i = 0; i < colLetters.Length; i++)
 		{
@@ -2112,9 +2112,9 @@ public static class PoVerify
 	// Each factory builds a fresh SheetData because the original table read mutates the DOM when cells are missing
 	private static IEnumerable<(string Name, Func<SheetData> Factory)> SheetScenarios()
 	{
-		yield return ("dense", () => PoData.CreateWorksheet(10, 6, out _).GetFirstChild<SheetData>()!.CloneNode(true) as SheetData ?? new SheetData());
+		yield return ("dense", static () => PoData.CreateWorksheet(10, 6, out _).GetFirstChild<SheetData>()!.CloneNode(true) as SheetData ?? new SheetData());
 
-		yield return ("gaps", () => new SheetData(
+		yield return ("gaps", static () => new SheetData(
 			MakeRow(1, SharedCell("A1", 0), SharedCell("B1", 1), SharedCell("C1", 2), ValueCell("D1", "4"), SharedCell("F1", 99)),
 			MakeRow(2, ValueCell("a2", "lower"), ValueCell("C2", "c2"), ValueCell("C2", "dup"), ValueCell(null, "noref"), ValueCell("D3", "wrong row"), SharedCell("E2", 3)),
 			MakeRow(3, ValueCell("B3", "b3"), ValueCell("A3", "out of order"), ValueCell("F3", " ")),
@@ -2124,17 +2124,17 @@ public static class PoVerify
 			MakeRow(6, ValueCell("A6", "after missing row 5")),
 			MakeRow(7, ValueCell("A7", "   "))));
 
-		yield return ("malformedBeforeTarget", () => new SheetData(
+		yield return ("malformedBeforeTarget", static () => new SheetData(
 			MakeRow(1, SharedCell("A1", 0), SharedCell("B1", 1), SharedCell("C1", 2)),
 			MakeRow(2, ValueCell("A2", "a2"), ValueCell("$B$2", "bad"), ValueCell("C2", "c2")),
 			MakeRow(3, ValueCell("A3", "a3"))));
 
-		yield return ("malformedAfterTargets", () => new SheetData(
+		yield return ("malformedAfterTargets", static () => new SheetData(
 			MakeRow(1, SharedCell("A1", 0), SharedCell("B1", 1)),
 			MakeRow(2, ValueCell("A2", "a2"), ValueCell("B2", "b2"), ValueCell("C2", "c2"), ValueCell("D2", "d2"), ValueCell("E2", "e2"), ValueCell("F2", "f2"), ValueCell("$Z$9", "bad")),
 			MakeRow(3, ValueCell("B3", "b3"), ValueCell("not a ref", "bad"))));
 
-		yield return ("malformedRowIndex", () =>
+		yield return ("malformedRowIndex", static () =>
 		{
 			Row badRow = MakeRow(null, ValueCell("A3", "bad row"));
 			try
@@ -2152,7 +2152,7 @@ public static class PoVerify
 				MakeRow(3, ValueCell("A3", "a3")));
 		});
 
-		yield return ("empty", () => new SheetData());
+		yield return ("empty", static () => new SheetData());
 	}
 
 	private static void VerifySheetRead()

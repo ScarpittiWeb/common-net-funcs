@@ -37,6 +37,8 @@ The actions require `IBaseDbContextActions<TModel,TContext>` and EF Core. They d
 
 > Verify that the `IBaseDbContextActions` implementation keeps its `DbContext` alive through `SaveChanges`. The default EF action implementation used by this repository has tracked-write/context-lifetime behavior that must be checked before relying on create/update persistence. The endpoint helper calling `Update`, `CreateMany`, or `Delete` and then `SaveChanges` is not itself a guarantee that the same tracked unit of work is saved.
 
+The overloads that accept `ECreateConflictBehavior` call the conflict-aware `CreateMany` action, which saves internally. They support `Fail`, `Ignore`, and `Update` for primary-key and configured unique-index conflicts; unlike the original endpoint overloads, they do not call `SaveChanges` separately. Conflict detection is provider-neutral rather than a native atomic database upsert, so a concurrent conflicting insert can still cause the operation to return 204.
+
 ### Result semantics
 
 - A successful `SaveChanges` returns 200 `Ok` with the input/mapped model or an affected-row count.

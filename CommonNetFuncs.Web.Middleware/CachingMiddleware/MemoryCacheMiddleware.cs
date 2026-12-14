@@ -323,7 +323,7 @@ internal class MemoryCacheMiddleware(RequestDelegate next, IMemoryCache cache, C
 			}
 
 			// Get all tracked entries sorted by creation time
-			IOrderedEnumerable<KeyValuePair<string, CacheTracker.CacheEntryMetadata>> entries = cacheTracker.GetEntries().OrderBy(x => x.Value.TimeCreated);
+			IOrderedEnumerable<KeyValuePair<string, CacheTracker.CacheEntryMetadata>> entries = cacheTracker.GetEntries().OrderBy(static x => x.Value.TimeCreated);
 
 			// Calculate how much space we need to free
 			long spaceToFree = (cacheMetrics?.CurrentCacheSize() + requiredSize - cacheOptions.MaxCacheSizeInBytes) ?? 0;
@@ -514,7 +514,7 @@ public static class MemoryCacheEvictionMiddlewareExtensions
 	public static IServiceCollection MemoryValueCaching(this IServiceCollection services)
 	{
 		// Register IMemoryCache if not already registered
-		if (!services.Any(x => x.ServiceType == typeof(IMemoryCache)))
+		if (!services.Any(static x => x.ServiceType == typeof(IMemoryCache)))
 		{
 			services.AddMemoryCache();
 		}
@@ -530,7 +530,7 @@ public static class MemoryCacheEvictionMiddlewareExtensions
 
 	public static IEndpointRouteBuilder MapCacheMetrics(this IEndpointRouteBuilder endpoints)
 	{
-		endpoints.MapGet("/api/memory-cache-metrics", (CacheMetrics metrics) =>
+		endpoints.MapGet("/api/memory-cache-metrics", static (CacheMetrics metrics) =>
 		{
 			try
 			{
@@ -547,7 +547,7 @@ public static class MemoryCacheEvictionMiddlewareExtensions
 						CurrentSize = metrics.CurrentCacheSize().GetFileSizeFromBytesWithUnits(2),
 						CacheEntries = metrics.CurrentCacheEntryCount(),
 						EntriesCountByTag = metrics.CacheTags.Count,
-						Tags = metrics.CacheTags.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.Count),
+						Tags = metrics.CacheTags.ToDictionary(static kvp => kvp.Key, static kvp => kvp.Value.Count),
 						EvictionReason = new
 						{
 							Capacity = metrics.EvictedDueToCapacity(),
@@ -568,7 +568,7 @@ public static class MemoryCacheEvictionMiddlewareExtensions
 	public static IEndpointRouteBuilder MapEvictionEndpoints(this IEndpointRouteBuilder endpoints, string? authorizationPolicyName = null)
 	{
 		// New endpoint for evicting by key
-		RouteHandlerBuilder evictByKeyEndpoint = endpoints.MapPost("/api/memorycache/evict/key/{key}", ([FromServices] IMemoryCache cache, [FromServices] CacheTracker tracker, [FromServices] CacheMetrics? metrics, string key) =>
+		RouteHandlerBuilder evictByKeyEndpoint = endpoints.MapPost("/api/memorycache/evict/key/{key}", static ([FromServices] IMemoryCache cache, [FromServices] CacheTracker tracker, [FromServices] CacheMetrics? metrics, string key) =>
 		{
 			try
 			{
@@ -617,7 +617,7 @@ public static class MemoryCacheEvictionMiddlewareExtensions
 		.WithDisplayName("Evict Cache Entry by Key");
 
 		// Endpoint for evicting by tag
-		RouteHandlerBuilder evictByTagEndpoint = endpoints.MapPost("/api/memorycache/evict/tag/{tag}", ([FromServices] IMemoryCache cache, [FromServices] CacheTracker tracker, [FromServices] CacheMetrics? metrics, string tag, CancellationToken cancellationToken = default) =>
+		RouteHandlerBuilder evictByTagEndpoint = endpoints.MapPost("/api/memorycache/evict/tag/{tag}", static ([FromServices] IMemoryCache cache, [FromServices] CacheTracker tracker, [FromServices] CacheMetrics? metrics, string tag, CancellationToken cancellationToken = default) =>
 		{
 			try
 			{
@@ -677,7 +677,7 @@ public static class MemoryCacheEvictionMiddlewareExtensions
 		.WithDisplayName("Evict Cache Entries by Tag");
 
 		// Endpoint that clears out the cache and resets trackers and metrics. Will have count of evicted items in "manuallyRemoved". Call this endpoint again to fully zero it out.
-		RouteHandlerBuilder evictAllCacheEndpoint = endpoints.MapPost("/api/memorycache/evict/all", ([FromServices] IMemoryCache cache, [FromServices] CacheTracker tracker, [FromServices] CacheMetrics? metrics) =>
+		RouteHandlerBuilder evictAllCacheEndpoint = endpoints.MapPost("/api/memorycache/evict/all", static ([FromServices] IMemoryCache cache, [FromServices] CacheTracker tracker, [FromServices] CacheMetrics? metrics) =>
 		{
 			try
 			{

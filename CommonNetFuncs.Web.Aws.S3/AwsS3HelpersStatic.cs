@@ -411,7 +411,7 @@ public static class AwsS3HelpersStatic
 
 			// Check if all parts uploaded successfully
 
-			partETags = results.Where(r => r != null).Cast<PartETag>().OrderBy(x => x.PartNumber).ToList();
+			partETags = results.Where(static r => r != null).Cast<PartETag>().OrderBy(static x => x.PartNumber).ToList();
 
 			if (partETags.Count != totalParts)
 			{
@@ -931,7 +931,7 @@ public static class AwsS3HelpersStatic
 				do
 				{
 					response = await s3Client.ListObjectsV2Async(request, cancellationToken).ConfigureAwait(false);
-					fileNames.AddRange(response?.S3Objects.ConvertAll(x => x.Key) ?? []);
+					fileNames.AddRange(response?.S3Objects.ConvertAll(static x => x.Key) ?? []);
 					request.ContinuationToken = response?.NextContinuationToken;
 				} while (response?.IsTruncated ?? false);
 

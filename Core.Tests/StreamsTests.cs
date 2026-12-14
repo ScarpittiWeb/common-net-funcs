@@ -601,7 +601,7 @@ public sealed class StreamsTests
 	public void CountingStream_Constructor_ThrowsOnNullStream()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => new CountingStream(null!));
+		Should.Throw<ArgumentNullException>(static () => new CountingStream(null!));
 	}
 
 	[Fact]

@@ -69,8 +69,8 @@ public static class FastMapper
 	private static Delegate GetOrAddFromManagedCache<TSource, TDest>(MapperCacheKey key)
 	{
 		return CacheManager.IsUsingLimitedCache()
-			? CacheManager.GetOrAddLimitedCache(key, _ => CreateMapper<TSource, TDest>())
-			: CacheManager.GetOrAddCache(key, _ => CreateMapper<TSource, TDest>());
+			? CacheManager.GetOrAddLimitedCache(key, static _ => CreateMapper<TSource, TDest>())
+			: CacheManager.GetOrAddCache(key, static _ => CreateMapper<TSource, TDest>());
 	}
 
 	/// <summary>
@@ -313,7 +313,7 @@ public static class FastMapper
 
 		// Call Select
 		MethodInfo selectMethod = typeof(Enumerable).GetMethods()
-			.First(m => m.Name == nameof(Enumerable.Select) && m.GetParameters().Length == 2)
+			.First(static m => m.Name == nameof(Enumerable.Select) && m.GetParameters().Length == 2)
 			.MakeGenericMethod(sourceElemType, destElemType);
 
 		MethodCallExpression selectCall = Expression.Call(null, selectMethod, source, selectLambda);
@@ -338,7 +338,7 @@ public static class FastMapper
 			if (genericDef == typeof(HashSet<>))
 			{
 				MethodInfo toHashSetMethod = typeof(Enumerable).GetMethods()
-					.First(m => m.Name == nameof(Enumerable.ToHashSet) && m.GetParameters().Length == 1)
+					.First(static m => m.Name == nameof(Enumerable.ToHashSet) && m.GetParameters().Length == 1)
 					.MakeGenericMethod(destElemType);
 				return Expression.Call(null, toHashSetMethod, selectCall);
 			}
@@ -510,7 +510,7 @@ public static class FastMapper
 			return collectionType.GetGenericArguments()[0];
 		}
 
-		Type? enumInterface = collectionType.GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>));
+		Type? enumInterface = collectionType.GetInterfaces().FirstOrDefault(static i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>));
 
 		return enumInterface?.GetGenericArguments()[0] ?? typeof(object);
 	}

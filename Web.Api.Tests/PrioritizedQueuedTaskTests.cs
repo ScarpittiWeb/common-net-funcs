@@ -31,7 +31,7 @@ public class PrioritizedQueuedTaskTests
 	public void Priority_Property_Should_Be_Settable(int priority)
 	{
 		// Arrange
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null))
 		{
 			// Act
 			Priority = priority
@@ -50,7 +50,7 @@ public class PrioritizedQueuedTaskTests
 	public void PriorityLevel_Property_Should_Be_Settable(TaskPriority priorityLevel)
 	{
 		// Arrange
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null))
 		{
 			// Act
 			PriorityLevel = priorityLevel
@@ -64,7 +64,7 @@ public class PrioritizedQueuedTaskTests
 	public void Timeout_Property_Should_Be_Settable()
 	{
 		// Arrange
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null));
 		TimeSpan timeout = TimeSpan.FromSeconds(30);
 
 		// Act
@@ -78,7 +78,7 @@ public class PrioritizedQueuedTaskTests
 	public void Timeout_Property_Should_Accept_Null()
 	{
 		// Arrange
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null))
 		{
 			Timeout = TimeSpan.FromSeconds(10)
 		};
@@ -94,7 +94,7 @@ public class PrioritizedQueuedTaskTests
 	public void CancellationTokenSource_Property_Should_Be_Settable()
 	{
 		// Arrange
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null));
 		CancellationTokenSource newCts = new();
 
 		// Act
@@ -108,7 +108,7 @@ public class PrioritizedQueuedTaskTests
 	public void IsCancelled_Should_Return_False_When_Not_Cancelled()
 	{
 		// Arrange
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null));
 
 		// Act & Assert
 		task.IsCancelled.ShouldBeFalse();
@@ -118,7 +118,7 @@ public class PrioritizedQueuedTaskTests
 	public void IsCancelled_Should_Return_True_When_Cancelled()
 	{
 		// Arrange
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		task.CancellationTokenSource.Cancel();
@@ -131,7 +131,7 @@ public class PrioritizedQueuedTaskTests
 	public void CompareTo_Should_Return_1_When_Other_Is_Null()
 	{
 		// Arrange
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		int result = task.CompareTo(null);
@@ -144,12 +144,12 @@ public class PrioritizedQueuedTaskTests
 	public void CompareTo_Should_Prioritize_Higher_Priority_First()
 	{
 		// Arrange
-		PrioritizedQueuedTask lowPriorityTask = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask lowPriorityTask = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 1
 		};
 
-		PrioritizedQueuedTask highPriorityTask = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask highPriorityTask = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 10
 		};
@@ -165,7 +165,7 @@ public class PrioritizedQueuedTaskTests
 	public async Task CompareTo_Should_Use_FIFO_For_Same_Priority()
 	{
 		// Arrange
-		PrioritizedQueuedTask earlierTask = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask earlierTask = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
@@ -173,7 +173,7 @@ public class PrioritizedQueuedTaskTests
 		// Delay to ensure different QueuedAt times
 		await Task.Delay(10, Current.CancellationToken);
 
-		PrioritizedQueuedTask laterTask = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask laterTask = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
@@ -189,12 +189,12 @@ public class PrioritizedQueuedTaskTests
 	public void CompareTo_Should_Return_Negative_When_This_Has_Lower_Priority()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
 
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 10
 		};
@@ -210,12 +210,12 @@ public class PrioritizedQueuedTaskTests
 	public void CompareTo_Should_Return_Positive_When_This_Has_Higher_Priority()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 10
 		};
 
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
@@ -231,7 +231,7 @@ public class PrioritizedQueuedTaskTests
 	public void Equals_Should_Return_True_For_Same_Reference()
 	{
 		// Arrange
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		bool result = task.Equals(task);
@@ -244,7 +244,7 @@ public class PrioritizedQueuedTaskTests
 	public void Equals_Should_Return_False_For_Null()
 	{
 		// Arrange
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		bool result = task.Equals(null);
@@ -293,7 +293,7 @@ public class PrioritizedQueuedTaskTests
 	{
 		// Arrange
 		PrioritizedQueuedTask? task1 = null;
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		bool result = task1 == task2;
@@ -306,7 +306,7 @@ public class PrioritizedQueuedTaskTests
 	public void OperatorEquals_Should_Return_False_When_Right_Is_Null()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null));
 		PrioritizedQueuedTask? task2 = null;
 
 		// Act
@@ -335,7 +335,7 @@ public class PrioritizedQueuedTaskTests
 	{
 		// Arrange
 		PrioritizedQueuedTask? task1 = null;
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		bool result = task1 != task2;
@@ -349,7 +349,7 @@ public class PrioritizedQueuedTaskTests
 	{
 		// Arrange
 		PrioritizedQueuedTask? task1 = null;
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		bool result = task1 < task2;
@@ -376,11 +376,11 @@ public class PrioritizedQueuedTaskTests
 	public void OperatorLessThan_Should_Return_True_When_Left_Has_Lower_Priority()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 10
 		};
@@ -398,12 +398,12 @@ public class PrioritizedQueuedTaskTests
 	public void OperatorLessThan_Should_Return_True_When_Left_Has_Higher_Priority()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 10
 		};
 
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
@@ -422,7 +422,7 @@ public class PrioritizedQueuedTaskTests
 	{
 		// Arrange
 		PrioritizedQueuedTask? task1 = null;
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		bool result = task1 <= task2;
@@ -449,12 +449,12 @@ public class PrioritizedQueuedTaskTests
 	public void OperatorLessThanOrEqual_Should_Return_True_When_Priorities_Are_Equal()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
 
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
@@ -472,7 +472,7 @@ public class PrioritizedQueuedTaskTests
 	{
 		// Arrange
 		PrioritizedQueuedTask? task1 = null;
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		bool result = task1 > task2;
@@ -499,12 +499,12 @@ public class PrioritizedQueuedTaskTests
 	public void OperatorGreaterThan_Should_Return_True_When_Left_Has_Lower_Priority()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
 
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 10
 		};
@@ -522,12 +522,12 @@ public class PrioritizedQueuedTaskTests
 	public void OperatorGreaterThan_Should_Return_False_When_Left_Has_Higher_Priority()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 10
 		};
 
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
@@ -546,7 +546,7 @@ public class PrioritizedQueuedTaskTests
 	{
 		// Arrange
 		PrioritizedQueuedTask? task1 = null;
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		bool result = task1 >= task2;
@@ -573,12 +573,12 @@ public class PrioritizedQueuedTaskTests
 	public void OperatorGreaterThanOrEqual_Should_Return_True_When_Left_Has_Lower_Priority()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
 
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 10
 		};
@@ -596,14 +596,14 @@ public class PrioritizedQueuedTaskTests
 	public async Task OperatorGreaterThanOrEqual_Should_Handle_Equal_Priorities()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
 
 		await Task.Delay(10, Current.CancellationToken); // Ensure different QueuedAt times
 
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = 5
 		};
@@ -620,12 +620,12 @@ public class PrioritizedQueuedTaskTests
 	public void CompareTo_Should_Handle_Negative_Priorities()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = -10
 		};
 
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null))
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null))
 		{
 			Priority = -5
 		};
@@ -643,10 +643,10 @@ public class PrioritizedQueuedTaskTests
 		// Arrange
 		List<PrioritizedQueuedTask> tasks =
 		[
-			new(_ => Task.FromResult<object?>(null)) { Priority = 5 },
-			new(_ => Task.FromResult<object?>(null)) { Priority = 10 },
-			new(_ => Task.FromResult<object?>(null)) { Priority = 1 },
-			new(_ => Task.FromResult<object?>(null)) { Priority = 7 }
+			new(static _ => Task.FromResult<object?>(null)) { Priority = 5 },
+			new(static _ => Task.FromResult<object?>(null)) { Priority = 10 },
+			new(static _ => Task.FromResult<object?>(null)) { Priority = 1 },
+			new(static _ => Task.FromResult<object?>(null)) { Priority = 7 }
 		];
 
 		// Act
@@ -663,8 +663,8 @@ public class PrioritizedQueuedTaskTests
 	public void CancellationTokenSource_Should_Be_Independent_For_Each_Task()
 	{
 		// Arrange
-		PrioritizedQueuedTask task1 = new(_ => Task.FromResult<object?>(null));
-		PrioritizedQueuedTask task2 = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task1 = new(static _ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task2 = new(static _ => Task.FromResult<object?>(null));
 
 		// Act
 		task1.CancellationTokenSource.Cancel();
@@ -681,7 +681,7 @@ public class PrioritizedQueuedTaskTests
 		DateTime beforeCreation = DateTime.UtcNow;
 
 		// Act
-		PrioritizedQueuedTask task = new(_ => Task.FromResult<object?>(null));
+		PrioritizedQueuedTask task = new(static _ => Task.FromResult<object?>(null));
 		DateTime afterCreation = DateTime.UtcNow;
 
 		// Assert

@@ -15,18 +15,18 @@ public class TestDbContext(DbContextOptions<TestDbContext> options) : DbContext(
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		modelBuilder.Entity<TestEntity>()
-			.HasKey(e => e.Id);
+			.HasKey(static e => e.Id);
 
 		modelBuilder.Entity<TestEntityDetail>()
-			.HasKey(e => e.Id);
+			.HasKey(static e => e.Id);
 
 		modelBuilder.Entity<TestEntityDetail>()
-			.HasOne(e => e.TestEntity)
-			.WithMany(e => e.Details)
-			.HasForeignKey(e => e.TestEntityId);
+			.HasOne(static e => e.TestEntity)
+			.WithMany(static e => e.Details)
+			.HasForeignKey(static e => e.TestEntityId);
 
 		modelBuilder.Entity<TestEntityWithCompoundKey>()
-			.HasKey(e => new { e.Key1, e.Key2 });
+			.HasKey(static e => new { e.Key1, e.Key2 });
 	}
 }
 
@@ -74,7 +74,7 @@ public class TestDbContextForFilters(DbContextOptions<TestDbContextForFilters> o
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
-		modelBuilder.Entity<TestEntityForFilters>().HasKey(e => e.Id);
+		modelBuilder.Entity<TestEntityForFilters>().HasKey(static e => e.Id);
 	}
 }
 

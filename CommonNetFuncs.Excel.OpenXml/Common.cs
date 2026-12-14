@@ -95,7 +95,7 @@ public static partial class Common
 		uint sheetId = 1;
 		if (sheets.Elements<Sheet>().Any())
 		{
-			sheetId = (sheets.Elements<Sheet>().Max(x => x.SheetId?.Value) + 1) ?? (((uint)sheets.Elements<Sheet>().Count()) + 1);
+			sheetId = (sheets.Elements<Sheet>().Max(static x => x.SheetId?.Value) + 1) ?? (((uint)sheets.Elements<Sheet>().Count()) + 1);
 		}
 
 		// Append the new worksheet and associate it with the workbook.
@@ -1820,7 +1820,7 @@ public static partial class Common
 		MergeCells? mergedCells = worksheetPart.Worksheet?.Elements<MergeCells>().FirstOrDefault();
 		if (mergedCells != null)
 		{
-			foreach (MergeCell? mergedCell in mergedCells.Elements<MergeCell>().Where(mergedCell => mergedCell.Reference?.Value != null))
+			foreach (MergeCell? mergedCell in mergedCells.Elements<MergeCell>().Where(static mergedCell => mergedCell.Reference?.Value != null))
 			{
 				string[] range = mergedCell.Reference?.Value?.Split(':') ?? [];
 				CellReference start = new(range[0]);
@@ -1972,7 +1972,7 @@ public static partial class Common
 		uint imageId = 1;
 		if (worksheetDrawing?.Descendants<Xdr.NonVisualDrawingProperties>().Any() == true)
 		{
-			imageId = worksheetDrawing.Descendants<Xdr.NonVisualDrawingProperties>().Max(x => x.Id?.Value ?? 0) + 1;
+			imageId = worksheetDrawing.Descendants<Xdr.NonVisualDrawingProperties>().Max(static x => x.Id?.Value ?? 0) + 1;
 		}
 
 		// The offset of a marker is relative to its own cell, so walk across the spanned columns/rows to find the cell the image actually starts in
@@ -2195,8 +2195,8 @@ public static partial class Common
 	/// <returns>Cell reference of the last populated cell</returns>
 	public static CellReference GetLastPopulatedCell(this SheetData sheetData)
 	{
-		uint maxRow = sheetData.Elements<Row>().Max(x => x.RowIndex?.Value ?? 0);
-		uint maxCol = sheetData.Descendants<Cell>().AsValueEnumerable().Where(x => x != null).Max(x => new CellReference(x.CellReference!).ColumnIndex);
+		uint maxRow = sheetData.Elements<Row>().Max(static x => x.RowIndex?.Value ?? 0);
+		uint maxCol = sheetData.Descendants<Cell>().AsValueEnumerable().Where(static x => x != null).Max(static x => new CellReference(x.CellReference!).ColumnIndex);
 		return new CellReference(maxCol, maxRow);
 	}
 
@@ -3528,7 +3528,7 @@ public static partial class Common
 
 		public ExcelTypeInfo(Type type)
 		{
-			Ordered = type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.CanWrite).ToArray();
+			Ordered = type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(static p => p.CanWrite).ToArray();
 			ByColumnName = new(StringComparer.OrdinalIgnoreCase);
 			foreach (PropertyInfo p in Ordered)
 			{

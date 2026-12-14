@@ -11,7 +11,7 @@ namespace CommonNetFuncs.Sql.PostgreSql;
 /// </summary>
 public class DirectQuery(Func<string, NpgsqlConnection>? connectionFactory = null) : IDirectQuery
 {
-	private readonly Func<string, NpgsqlConnection> connectionFactory = connectionFactory ?? (connStr => new NpgsqlConnection(connStr));
+	private readonly Func<string, NpgsqlConnection> connectionFactory = connectionFactory ?? (static connStr => new NpgsqlConnection(connStr));
 
 	/// <summary>
 	/// Returns a DataTable using the SQL and data connection passed to the function

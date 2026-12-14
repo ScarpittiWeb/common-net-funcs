@@ -318,10 +318,10 @@ public class PrioritizedEndpointQueue : IDisposable
 
 			// Calculate overall average processing time
 
-			List<TimeSpan> allProcessingTimes = processingTimesByPriority.Values.AsValueEnumerable().SelectMany(times => times).ToList();
+			List<TimeSpan> allProcessingTimes = processingTimesByPriority.Values.AsValueEnumerable().SelectMany(static times => times).ToList();
 			if (allProcessingTimes.AnyFast())
 			{
-				currentStats.AverageProcessingTime = TimeSpan.FromMilliseconds(allProcessingTimes.Average(t => t.TotalMilliseconds));
+				currentStats.AverageProcessingTime = TimeSpan.FromMilliseconds(allProcessingTimes.Average(static t => t.TotalMilliseconds));
 			}
 
 			// Copy priority breakdown with calculated averages
@@ -340,7 +340,7 @@ public class PrioritizedEndpointQueue : IDisposable
 				Queue<TimeSpan> processingTimes = processingTimesByPriority[kvp.Key];
 				if (processingTimes.Count > 0)
 				{
-					priorityStats.AverageProcessingTime = TimeSpan.FromMilliseconds(processingTimes.Average(t => t.TotalMilliseconds));
+					priorityStats.AverageProcessingTime = TimeSpan.FromMilliseconds(processingTimes.Average(static t => t.TotalMilliseconds));
 				}
 
 				currentStats.PriorityBreakdown[kvp.Key] = priorityStats;

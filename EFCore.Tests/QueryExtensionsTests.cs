@@ -106,14 +106,14 @@ public sealed class QueryExtensionsTests : IDisposable
 
 		// Act
 		IQueryable<TestEntity> result = query
-			.WhereIf(applyFirstFilter, x => x.Value >= 30)
-			.WhereIf(applySecondFilter, x => x.Value <= 60);
+			.WhereIf(applyFirstFilter, static x => x.Value >= 30)
+			.WhereIf(applySecondFilter, static x => x.Value <= 60);
 		List<TestEntity> resultList = result.ToList();
 
 		// Assert
 		resultList.ShouldNotBeNull();
 		resultList.Count.ShouldBe(4); // Values 30, 40, 50, 60
-		resultList.ShouldAllBe(x => x.Value >= 30 && x.Value <= 60);
+		resultList.ShouldAllBe(static x => x.Value >= 30 && x.Value <= 60);
 	}
 
 	[Fact]
@@ -134,14 +134,14 @@ public sealed class QueryExtensionsTests : IDisposable
 
 		// Act
 		IQueryable<TestEntity> result = query
-			.WhereIf(applyFirstFilter, x => x.Value >= 30)
-			.WhereIf(applySecondFilter, x => x.Value <= 60);
+			.WhereIf(applyFirstFilter, static x => x.Value >= 30)
+			.WhereIf(applySecondFilter, static x => x.Value <= 60);
 		List<TestEntity> resultList = result.ToList();
 
 		// Assert
 		resultList.ShouldNotBeNull();
 		resultList.Count.ShouldBe(7); // Values 0, 10, 20, 30, 40, 50, 60
-		resultList.ShouldAllBe(x => x.Value <= 60);
+		resultList.ShouldAllBe(static x => x.Value <= 60);
 	}
 
 	[Fact]
@@ -158,8 +158,8 @@ public sealed class QueryExtensionsTests : IDisposable
 
 		// Act
 		IQueryable<TestEntity> result = query
-			.WhereIf(applyFirstFilter, x => x.Value >= 100)
-			.WhereIf(applySecondFilter, x => x.Value <= 50);
+			.WhereIf(applyFirstFilter, static x => x.Value >= 100)
+			.WhereIf(applySecondFilter, static x => x.Value <= 50);
 		List<TestEntity> resultList = result.ToList();
 
 		// Assert
@@ -174,7 +174,7 @@ public sealed class QueryExtensionsTests : IDisposable
 		IQueryable<TestEntity> query = context.TestEntities.AsQueryable();
 
 		// Act
-		IQueryable<TestEntity> result = query.WhereIf(true, x => x.Id > 0);
+		IQueryable<TestEntity> result = query.WhereIf(true, static x => x.Id > 0);
 		List<TestEntity> resultList = result.ToList();
 
 		// Assert
@@ -198,12 +198,12 @@ public sealed class QueryExtensionsTests : IDisposable
 		IQueryable<TestEntity> query = context.TestEntities.AsQueryable();
 
 		// Act
-		IQueryable<TestEntity> result = query.WhereIf(true, x => x.Name == "Even" && x.Value >= 40);
+		IQueryable<TestEntity> result = query.WhereIf(true, static x => x.Name == "Even" && x.Value >= 40);
 		List<TestEntity> resultList = result.ToList();
 
 		// Assert
 		resultList.ShouldNotBeNull();
-		resultList.ShouldAllBe(x => x.Name == "Even" && x.Value >= 40);
+		resultList.ShouldAllBe(static x => x.Name == "Even" && x.Value >= 40);
 	}
 
 	[Theory]
@@ -243,13 +243,13 @@ public sealed class QueryExtensionsTests : IDisposable
 		IQueryable<TestEntity> query = context.TestEntities.AsQueryable();
 
 		// Act
-		IQueryable<TestEntity> result = query.WhereIf(true, x => x.Description != null);
+		IQueryable<TestEntity> result = query.WhereIf(true, static x => x.Description != null);
 		List<TestEntity> resultList = result.ToList();
 
 		// Assert
 		resultList.ShouldNotBeNull();
 		resultList.Count.ShouldBe(2);
-		resultList.ShouldAllBe(x => x.Description != null);
+		resultList.ShouldAllBe(static x => x.Description != null);
 	}
 
 	[Fact]
@@ -287,7 +287,7 @@ public sealed class QueryExtensionsTests : IDisposable
 		IQueryable<TestEntity> query = context.TestEntities.AsQueryable();
 
 		// Act - This should not execute the query yet
-		IQueryable<TestEntity> result = query.WhereIf(true, x => x.Id > 0);
+		IQueryable<TestEntity> result = query.WhereIf(true, static x => x.Id > 0);
 
 		// Add more entities
 		List<TestEntity> moreEntities = fixture.CreateMany<TestEntity>(3).ToList();

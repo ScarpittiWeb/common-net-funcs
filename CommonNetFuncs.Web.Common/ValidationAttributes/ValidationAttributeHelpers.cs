@@ -49,7 +49,7 @@ internal static class ValidationAttributeHelpers
 		}
 		else if (value.GetType().IsEnumerable())
 		{
-			return validateEnumerable(((IEnumerable)value).Cast<object?>().Select(x => Convert.ToString(x, CultureInfo.CurrentCulture)), memberName) ?? ValidationResult.Success;
+			return validateEnumerable(((IEnumerable)value).Cast<object?>().Select(static x => Convert.ToString(x, CultureInfo.CurrentCulture)), memberName) ?? ValidationResult.Success;
 		}
 		throw new InvalidDataException($"${attributeName} can only be used on properties that implement IEnumerable");
 	}

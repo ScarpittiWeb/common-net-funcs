@@ -11,7 +11,7 @@ namespace CommonNetFuncs.Sql.SqlServer;
 /// </summary>
 public class DirectQuery(Func<string, SqlConnection>? connectionFactory = null) : IDirectQuery
 {
-	private readonly Func<string, SqlConnection> connectionFactory = connectionFactory ?? (connStr => new SqlConnection(connStr));
+	private readonly Func<string, SqlConnection> connectionFactory = connectionFactory ?? (static connStr => new SqlConnection(connStr));
 
 	/// <summary>
 	/// Returns a DataTable using the SQL and data connection passed to the function

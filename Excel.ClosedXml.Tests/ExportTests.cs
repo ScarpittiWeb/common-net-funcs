@@ -334,7 +334,7 @@ public sealed class ExportTests : IDisposable
 		ms.ShouldNotBeNull();
 		ms.Length.ShouldBeGreaterThan(0);
 		using XLWorkbook wb = new(ms);
-		wb.Worksheets.Any(ws => ws.Name == "Data").ShouldBeTrue();
+		wb.Worksheets.Any(static ws => ws.Name == "Data").ShouldBeTrue();
 		await ms.DisposeAsync();
 	}
 
@@ -427,7 +427,7 @@ public sealed class ExportTests : IDisposable
 		ms.ShouldNotBeNull();
 		ms.Length.ShouldBeGreaterThan(0);
 		using XLWorkbook wb = new(ms);
-		wb.Worksheets.Any(ws => ws.Name == "Data").ShouldBeTrue();
+		wb.Worksheets.Any(static ws => ws.Name == "Data").ShouldBeTrue();
 		await ms.DisposeAsync();
 	}
 
@@ -467,7 +467,7 @@ public sealed class ExportTests : IDisposable
 
 		wb.AddGenericTable(data, "CustomSheet");
 
-		wb.Worksheets.Any(ws => ws.Name == "CustomSheet").ShouldBeTrue();
+		wb.Worksheets.Any(static ws => ws.Name == "CustomSheet").ShouldBeTrue();
 	}
 
 	[Fact]
@@ -480,7 +480,7 @@ public sealed class ExportTests : IDisposable
 		wb.AddGenericTable(data, "Sheet1");
 
 		wb.Worksheets.Count.ShouldBe(2);
-		wb.Worksheets.Any(ws => ws.Name == "Sheet1 (1)").ShouldBeTrue();
+		wb.Worksheets.Any(static ws => ws.Name == "Sheet1 (1)").ShouldBeTrue();
 	}
 
 	[Fact]
@@ -494,7 +494,7 @@ public sealed class ExportTests : IDisposable
 		wb.AddGenericTable(data, "Sheet");
 
 		wb.Worksheets.Count.ShouldBe(3);
-		wb.Worksheets.Any(ws => ws.Name == "Sheet (2)").ShouldBeTrue();
+		wb.Worksheets.Any(static ws => ws.Name == "Sheet (2)").ShouldBeTrue();
 	}
 
 	[Fact]
@@ -554,7 +554,7 @@ public sealed class ExportTests : IDisposable
 		bool result = wb.AddGenericTable(data, "   ");
 
 		result.ShouldBeTrue();
-		wb.Worksheets.Any(ws => ws.Name == "Data").ShouldBeTrue();
+		wb.Worksheets.Any(static ws => ws.Name == "Data").ShouldBeTrue();
 	}
 
 	[Fact]
@@ -595,7 +595,7 @@ public sealed class ExportTests : IDisposable
 		wb.AddGenericTable(dt, "DT");
 
 		wb.Worksheets.Count.ShouldBe(2);
-		wb.Worksheets.Any(ws => ws.Name == "DT (1)").ShouldBeTrue();
+		wb.Worksheets.Any(static ws => ws.Name == "DT (1)").ShouldBeTrue();
 	}
 
 	[Fact]
@@ -643,7 +643,7 @@ public sealed class ExportTests : IDisposable
 		bool result = wb.AddGenericTable(dt, "   ");
 
 		result.ShouldBeTrue();
-		wb.Worksheets.Any(ws => ws.Name == "Data").ShouldBeTrue();
+		wb.Worksheets.Any(static ws => ws.Name == "Data").ShouldBeTrue();
 	}
 
 	[Fact]

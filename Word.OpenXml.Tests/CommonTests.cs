@@ -132,9 +132,9 @@ public sealed class ChangeUrlTests : IDisposable
 		// Assert
 		result.ShouldBeTrue();
 		List<HyperlinkRelationship> hyperlinks = GetHyperlinks(tempFileStream);
-		hyperlinks.ShouldNotContain(h => h.Uri.ToString().Equals("http://TestUrl/1", StringComparison.InvariantCultureIgnoreCase));
-		hyperlinks.ShouldContain(h => h.Uri.ToString().Equals("http://NewUrl/First", StringComparison.InvariantCultureIgnoreCase));
-		hyperlinks.ShouldNotContain(h => h.Uri.ToString().Equals("http://NewUrl/Second", StringComparison.InvariantCultureIgnoreCase));
+		hyperlinks.ShouldNotContain(static h => h.Uri.ToString().Equals("http://TestUrl/1", StringComparison.InvariantCultureIgnoreCase));
+		hyperlinks.ShouldContain(static h => h.Uri.ToString().Equals("http://NewUrl/First", StringComparison.InvariantCultureIgnoreCase));
+		hyperlinks.ShouldNotContain(static h => h.Uri.ToString().Equals("http://NewUrl/Second", StringComparison.InvariantCultureIgnoreCase));
 	}
 
 	[RetryTheory(3)]
@@ -261,7 +261,7 @@ public sealed class WordHyperlinkBehaviorTests
 	private static string[] ReadHyperlinks(Stream stream)
 	{
 		using WordprocessingDocument document = WordprocessingDocument.Open(stream, false);
-		return document.MainDocumentPart!.HyperlinkRelationships.Select(x => x.Uri.ToString()).ToArray();
+		return document.MainDocumentPart!.HyperlinkRelationships.Select(static x => x.Uri.ToString()).ToArray();
 	}
 
 	[Fact]
@@ -314,10 +314,10 @@ public sealed class WordHyperlinkBehaviorTests
 		string[] uris = ReadHyperlinks(stream);
 
 		result.ShouldBeTrue();
-		uris.ShouldContain(x => x.Contains("FirstReplacement", StringComparison.OrdinalIgnoreCase));
-		uris.Count(x => x.Contains("TestUrl/1", StringComparison.OrdinalIgnoreCase)).ShouldBe(1);
-		uris.ShouldContain(x => x.Contains("TestUrl/2", StringComparison.OrdinalIgnoreCase));
-		uris.ShouldContain(x => x.Contains("TestUrl/3", StringComparison.OrdinalIgnoreCase));
+		uris.ShouldContain(static x => x.Contains("FirstReplacement", StringComparison.OrdinalIgnoreCase));
+		uris.Count(static x => x.Contains("TestUrl/1", StringComparison.OrdinalIgnoreCase)).ShouldBe(1);
+		uris.ShouldContain(static x => x.Contains("TestUrl/2", StringComparison.OrdinalIgnoreCase));
+		uris.ShouldContain(static x => x.Contains("TestUrl/3", StringComparison.OrdinalIgnoreCase));
 	}
 
 	[Fact]

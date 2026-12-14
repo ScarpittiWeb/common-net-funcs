@@ -2895,31 +2895,31 @@ public sealed class ManipulationTests : IDisposable
 	[RetryFact(3)]
 	public void GetImageFormatByExtension_WithNull_ThrowsArgumentException()
 	{
-		Should.Throw<ArgumentException>(() => Manipulation.GetImageFormatByExtension(null!));
+		Should.Throw<ArgumentException>(static () => Manipulation.GetImageFormatByExtension(null!));
 	}
 
 	[RetryFact(3)]
 	public void GetImageFormatByExtension_WithEmptyString_ThrowsArgumentException()
 	{
-		Should.Throw<ArgumentException>(() => Manipulation.GetImageFormatByExtension(""));
+		Should.Throw<ArgumentException>(static () => Manipulation.GetImageFormatByExtension(""));
 	}
 
 	[RetryFact(3)]
 	public void GetImageFormatByExtension_WithSingleChar_ThrowsArgumentException()
 	{
-		Should.Throw<ArgumentException>(() => Manipulation.GetImageFormatByExtension("x"));
+		Should.Throw<ArgumentException>(static () => Manipulation.GetImageFormatByExtension("x"));
 	}
 
 	[RetryFact(3)]
 	public void GetImageFormatByExtension_WithUnsupportedFormat_ThrowsNotSupportedException()
 	{
-		Should.Throw<NotSupportedException>(() => Manipulation.GetImageFormatByExtension(".xyz"));
+		Should.Throw<NotSupportedException>(static () => Manipulation.GetImageFormatByExtension(".xyz"));
 	}
 
 	[RetryFact(3)]
 	public void GetImageFormatByExtension_WithUnsupportedFormatNoDot_ThrowsNotSupportedException()
 	{
-		Should.Throw<NotSupportedException>(() => Manipulation.GetImageFormatByExtension("abc"));
+		Should.Throw<NotSupportedException>(static () => Manipulation.GetImageFormatByExtension("abc"));
 	}
 
 	[RetryTheory(3)]
@@ -3502,7 +3502,7 @@ public sealed class ImageManipulationBehaviorTests
 		using SKBitmap source = SKBitmap.Decode(bytes);
 		using MemoryStream output = new();
 
-		Manipulation.ConvertImageFormat(bytes, output, SKEncodedImageFormat.Png, bitmap =>
+		Manipulation.ConvertImageFormat(bytes, output, SKEncodedImageFormat.Png, static bitmap =>
 		{
 			SKBitmap copy = new(bitmap.Info);
 			copy.Erase(SKColors.Magenta);

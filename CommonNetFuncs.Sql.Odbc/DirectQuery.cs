@@ -11,7 +11,7 @@ namespace CommonNetFuncs.Sql.Odbc;
 /// </summary>
 public class DirectQuery(Func<string, OdbcConnection>? connectionFactory = null) : IDirectQuery
 {
-	private readonly Func<string, OdbcConnection> connectionFactory = connectionFactory ?? (connStr => new OdbcConnection(connStr));
+	private readonly Func<string, OdbcConnection> connectionFactory = connectionFactory ?? (static connStr => new OdbcConnection(connStr));
 
 
 	/// <summary>

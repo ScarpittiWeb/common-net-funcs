@@ -66,10 +66,10 @@ public class DeepCloneBenchmarks
 		intArray = Enumerable.Range(0, 100).ToArray();
 
 		// List
-		stringList = Enumerable.Range(0, 50).Select(i => $"Item_{i}").ToList();
+		stringList = Enumerable.Range(0, 50).Select(static i => $"Item_{i}").ToList();
 
 		// Dictionary
-		dictionary = Enumerable.Range(0, 20).ToDictionary(i => $"key_{i}", i => (object)i);
+		dictionary = Enumerable.Range(0, 20).ToDictionary(static i => $"key_{i}", static i => (object)i);
 	}
 
 	[Benchmark]

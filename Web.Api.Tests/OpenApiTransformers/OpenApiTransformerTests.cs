@@ -47,8 +47,8 @@ public sealed class OpenApiTransformerTests
 
 		// Assert
 		operation.Parameters.ShouldNotBeNull();
-		operation.Parameters.ShouldContain(p => p.Name == "Accept" && p.In == ParameterLocation.Header);
-		IOpenApiParameter? acceptParam = operation.Parameters.FirstOrDefault(p => p.Name == "Accept");
+		operation.Parameters.ShouldContain(static p => p.Name == "Accept" && p.In == ParameterLocation.Header);
+		IOpenApiParameter? acceptParam = operation.Parameters.FirstOrDefault(static p => p.Name == "Accept");
 		acceptParam.ShouldNotBeNull();
 		acceptParam.Required.ShouldBeTrue();
 		acceptParam.Schema.ShouldNotBeNull();

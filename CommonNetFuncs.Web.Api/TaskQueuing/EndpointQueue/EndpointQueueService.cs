@@ -62,7 +62,7 @@ public class EndpointQueueService : IEndpointQueueService, IDisposable
 
 	public virtual Task<Dictionary<string, QueueStats>> GetAllQueueStatsAsync()
 	{
-		Dictionary<string, QueueStats> allStats = queues.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.Stats);
+		Dictionary<string, QueueStats> allStats = queues.ToDictionary(static kvp => kvp.Key, static kvp => kvp.Value.Stats);
 		return Task.FromResult(allStats);
 	}
 

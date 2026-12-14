@@ -60,7 +60,7 @@ public sealed class FileTransferConnectionBehaviorTests
 	private static object CompletedTask(object? value, Type valueType)
 	{
 		MethodInfo fromResult = typeof(Task).GetMethods(BindingFlags.Public | BindingFlags.Static)
-			.Single(x => x.Name == "FromResult" && x.IsGenericMethodDefinition);
+			.Single(static x => x.Name == "FromResult" && x.IsGenericMethodDefinition);
 		return fromResult.MakeGenericMethod(valueType).Invoke(null, [value])!;
 	}
 

@@ -103,6 +103,50 @@ public sealed class GenericMinimalEndpointsTests
 		result.Result.ShouldBeOfType<NoContent>();
 	}
 
+	[Theory]
+	[InlineData(ECreateConflictBehavior.Fail, true)]
+	[InlineData(ECreateConflictBehavior.Ignore, false)]
+	[InlineData(ECreateConflictBehavior.Update, true)]
+	public async Task CreateMany_WithConflictHandling_WhenSuccessful_ForwardsOptions(ECreateConflictBehavior conflictBehavior, bool removeNavigationProps)
+	{
+		List<TestEntity> models = fixture.CreateMany<TestEntity>(3).ToList();
+		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
+		A.CallTo(() => dbContextActions.CreateMany(models, conflictBehavior, removeNavigationProps)).Returns(true);
+
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result =
+			await GenericMinimalEndpoints.CreateMany(models, dbContextActions, conflictBehavior, removeNavigationProps);
+
+		result.Result.ShouldBeOfType<Ok<IEnumerable<TestEntity>>>();
+		((Ok<IEnumerable<TestEntity>>)result.Result).Value.ShouldBe(models);
+		A.CallTo(() => dbContextActions.CreateMany(models, conflictBehavior, removeNavigationProps)).MustHaveHappenedOnceExactly();
+	}
+
+	[Fact]
+	public async Task CreateMany_WithConflictHandling_WhenOperationFails_ReturnsNoContent()
+	{
+		List<TestEntity> models = fixture.CreateMany<TestEntity>(3).ToList();
+		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
+		A.CallTo(() => dbContextActions.CreateMany(models, ECreateConflictBehavior.Ignore, false)).Returns(false);
+
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result =
+			await GenericMinimalEndpoints.CreateMany(models, dbContextActions, ECreateConflictBehavior.Ignore);
+
+		result.Result.ShouldBeOfType<NoContent>();
+	}
+
+	[Fact]
+	public async Task CreateMany_WithConflictHandling_WhenOperationThrows_ReturnsNoContent()
+	{
+		List<TestEntity> models = fixture.CreateMany<TestEntity>(3).ToList();
+		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
+		A.CallTo(() => dbContextActions.CreateMany(models, ECreateConflictBehavior.Update, false)).Throws<InvalidOperationException>();
+
+		Results<Ok<IEnumerable<TestEntity>>, NoContent> result =
+			await GenericMinimalEndpoints.CreateMany(models, dbContextActions, ECreateConflictBehavior.Update);
+
+		result.Result.ShouldBeOfType<NoContent>();
+	}
+
 	#endregion
 
 	#region Delete Tests

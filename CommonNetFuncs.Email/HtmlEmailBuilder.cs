@@ -173,7 +173,7 @@ public static partial class HtmlEmailBuilder
 		}
 
 		StringBuilder textToFormat = new(text);
-		foreach (string url in matches.Select(x => x.Value))
+		foreach (string url in matches.Select(static x => x.Value))
 		{
 			textToFormat.Replace(url, url.CreateHtmlLink(linkText ?? "Click Here"));
 		}

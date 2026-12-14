@@ -256,11 +256,11 @@ public class EndpointQueueExtensionsTests
 		// Arrange
 		Mock<IEndpointRouteBuilder> endpointsMock = new();
 
-		endpointsMock.Setup(x => x.CreateApplicationBuilder()).Returns(Mock.Of<IApplicationBuilder>());
+		endpointsMock.Setup(static x => x.CreateApplicationBuilder()).Returns(Mock.Of<IApplicationBuilder>());
 
-		endpointsMock.Setup(x => x.DataSources).Returns(new List<EndpointDataSource>());
+		endpointsMock.Setup(static x => x.DataSources).Returns(new List<EndpointDataSource>());
 
-		endpointsMock.Setup(x => x.ServiceProvider).Returns(Mock.Of<IServiceProvider>());
+		endpointsMock.Setup(static x => x.ServiceProvider).Returns(Mock.Of<IServiceProvider>());
 
 		// Act - Call the extension method directly from EndpointQueueExtensions
 		IEndpointRouteBuilder result = EndpointQueueExtensions.EndpointQueueMetrics(endpointsMock.Object);
@@ -268,7 +268,7 @@ public class EndpointQueueExtensionsTests
 		// Assert
 		result.ShouldBe(endpointsMock.Object);
 		// Verify that DataSources was accessed (which happens when endpoints are registered)
-		endpointsMock.Verify(x => x.DataSources, Times.AtLeastOnce);
+		endpointsMock.Verify(static x => x.DataSources, Times.AtLeastOnce);
 	}
 
 	[Fact]
@@ -291,7 +291,7 @@ public class EndpointQueueExtensionsTests
 		const string testKey = "TestEndpoint";
 
 		// Execute a task to create the queue
-		await queueService.ExecuteAsync(testKey, _ => Task.FromResult(42), new BoundedChannelOptions(1), CancellationToken.None);
+		await queueService.ExecuteAsync(testKey, static _ => Task.FromResult(42), new BoundedChannelOptions(1), CancellationToken.None);
 
 		// Act
 		QueueStats stats = await queueService.GetQueueStatsAsync(testKey);
@@ -342,17 +342,17 @@ public class EndpointQueueExtensionsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 				.UseTestServer()
-				.ConfigureServices(services =>
+				.ConfigureServices(static services =>
 				{
 					services.AddRouting();
 					services.AddSingleton<EndpointQueueService>();
 				})
-				.Configure(app =>
+				.Configure(static app =>
 				{
 					app.UseRouting();
-					app.UseEndpoints(endpoints => EndpointQueueExtensions.EndpointQueueMetrics(endpoints));
+					app.UseEndpoints(static endpoints => EndpointQueueExtensions.EndpointQueueMetrics(endpoints));
 				}))
 			.StartAsync(cancellationToken: Current.CancellationToken);
 
@@ -372,17 +372,17 @@ public class EndpointQueueExtensionsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 				.UseTestServer()
-				.ConfigureServices(services =>
+				.ConfigureServices(static services =>
 				{
 					services.AddRouting();
 					services.AddSingleton<EndpointQueueService>();
 				})
-				.Configure(app =>
+				.Configure(static app =>
 				{
 					app.UseRouting();
-					app.UseEndpoints(endpoints => EndpointQueueExtensions.EndpointQueueMetrics(endpoints));
+					app.UseEndpoints(static endpoints => EndpointQueueExtensions.EndpointQueueMetrics(endpoints));
 				}))
 			.StartAsync(cancellationToken: Current.CancellationToken);
 
@@ -391,7 +391,7 @@ public class EndpointQueueExtensionsTests
 
 		// Execute a task to create the queue
 		const string testKey = "TestEndpoint";
-		await queueService.ExecuteAsync(testKey, _ => Task.FromResult(42), new BoundedChannelOptions(1), CancellationToken.None);
+		await queueService.ExecuteAsync(testKey, static _ => Task.FromResult(42), new BoundedChannelOptions(1), CancellationToken.None);
 
 		// Act
 		HttpResponseMessage response = await client.GetAsync($"/api/endpoint-queue-metrics/{testKey}", Current.CancellationToken);

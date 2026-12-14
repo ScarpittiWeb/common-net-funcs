@@ -137,7 +137,7 @@ public sealed class MessagePackStreamingTests
 	public async Task MessagePackStreamingResult_WithNullData_ThrowsArgumentNullException()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => new MessagePackStreamingResult<TestModel>(null!));
+		Should.Throw<ArgumentNullException>(static () => new MessagePackStreamingResult<TestModel>(null!));
 	}
 
 	[Fact]
@@ -236,6 +236,63 @@ public sealed class MessagePackStreamingTests
 		await executeTask;
 		itemsProduced.ShouldBe(1);
 		actionContext.HttpContext.Response.StatusCode.ShouldBe(StatusCodes.Status499ClientClosedRequest);
+	}
+
+	[Fact]
+	public async Task MessagePackStreamingResult_WithCancellationAfterResponseStarts_PreservesStartedStatus()
+	{
+		// Arrange
+		using CancellationTokenSource cts = new();
+		TrackingHttpResponseFeature responseFeature = new();
+
+		async IAsyncEnumerable<TestModel> GetDataUntilCancelled()
+		{
+			yield return new TestModel { Id = 1, Name = "Written" };
+			await cts.CancelAsync();
+			cts.Token.ThrowIfCancellationRequested();
+		}
+
+		MessagePackStreamingResult<TestModel> result = new(GetDataUntilCancelled());
+		ActionContext actionContext = CreateActionContext(cts.Token, "application/x-msgpack");
+		responseFeature.Body = new ResponseStartingStream(responseFeature);
+		actionContext.HttpContext.Features.Set<IHttpResponseFeature>(responseFeature);
+		actionContext.HttpContext.Features.Set<IHttpResponseBodyFeature>(new StreamResponseBodyFeature(responseFeature.Body));
+
+		// Act
+		await result.ExecuteResultAsync(actionContext);
+
+		// Assert
+		responseFeature.HasStarted.ShouldBeTrue();
+		actionContext.HttpContext.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+		((MemoryStream)responseFeature.Body).Length.ShouldBeGreaterThan(0);
+	}
+
+	[Fact]
+	public async Task MessagePackStreamingResult_WithEmptyDataAfterResponseStarts_PreservesStartedStatus()
+	{
+		// Arrange
+		TrackingHttpResponseFeature responseFeature = new();
+
+		async IAsyncEnumerable<TestModel> GetStartedEmptyResponse()
+		{
+			await Task.Yield();
+			responseFeature.MarkStarted();
+			yield break;
+		}
+
+		MessagePackStreamingResult<TestModel> result = new(GetStartedEmptyResponse());
+		ActionContext actionContext = CreateActionContext(Current.CancellationToken, "application/x-msgpack");
+		responseFeature.Body = new MemoryStream();
+		actionContext.HttpContext.Features.Set<IHttpResponseFeature>(responseFeature);
+		actionContext.HttpContext.Features.Set<IHttpResponseBodyFeature>(new StreamResponseBodyFeature(responseFeature.Body));
+
+		// Act
+		await result.ExecuteResultAsync(actionContext);
+
+		// Assert
+		responseFeature.HasStarted.ShouldBeTrue();
+		actionContext.HttpContext.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+		((MemoryStream)responseFeature.Body).Length.ShouldBe(0);
 	}
 
 	[Fact]
@@ -466,7 +523,7 @@ public sealed class MessagePackStreamingTests
 	public void MessagePackStreaming_MinimalApi_WithNullData_ThrowsArgumentNullException()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => MessagePackStreaming.Stream<TestModel>(null!));
+		Should.Throw<ArgumentNullException>(static () => MessagePackStreaming.Stream<TestModel>(null!));
 	}
 
 	#endregion
@@ -821,6 +878,43 @@ public sealed class MessagePackStreamingTests
 
 	private class FakeController : ControllerBase
 	{
+	}
+
+	private sealed class TrackingHttpResponseFeature : IHttpResponseFeature
+	{
+		public int StatusCode { get; set; } = StatusCodes.Status200OK;
+		public string? ReasonPhrase { get; set; }
+		public IHeaderDictionary Headers { get; set; } = new HeaderDictionary();
+		public Stream Body { get; set; } = Stream.Null;
+		public bool HasStarted { get; private set; }
+
+		public void OnCompleted(Func<object, Task> callback, object state)
+		{
+		}
+
+		public void OnStarting(Func<object, Task> callback, object state)
+		{
+		}
+
+		public void MarkStarted()
+		{
+			HasStarted = true;
+		}
+	}
+
+	private sealed class ResponseStartingStream(TrackingHttpResponseFeature responseFeature) : MemoryStream
+	{
+		public override void Write(byte[] buffer, int offset, int count)
+		{
+			responseFeature.MarkStarted();
+			base.Write(buffer, offset, count);
+		}
+
+		public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+		{
+			responseFeature.MarkStarted();
+			return base.WriteAsync(buffer, cancellationToken);
+		}
 	}
 
 	#endregion

@@ -271,7 +271,7 @@ public static class RestHelpersStatic
 				{
 					ProblemDetailsWithErrors? problemDetails = await ReadResponseStream<ProblemDetailsWithErrors>(responseStream, contentType, contentEncoding, requestOptions.UseNewtonsoftDeserializer,
 						requestOptions.JsonSerializerOptions, requestOptions.MessagePackSerializerOptions, cancellationToken).ConfigureAwait(false) ?? new();
-					errorMessage = $"({problemDetails.Status}) {problemDetails.Title}\n\t\t{string.Join("\n\t\t", problemDetails.Errors.Select(x => $"{x.Key}:\n\t\t\t{string.Join("\n\t\t\t", x.Value)}"))}";
+					errorMessage = $"({problemDetails.Status}) {problemDetails.Title}\n\t\t{string.Join("\n\t\t", problemDetails.Errors.Select(static x => $"{x.Key}:\n\t\t\t{string.Join("\n\t\t\t", x.Value)}"))}";
 				}
 				else
 				{
@@ -280,7 +280,7 @@ public static class RestHelpersStatic
 				}
 				logger.Warn("{HttpMethod} request with URL {URL} failed with the following response:\n\t{StatusCode}: {ReasonPhrase}\n\tContent: {ErrorMessage}\n\t{Headers}",
 					requestOptions.HttpMethod, requestOptions.LogQuery ? requestOptions.Url : requestOptions.RedactedUrl, response.StatusCode, response.ReasonPhrase, errorMessage,
-					requestOptions.HttpHeaders != null ? $"Headers: {string.Join(", ", requestOptions.HttpHeaders.Select(x => $"{x.Key}: {x.Value}"))}" : null);
+					requestOptions.HttpHeaders != null ? $"Headers: {string.Join(", ", requestOptions.HttpHeaders.Select(static x => $"{x.Key}: {x.Value}"))}" : null);
 			}
 		}
 		catch (Exception ex)
@@ -330,7 +330,7 @@ public static class RestHelpersStatic
 					if (contentType.ContainsInvariant(JsonProblem))
 					{
 						ProblemDetailsWithErrors? problemDetails = await ReadResponseStream<ProblemDetailsWithErrors>(responseStream, contentType, contentEncoding, false, cancellationToken: cancellationToken).ConfigureAwait(false) ?? new();
-						errorMessage = $"({problemDetails.Status}) {problemDetails.Title}\n\t\t{string.Join("\n\t\t", problemDetails.Errors.Select(x => $"{x.Key}:\n\t\t\t{string.Join("\n\t\t\t", x.Value)}"))}";
+						errorMessage = $"({problemDetails.Status}) {problemDetails.Title}\n\t\t{string.Join("\n\t\t", problemDetails.Errors.Select(static x => $"{x.Key}:\n\t\t\t{string.Join("\n\t\t\t", x.Value)}"))}";
 					}
 					else
 					{
@@ -338,7 +338,7 @@ public static class RestHelpersStatic
 					}
 					logger.Warn("{HttpMethod} request with URL {URL} failed with the following response:\n\t{StatusCode}: {ReasonPhrase}\n\tContent: {ErrorMessage}\n\t{Headers}",
 						requestOptions.HttpMethod, requestOptions.LogQuery ? requestOptions.Url : requestOptions.RedactedUrl, response.StatusCode, response.ReasonPhrase, errorMessage,
-						requestOptions.HttpHeaders != null ? $"Headers: {string.Join(", ", requestOptions.HttpHeaders.Select(x => $"{x.Key}: {x.Value}"))}" : null);
+						requestOptions.HttpHeaders != null ? $"Headers: {string.Join(", ", requestOptions.HttpHeaders.Select(static x => $"{x.Key}: {x.Value}"))}" : null);
 				}
 			}
 			catch (Exception ex)

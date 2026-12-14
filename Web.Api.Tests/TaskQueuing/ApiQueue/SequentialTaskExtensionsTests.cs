@@ -26,9 +26,9 @@ public class SequentialTaskExtensionsTests
 		Mock<IEndpointRouteBuilder> endpointsMock = new();
 		Mock<IServiceProvider> serviceProviderMock = new();
 
-		endpointsMock.Setup(x => x.ServiceProvider).Returns(serviceProviderMock.Object);
-		endpointsMock.Setup(x => x.DataSources).Returns([]);
-		endpointsMock.Setup(x => x.CreateApplicationBuilder()).Returns(Mock.Of<IApplicationBuilder>());
+		endpointsMock.Setup(static x => x.ServiceProvider).Returns(serviceProviderMock.Object);
+		endpointsMock.Setup(static x => x.DataSources).Returns([]);
+		endpointsMock.Setup(static x => x.CreateApplicationBuilder()).Returns(Mock.Of<IApplicationBuilder>());
 
 		// Act
 		IEndpointRouteBuilder result = SequentialTaskExtensions.EndpointQueueMetrics(endpointsMock.Object);
@@ -56,7 +56,7 @@ public class SequentialTaskExtensionsTests
 	public void EndpointQueueMetrics_Should_Handle_Null_Builder_With_ArgumentNullException()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => SequentialTaskExtensions.EndpointQueueMetrics(null!));
+		Should.Throw<ArgumentNullException>(static () => SequentialTaskExtensions.EndpointQueueMetrics(null!));
 	}
 
 	[Fact]
@@ -322,7 +322,7 @@ public class SequentialTaskExtensionsTests
 	public void Results_Factory_Methods_Should_Be_Accessible()
 	{
 		// Assert - Verify Results factory methods exist and are accessible
-		Should.NotThrow(() =>
+		Should.NotThrow(static () =>
 		{
 			_ = Results.Ok(new { Value = "test" });
 			_ = Results.Problem(detail: "test", statusCode: 500, title: "test");
@@ -353,17 +353,17 @@ public class SequentialTaskExtensionsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 				.UseTestServer()
-				.ConfigureServices(services =>
+				.ConfigureServices(static services =>
 				{
 					services.AddRouting();
 					services.AddSingleton(new SequentialTaskProcessor(new BoundedChannelOptions(10)));
 				})
-				.Configure(app =>
+				.Configure(static app =>
 				{
 					app.UseRouting();
-					app.UseEndpoints(endpoints => SequentialTaskExtensions.EndpointQueueMetrics(endpoints));
+					app.UseEndpoints(static endpoints => SequentialTaskExtensions.EndpointQueueMetrics(endpoints));
 				}))
 			.StartAsync(cancellationToken: Current.CancellationToken);
 

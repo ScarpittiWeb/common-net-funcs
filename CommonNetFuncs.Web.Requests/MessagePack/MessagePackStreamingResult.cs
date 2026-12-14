@@ -102,7 +102,7 @@ public class MessagePackStreamingResult<T>(
 				}
 			}
 
-			if (!hasData)
+			if (!hasData && !response.HasStarted)
 			{
 				response.StatusCode = emptyStatusCode;
 			}
@@ -110,7 +110,10 @@ public class MessagePackStreamingResult<T>(
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
 			// Client disconnected or request was aborted; not a server error.
-			response.StatusCode = StatusCodes.Status499ClientClosedRequest; // Non-standard status code for client closed request
+			if (!response.HasStarted)
+			{
+				response.StatusCode = StatusCodes.Status499ClientClosedRequest; // Non-standard status code for client closed request
+			}
 		}
 		catch (Exception)
 		{
@@ -164,8 +167,8 @@ public class MessagePackStreamingResult<T>(
 			return null;
 		}
 
-		IOutputFormatter? formatter = mvcOptions.Value.OutputFormatters.FirstOrDefault(formatter => formatter is OutputFormatter outputFormatter &&
-			outputFormatter.SupportedMediaTypes.Any(mediaType => mediaType.Equals("application/x-msgpack", StringComparison.OrdinalIgnoreCase)));
+		IOutputFormatter? formatter = mvcOptions.Value.OutputFormatters.FirstOrDefault(static formatter => formatter is OutputFormatter outputFormatter &&
+			outputFormatter.SupportedMediaTypes.Any(static mediaType => mediaType.Equals("application/x-msgpack", StringComparison.OrdinalIgnoreCase)));
 
 		if (formatter is null)
 		{
@@ -212,7 +215,7 @@ internal static class MessagePackStreamingFormatterOptions
 	{
 		FormatterOptionsAccessor accessor = Accessors.GetOrAdd(formatter.GetType(),
 			static type => new FormatterOptionsAccessor(type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-				.FirstOrDefault(field => field.FieldType == typeof(MessagePackSerializerOptions))));
+				.FirstOrDefault(static field => field.FieldType == typeof(MessagePackSerializerOptions))));
 
 		return accessor.Field?.GetValue(formatter) as MessagePackSerializerOptions;
 	}

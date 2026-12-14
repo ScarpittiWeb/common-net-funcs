@@ -28,12 +28,12 @@ public class GetByKeyBenchmarks
 	{
 		ServiceCollection services = new();
 		// Configure in-memory database
-		services.AddDbContext<BenchmarkDbContext>(options => options.UseInMemoryDatabase("GetByKeyBenchmarkDb"));
+		services.AddDbContext<BenchmarkDbContext>(static options => options.UseInMemoryDatabase("GetByKeyBenchmarkDb"));
 		serviceProvider = services.BuildServiceProvider();
 		// Seed database with test data once
 		using IServiceScope localScope = serviceProvider.CreateScope();
 		BenchmarkDbContext context = localScope.ServiceProvider.GetRequiredService<BenchmarkDbContext>();
-		List<BenchmarkEntity> entities = Enumerable.Range(1, RecordCount).Select(i => new BenchmarkEntity { Id = i, Name = $"Entity_{i}", Value = i * 10, CreatedDate = DateTime.UtcNow.AddDays(-i), IsActive = i % 2 == 0 }).ToList();
+		List<BenchmarkEntity> entities = Enumerable.Range(1, RecordCount).Select(static i => new BenchmarkEntity { Id = i, Name = $"Entity_{i}", Value = i * 10, CreatedDate = DateTime.UtcNow.AddDays(-i), IsActive = i % 2 == 0 }).ToList();
 		context.BenchmarkEntities.AddRange(entities);
 		await context.SaveChangesAsync();
 		existingEntityId = entities[RecordCount / 2].Id; // Middle entity
@@ -102,7 +102,7 @@ public class BenchmarkDbContext(DbContextOptions<BenchmarkDbContext> options) : 
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
-		modelBuilder.Entity<BenchmarkEntity>().HasKey(e => e.Id);
+		modelBuilder.Entity<BenchmarkEntity>().HasKey(static e => e.Id);
 	}
 }
 

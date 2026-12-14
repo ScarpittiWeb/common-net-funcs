@@ -29,7 +29,7 @@ public static class EndpointQueueExtensions
 
 	public static IEndpointRouteBuilder EndpointQueueMetrics(this IEndpointRouteBuilder endpoints)
 	{
-		endpoints.MapGet("/api/endpoint-queue-metrics", async ([FromServices] EndpointQueueService queueService) =>
+		endpoints.MapGet("/api/endpoint-queue-metrics", static async ([FromServices] EndpointQueueService queueService) =>
 		{
 			try
 			{
@@ -42,7 +42,7 @@ public static class EndpointQueueExtensions
 			}
 		}).WithName("GetEndpointQueueMetrics");
 
-		endpoints.MapGet("/api/endpoint-queue-metrics/{endpointKey}", async ([FromServices] EndpointQueueService queueService, string endpointKey) =>
+		endpoints.MapGet("/api/endpoint-queue-metrics/{endpointKey}", static async ([FromServices] EndpointQueueService queueService, string endpointKey) =>
 		{
 			try
 			{

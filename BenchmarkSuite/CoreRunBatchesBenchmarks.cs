@@ -42,7 +42,7 @@ public class CoreRunBatchesBenchmarks
 	[Benchmark(Description = "RunBatchedProcess - no duplicates")]
 	public bool RunBatchedProcess_NoDuplicates()
 	{
-		return items.RunBatchedProcess(batch =>
+		return items.RunBatchedProcess(static batch =>
 			// Simulate some work
 			batch.Any(), batchSize: 1000, logProgress: false);
 	}
@@ -50,12 +50,12 @@ public class CoreRunBatchesBenchmarks
 	[Benchmark(Description = "RunBatchedProcess - with duplicates")]
 	public bool RunBatchedProcess_WithDuplicates()
 	{
-		return itemsWithDuplicates.RunBatchedProcess(batch => batch.Any(), batchSize: 1000, logProgress: false);
+		return itemsWithDuplicates.RunBatchedProcess(static batch => batch.Any(), batchSize: 1000, logProgress: false);
 	}
 
 	[Benchmark(Description = "RunBatchedProcess - large with duplicates")]
 	public bool RunBatchedProcess_LargeWithDuplicates()
 	{
-		return largeItemsWithDuplicates.RunBatchedProcess(batch => batch.Any(), batchSize: 10000, logProgress: false);
+		return largeItemsWithDuplicates.RunBatchedProcess(static batch => batch.Any(), batchSize: 10000, logProgress: false);
 	}
 }
