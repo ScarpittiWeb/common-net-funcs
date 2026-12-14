@@ -23,7 +23,7 @@ public class BaseDbContextActionsReadBenchmarks : IDisposable
 	{
 		ServiceCollection services = new();
 		services.AddDbContext<TestDbContext>(
-			options => options.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()),
+			static options => options.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()),
 			ServiceLifetime.Transient);
 		serviceProvider = services.BuildServiceProvider();
 
@@ -34,7 +34,7 @@ public class BaseDbContextActionsReadBenchmarks : IDisposable
 
 			// Seed data - 100 records for realistic performance testing
 			List<TestEntity> entities = Enumerable.Range(1, 100)
-				.Select(i => new TestEntity
+				.Select(static i => new TestEntity
 				{
 					Id = i,
 					Name = $"Entity_{i}",
@@ -84,61 +84,61 @@ public class BaseDbContextActionsReadBenchmarks : IDisposable
 	[Benchmark(Description = "GetAll - with projection")]
 	public async Task<List<string>?> GetAll_WithProjection()
 	{
-		return await actions!.GetAll(x => x.Name);
+		return await actions!.GetAll(static x => x.Name);
 	}
 
 	[Benchmark(Description = "GetWithFilter - simple where clause")]
 	public async Task<List<TestEntity>?> GetWithFilter_Simple()
 	{
-		return await actions!.GetWithFilter(x => x.Id > 50);
+		return await actions!.GetWithFilter(static x => x.Id > 50);
 	}
 
 	[Benchmark(Description = "GetWithFilter - complex where clause")]
 	public async Task<List<TestEntity>?> GetWithFilter_Complex()
 	{
-		return await actions!.GetWithFilter(x => x.Id > 25 && x.Id < 75 && x.Name.StartsWith("Entity"));
+		return await actions!.GetWithFilter(static x => x.Id > 25 && x.Id < 75 && x.Name.StartsWith("Entity"));
 	}
 
 	[Benchmark(Description = "GetWithFilter - with projection")]
 	public async Task<List<int>?> GetWithFilter_WithProjection()
 	{
-		return await actions!.GetWithFilter(x => x.Id > 50, x => x.Id);
+		return await actions!.GetWithFilter(static x => x.Id > 50, static x => x.Id);
 	}
 
 	[Benchmark(Description = "GetOneWithFilter")]
 	public async Task<TestEntity?> GetOneWithFilter()
 	{
-		return await actions!.GetOneWithFilter(x => x.Id == 50);
+		return await actions!.GetOneWithFilter(static x => x.Id == 50);
 	}
 
 	[Benchmark(Description = "GetCount")]
 	public async Task<int> GetCount()
 	{
-		return await actions!.GetCount(x => x.Id > 50);
+		return await actions!.GetCount(static x => x.Id > 50);
 	}
 
 	[Benchmark(Description = "GetMaxByOrder")]
 	public async Task<TestEntity?> GetMaxByOrder()
 	{
-		return await actions!.GetMaxByOrder(x => x.Id > 0, x => x.Id);
+		return await actions!.GetMaxByOrder(static x => x.Id > 0, static x => x.Id);
 	}
 
 	[Benchmark(Description = "GetMinByOrder")]
 	public async Task<TestEntity?> GetMinByOrder()
 	{
-		return await actions!.GetMinByOrder(x => x.Id > 0, x => x.Id);
+		return await actions!.GetMinByOrder(static x => x.Id > 0, static x => x.Id);
 	}
 
 	[Benchmark(Description = "GetMax")]
 	public async Task<int> GetMax()
 	{
-		return await actions!.GetMax(x => x.Id > 0, x => x.Id);
+		return await actions!.GetMax(static x => x.Id > 0, static x => x.Id);
 	}
 
 	[Benchmark(Description = "GetMin")]
 	public async Task<int> GetMin()
 	{
-		return await actions!.GetMin(x => x.Id > 0, x => x.Id);
+		return await actions!.GetMin(static x => x.Id > 0, static x => x.Id);
 	}
 
 	[GlobalCleanup]
@@ -183,7 +183,7 @@ public class BaseDbContextActionsScaleBenchmarks : IDisposable
 	{
 		ServiceCollection services = new();
 		services.AddDbContext<TestDbContext>(
-			options => options.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()),
+			static options => options.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()),
 			ServiceLifetime.Transient);
 		serviceProvider = services.BuildServiceProvider();
 
@@ -194,7 +194,7 @@ public class BaseDbContextActionsScaleBenchmarks : IDisposable
 
 			// Seed 1000 records for scale testing
 			List<TestEntity> entities = Enumerable.Range(1, 1000)
-				.Select(i => new TestEntity
+				.Select(static i => new TestEntity
 				{
 					Id = i,
 					Name = $"Entity_{i}",
@@ -292,7 +292,7 @@ public class BaseDbContextActionsMemoryBenchmarks : IDisposable
 	{
 		ServiceCollection services = new();
 		services.AddDbContext<TestDbContext>(
-			options => options.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()),
+			static options => options.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()),
 			ServiceLifetime.Transient);
 		serviceProvider = services.BuildServiceProvider();
 
@@ -302,7 +302,7 @@ public class BaseDbContextActionsMemoryBenchmarks : IDisposable
 			context.Database.EnsureCreated();
 
 			List<TestEntity> entities = Enumerable.Range(1, 100)
-				.Select(i => new TestEntity
+				.Select(static i => new TestEntity
 				{
 					Id = i,
 					Name = $"Entity_{i}",
@@ -425,19 +425,19 @@ public class TestDbContext(DbContextOptions<TestDbContext> options) : DbContext(
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
-		modelBuilder.Entity<TestEntity>(entity =>
+		modelBuilder.Entity<TestEntity>(static entity =>
 		{
-			entity.HasKey(e => e.Id);
-			entity.Property(e => e.Name).HasMaxLength(200);
+			entity.HasKey(static e => e.Id);
+			entity.Property(static e => e.Name).HasMaxLength(200);
 		});
 
-		modelBuilder.Entity<TestEntityDetail>(entity =>
+		modelBuilder.Entity<TestEntityDetail>(static entity =>
 		{
-			entity.HasKey(e => e.Id);
-			entity.Property(e => e.Description).HasMaxLength(500);
-			entity.HasOne(e => e.TestEntity)
-				.WithMany(e => e.Details)
-				.HasForeignKey(e => e.TestEntityId);
+			entity.HasKey(static e => e.Id);
+			entity.Property(static e => e.Description).HasMaxLength(500);
+			entity.HasOne(static e => e.TestEntity)
+				.WithMany(static e => e.Details)
+				.HasForeignKey(static e => e.TestEntityId);
 		});
 	}
 }

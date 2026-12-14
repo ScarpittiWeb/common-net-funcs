@@ -22,7 +22,7 @@ public sealed class ServiceCollectionExtensionsTests
 		// Assert
 		result.ShouldBe(services); // Should return same instance for chaining
 
-		ServiceDescriptor? descriptor = services.FirstOrDefault(d => d.ServiceType == typeof(IRestClientFactory));
+		ServiceDescriptor? descriptor = services.FirstOrDefault(static d => d.ServiceType == typeof(IRestClientFactory));
 		descriptor.ShouldNotBeNull();
 		descriptor.Lifetime.ShouldBe(ServiceLifetime.Singleton);
 		descriptor.ImplementationType.ShouldBe(typeof(RestClientFactory));
@@ -39,7 +39,7 @@ public sealed class ServiceCollectionExtensionsTests
 		services.AddRestClientFactory();
 
 		// Assert
-		int count = services.Count(d => d.ServiceType == typeof(IRestClientFactory));
+		int count = services.Count(static d => d.ServiceType == typeof(IRestClientFactory));
 		count.ShouldBe(1); // TryAddSingleton should prevent duplicates
 	}
 
@@ -76,7 +76,7 @@ public sealed class ServiceCollectionExtensionsTests
 		// Assert
 		result.ShouldBe(services); // Should return same instance for chaining
 
-		ServiceDescriptor? descriptor = services.FirstOrDefault(d => d.ServiceType == typeof(RestHelpersWrapper));
+		ServiceDescriptor? descriptor = services.FirstOrDefault(static d => d.ServiceType == typeof(RestHelpersWrapper));
 		descriptor.ShouldNotBeNull();
 		descriptor.Lifetime.ShouldBe(ServiceLifetime.Singleton);
 		descriptor.ImplementationType.ShouldBe(typeof(RestHelpersWrapper));
@@ -93,7 +93,7 @@ public sealed class ServiceCollectionExtensionsTests
 		services.AddRestHelpersWrapper();
 
 		// Assert
-		int count = services.Count(d => d.ServiceType == typeof(RestHelpersWrapper));
+		int count = services.Count(static d => d.ServiceType == typeof(RestHelpersWrapper));
 		count.ShouldBe(1); // TryAddSingleton should prevent duplicates
 	}
 
@@ -132,13 +132,13 @@ public sealed class ServiceCollectionExtensionsTests
 		builder.ShouldNotBeNull();
 
 		// Verify factory is registered
-		services.Any(d => d.ServiceType == typeof(IRestClientFactory)).ShouldBeTrue();
+		services.Any(static d => d.ServiceType == typeof(IRestClientFactory)).ShouldBeTrue();
 
 		// Verify wrapper is registered
-		services.Any(d => d.ServiceType == typeof(RestHelpersWrapper)).ShouldBeTrue();
+		services.Any(static d => d.ServiceType == typeof(RestHelpersWrapper)).ShouldBeTrue();
 
 		// Verify HttpClient is configured
-		services.Any(d => d.ServiceType == typeof(IHttpClientFactory)).ShouldBeTrue();
+		services.Any(static d => d.ServiceType == typeof(IHttpClientFactory)).ShouldBeTrue();
 	}
 
 	[Fact]
@@ -163,7 +163,7 @@ public sealed class ServiceCollectionExtensionsTests
 
 		// Act
 		IHttpClientBuilder builder = services.AddRestClient("TestApi");
-		builder.ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(30));
+		builder.ConfigureHttpClient(static client => client.Timeout = TimeSpan.FromSeconds(30));
 
 		ServiceProvider provider = services.BuildServiceProvider();
 		IHttpClientFactory factory = provider.GetRequiredService<IHttpClientFactory>();
@@ -184,8 +184,8 @@ public sealed class ServiceCollectionExtensionsTests
 		services.AddRestClient("TestApi2");
 
 		// Assert
-		int factoryCount = services.Count(d => d.ServiceType == typeof(IRestClientFactory));
-		int wrapperCount = services.Count(d => d.ServiceType == typeof(RestHelpersWrapper));
+		int factoryCount = services.Count(static d => d.ServiceType == typeof(IRestClientFactory));
+		int wrapperCount = services.Count(static d => d.ServiceType == typeof(RestHelpersWrapper));
 
 		factoryCount.ShouldBe(1); // TryAddSingleton prevents duplicates
 		wrapperCount.ShouldBe(1); // TryAddSingleton prevents duplicates
@@ -202,12 +202,12 @@ public sealed class ServiceCollectionExtensionsTests
 		IServiceCollection services = new ServiceCollection();
 
 		// Act
-		IHttpClientBuilder builder = services.AddRestClient("TestApi", client => client.BaseAddress = new Uri("https://api.example.com"));
+		IHttpClientBuilder builder = services.AddRestClient("TestApi", static client => client.BaseAddress = new Uri("https://api.example.com"));
 
 		// Assert
 		builder.ShouldNotBeNull();
-		services.Any(d => d.ServiceType == typeof(IRestClientFactory)).ShouldBeTrue();
-		services.Any(d => d.ServiceType == typeof(RestHelpersWrapper)).ShouldBeTrue();
+		services.Any(static d => d.ServiceType == typeof(IRestClientFactory)).ShouldBeTrue();
+		services.Any(static d => d.ServiceType == typeof(RestHelpersWrapper)).ShouldBeTrue();
 	}
 
 	[Fact]
@@ -240,7 +240,7 @@ public sealed class ServiceCollectionExtensionsTests
 		IServiceCollection services = new ServiceCollection();
 
 		// Act
-		IHttpClientBuilder builder = services.AddRestClient("TestApi", _ => { });
+		IHttpClientBuilder builder = services.AddRestClient("TestApi", static _ => { });
 
 		// Assert
 		builder.ShouldNotBeNull();
@@ -281,12 +281,12 @@ public sealed class ServiceCollectionExtensionsTests
 		IServiceCollection services = new ServiceCollection();
 
 		// Act
-		IHttpClientBuilder builder = services.AddRestClient("TestApi", (_, client) => client.BaseAddress = new Uri("https://api.example.com"));
+		IHttpClientBuilder builder = services.AddRestClient("TestApi", static (_, client) => client.BaseAddress = new Uri("https://api.example.com"));
 
 		// Assert
 		builder.ShouldNotBeNull();
-		services.Any(d => d.ServiceType == typeof(IRestClientFactory)).ShouldBeTrue();
-		services.Any(d => d.ServiceType == typeof(RestHelpersWrapper)).ShouldBeTrue();
+		services.Any(static d => d.ServiceType == typeof(IRestClientFactory)).ShouldBeTrue();
+		services.Any(static d => d.ServiceType == typeof(RestHelpersWrapper)).ShouldBeTrue();
 	}
 
 	[Fact]
@@ -346,7 +346,7 @@ public sealed class ServiceCollectionExtensionsTests
 		IServiceCollection services = new ServiceCollection();
 
 		// Act
-		IHttpClientBuilder builder = services.AddRestClient("TestApi", (_, __) => { });
+		IHttpClientBuilder builder = services.AddRestClient("TestApi", static (_, __) => { });
 
 		// Assert
 		builder.ShouldNotBeNull();
@@ -364,9 +364,9 @@ public sealed class ServiceCollectionExtensionsTests
 		IServiceCollection services = new ServiceCollection();
 
 		// Act
-		services.AddRestClient("Api1", client => client.BaseAddress = new Uri("https://api1.example.com"));
-		services.AddRestClient("Api2", client => client.BaseAddress = new Uri("https://api2.example.com"));
-		services.AddRestClient("Api3", client => client.BaseAddress = new Uri("https://api3.example.com"));
+		services.AddRestClient("Api1", static client => client.BaseAddress = new Uri("https://api1.example.com"));
+		services.AddRestClient("Api2", static client => client.BaseAddress = new Uri("https://api2.example.com"));
+		services.AddRestClient("Api3", static client => client.BaseAddress = new Uri("https://api3.example.com"));
 
 		ServiceProvider provider = services.BuildServiceProvider();
 		IHttpClientFactory factory = provider.GetRequiredService<IHttpClientFactory>();
@@ -381,8 +381,8 @@ public sealed class ServiceCollectionExtensionsTests
 		client3.BaseAddress!.ToString().ShouldBe("https://api3.example.com/");
 
 		// Verify only one instance of factory and wrapper
-		int factoryCount = services.Count(d => d.ServiceType == typeof(IRestClientFactory));
-		int wrapperCount = services.Count(d => d.ServiceType == typeof(RestHelpersWrapper));
+		int factoryCount = services.Count(static d => d.ServiceType == typeof(IRestClientFactory));
+		int wrapperCount = services.Count(static d => d.ServiceType == typeof(RestHelpersWrapper));
 		factoryCount.ShouldBe(1);
 		wrapperCount.ShouldBe(1);
 	}

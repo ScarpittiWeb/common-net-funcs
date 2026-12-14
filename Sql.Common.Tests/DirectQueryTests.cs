@@ -222,7 +222,7 @@ public sealed class DirectQueryTests : IDisposable
 		// Arrange
 		DirectQuery.CacheManager.SetUseLimitedCache(false);
 		Type key = typeof(TestModel);
-		Func<IDataReader, TestModel> del = _ => new TestModel { Id = 1, Name = "A" };
+		Func<IDataReader, TestModel> del = static _ => new TestModel { Id = 1, Name = "A" };
 		DirectQuery.CacheManager.TryAddCache(key, del);
 		DirectQuery.CacheManager.GetCache().Count.ShouldBeGreaterThan(0);
 
@@ -243,7 +243,7 @@ public sealed class DirectQueryTests : IDisposable
 		DirectQuery.CacheManager.SetUseLimitedCache(useLimited);
 		DirectQuery.CacheManager.SetLimitedCacheSize(10);
 		Type key = typeof(TestModel);
-		Func<IDataReader, TestModel> del = _ => new TestModel { Id = 1, Name = "A" };
+		Func<IDataReader, TestModel> del = static _ => new TestModel { Id = 1, Name = "A" };
 
 		// Act
 		DirectQuery.CacheManager.ClearAllCaches();
@@ -274,7 +274,7 @@ public sealed class DirectQueryTests : IDisposable
 	{
 		// Arrange
 		Type key = typeof(TestModel);
-		Func<IDataReader, TestModel> del = _ => new TestModel { Id = 1, Name = "A" };
+		Func<IDataReader, TestModel> del = static _ => new TestModel { Id = 1, Name = "A" };
 
 		// Act & Assert
 		DirectQuery.CacheManager.SetUseLimitedCache(false);
@@ -293,7 +293,7 @@ public sealed class DirectQueryTests : IDisposable
 	{
 		// Arrange
 		Type key = typeof(TestModel);
-		Func<IDataReader, TestModel> del = _ => new TestModel { Id = 1, Name = "A" };
+		Func<IDataReader, TestModel> del = static _ => new TestModel { Id = 1, Name = "A" };
 
 		// Act & Assert
 		DirectQuery.CacheManager.SetUseLimitedCache(false);

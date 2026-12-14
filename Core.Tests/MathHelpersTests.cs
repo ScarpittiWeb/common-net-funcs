@@ -106,7 +106,7 @@ public sealed class MathHelpersTests
 	[Fact]
 	public void GenerateRange_ThrowsOnInvalidRange()
 	{
-		Should.Throw<ArgumentException>(() => GenerateRange(5, 1));
+		Should.Throw<ArgumentException>(static () => GenerateRange(5, 1));
 	}
 
 	// On net11.0 these resolve to the same generic GenerateRange<TNumber>, but on netstandard2.1 they resolve to the separate long/float/double/decimal overloads, which otherwise go untested.
@@ -123,7 +123,7 @@ public sealed class MathHelpersTests
 	[Fact]
 	public void GenerateRange_Long_ThrowsOnInvalidRange()
 	{
-		Should.Throw<ArgumentException>(() => GenerateRange(5L, 1L));
+		Should.Throw<ArgumentException>(static () => GenerateRange(5L, 1L));
 	}
 
 	[Theory]
@@ -138,7 +138,7 @@ public sealed class MathHelpersTests
 	[Fact]
 	public void GenerateRange_Float_ThrowsOnInvalidRange()
 	{
-		Should.Throw<ArgumentException>(() => GenerateRange(5f, 1f));
+		Should.Throw<ArgumentException>(static () => GenerateRange(5f, 1f));
 	}
 
 	[Theory]
@@ -153,7 +153,7 @@ public sealed class MathHelpersTests
 	[Fact]
 	public void GenerateRange_Double_ThrowsOnInvalidRange()
 	{
-		Should.Throw<ArgumentException>(() => GenerateRange(5.0, 1.0));
+		Should.Throw<ArgumentException>(static () => GenerateRange(5.0, 1.0));
 	}
 
 	[Fact]
@@ -166,7 +166,7 @@ public sealed class MathHelpersTests
 	[Fact]
 	public void GenerateRange_Decimal_ThrowsOnInvalidRange()
 	{
-		Should.Throw<ArgumentException>(() => GenerateRange(5.0m, 1.0m));
+		Should.Throw<ArgumentException>(static () => GenerateRange(5.0m, 1.0m));
 	}
 
 	// GreatestCommonDenominator<T> relies on generic math (INumber<T>) and is fully excluded from the netstandard2.1 build of CommonNetFuncs.Core.
@@ -690,8 +690,8 @@ public sealed class MathHelpersBehaviorTests
 	public void GetMedian_GenericOverloadRejectsNullAndEmpty()
 	{
 #if CORE_NATIVE_BUILD
-		Should.Throw<ArgumentException>(() => ((IEnumerable<short>?)null)!.GetMedian());
-		Should.Throw<ArgumentException>(() => Array.Empty<short>().GetMedian());
+		Should.Throw<ArgumentException>(static () => ((IEnumerable<short>?)null)!.GetMedian());
+		Should.Throw<ArgumentException>(static () => Array.Empty<short>().GetMedian());
 #endif
 	}
 
@@ -717,7 +717,7 @@ public sealed class MathHelpersBehaviorTests
 		GenerateRange<short>(2, 4).ShouldBe(new short[] { 2, 3, 4 });
 		new short[] { 8, 2, 4 }.GetMedian().ShouldBe((short)4);
 		new short[] { 9, 1, 3, 7 }.GetMedian().ShouldBe((short)5);
-		Should.Throw<ArgumentException>(() => GenerateRange<short>(2, 1));
+		Should.Throw<ArgumentException>(static () => GenerateRange<short>(2, 1));
 #endif
 	}
 

@@ -195,7 +195,7 @@ public sealed partial class BaseDbContextActionsTests
 		// Arrange
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 		ServiceCollection newServices = new();
-		newServices.AddDbContextPool<TestDbContext>(options =>
+		newServices.AddDbContextPool<TestDbContext>(static options =>
 			options.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()));
 		IServiceProvider newServiceProvider = newServices.BuildServiceProvider();
 
@@ -225,8 +225,8 @@ public sealed partial class BaseDbContextActionsTests
 
 			// Act
 			int? result = await testDbContext.UpdateMany(
-				x => x.Id > 0,
-				s => s.SetProperty(e => e.Name, _ => "Updated"),
+				static x => x.Id > 0,
+				static s => s.SetProperty(static e => e.Name, static _ => "Updated"),
 				queryTimeout: TimeSpan.FromSeconds(30),
 				cancellationToken: Current.CancellationToken);
 
@@ -253,7 +253,7 @@ public sealed partial class BaseDbContextActionsTests
 	{
 		// Arrange - Create test entities with navigation properties
 		TestEntity[] entities = fixture.Build<TestEntity>()
-			.Without(x => x.Details)
+			.Without(static x => x.Details)
 			.CreateMany(2)
 			.ToArray();
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
@@ -262,8 +262,8 @@ public sealed partial class BaseDbContextActionsTests
 		foreach (TestEntity entity in entities)
 		{
 			TestEntityDetail detail = fixture.Build<TestEntityDetail>()
-				.With(x => x.TestEntityId, entity.Id)
-				.Without(x => x.TestEntity)
+				.With(static x => x.TestEntityId, entity.Id)
+				.Without(static x => x.TestEntity)
 				.Create();
 			await context.AddAsync(detail, Current.CancellationToken);
 		}
@@ -284,7 +284,7 @@ public sealed partial class BaseDbContextActionsTests
 	{
 		// Arrange - Create test entities with navigation properties
 		TestEntity[] entities = fixture.Build<TestEntity>()
-			.Without(x => x.Details)
+			.Without(static x => x.Details)
 			.CreateMany(3)
 			.ToArray();
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
@@ -293,8 +293,8 @@ public sealed partial class BaseDbContextActionsTests
 		foreach (TestEntity entity in entities)
 		{
 			TestEntityDetail detail = fixture.Build<TestEntityDetail>()
-				.With(x => x.TestEntityId, entity.Id)
-				.Without(x => x.TestEntity)
+				.With(static x => x.TestEntityId, entity.Id)
+				.Without(static x => x.TestEntity)
 				.Create();
 			await context.AddAsync(detail, Current.CancellationToken);
 		}
@@ -317,13 +317,13 @@ public sealed partial class BaseDbContextActionsTests
 	public async Task CircularReferenceHandling_MultipleCallsSameEntity_ShouldUseCachedBehavior()
 	{
 		// Arrange - Create test entities with navigation properties
-		TestEntity[] entities = fixture.Build<TestEntity>().Without(x => x.Details).CreateMany(2).ToArray();
+		TestEntity[] entities = fixture.Build<TestEntity>().Without(static x => x.Details).CreateMany(2).ToArray();
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
 		foreach (TestEntity entity in entities)
 		{
-			TestEntityDetail detail = fixture.Build<TestEntityDetail>().With(x => x.TestEntityId, entity.Id).Without(x => x.TestEntity).Create();
+			TestEntityDetail detail = fixture.Build<TestEntityDetail>().With(static x => x.TestEntityId, entity.Id).Without(static x => x.TestEntity).Create();
 			await context.AddAsync(detail, Current.CancellationToken);
 		}
 		await context.SaveChangesAsync(Current.CancellationToken);
@@ -350,13 +350,13 @@ public sealed partial class BaseDbContextActionsTests
 	public async Task CircularReferenceHandling_StreamingMultipleCalls_ShouldUseCachedBehavior()
 	{
 		// Arrange - Create test entities with navigation properties
-		TestEntity[] entities = fixture.Build<TestEntity>().Without(x => x.Details).CreateMany(2).ToArray();
+		TestEntity[] entities = fixture.Build<TestEntity>().Without(static x => x.Details).CreateMany(2).ToArray();
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
 		foreach (TestEntity entity in entities)
 		{
-			TestEntityDetail detail = fixture.Build<TestEntityDetail>().With(x => x.TestEntityId, entity.Id).Without(x => x.TestEntity).Create();
+			TestEntityDetail detail = fixture.Build<TestEntityDetail>().With(static x => x.TestEntityId, entity.Id).Without(static x => x.TestEntity).Create();
 			await context.AddAsync(detail, Current.CancellationToken);
 		}
 		await context.SaveChangesAsync(Current.CancellationToken);
@@ -386,13 +386,13 @@ public sealed partial class BaseDbContextActionsTests
 	public async Task CircularReferenceHandling_CheckDictionaryState_ShouldCacheEntityType()
 	{
 		// Arrange - Create test entities with navigation properties
-		TestEntity[] entities = fixture.Build<TestEntity>().Without(x => x.Details).CreateMany(2).ToArray();
+		TestEntity[] entities = fixture.Build<TestEntity>().Without(static x => x.Details).CreateMany(2).ToArray();
 		await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 		await context.SaveChangesAsync(Current.CancellationToken);
 
 		foreach (TestEntity entity in entities)
 		{
-			TestEntityDetail detail = fixture.Build<TestEntityDetail>().With(x => x.TestEntityId, entity.Id).Without(x => x.TestEntity).Create();
+			TestEntityDetail detail = fixture.Build<TestEntityDetail>().With(static x => x.TestEntityId, entity.Id).Without(static x => x.TestEntity).Create();
 			await context.AddAsync(detail, Current.CancellationToken);
 		}
 		await context.SaveChangesAsync(Current.CancellationToken);
@@ -528,7 +528,7 @@ public sealed partial class BaseDbContextActionsTests
 		method.ShouldNotBeNull();
 
 		// Create a mock operation that throws InvalidOperationException with different HResult
-		Func<bool, CancellationToken, Task<List<TestEntity>>> operation = (__, _) =>
+		Func<bool, CancellationToken, Task<List<TestEntity>>> operation = static (__, _) =>
 		{
 			// Throw InvalidOperationException with a different HResult (not -2146233079)
 			InvalidOperationException ex = new("Different error");
@@ -555,7 +555,7 @@ public sealed partial class BaseDbContextActionsTests
 		method.ShouldNotBeNull();
 
 		// Create a mock operation that throws a general exception
-		Func<bool, CancellationToken, Task<List<TestEntity>>> operation = (__, _) => throw new ArgumentException("General error");
+		Func<bool, CancellationToken, Task<List<TestEntity>>> operation = static (__, _) => throw new ArgumentException("General error");
 
 		// Act - Invoke the method via reflection
 		MethodInfo genericMethod = method.MakeGenericMethod(typeof(List<TestEntity>));
@@ -617,7 +617,7 @@ public sealed partial class BaseDbContextActionsTests
 	internal static (IServiceProvider serviceProvider, TestDbContext context, IDisposable scope) CreateSqliteServiceProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContext<TestDbContext>(options => options.UseSqlite("DataSource=:memory:"), ServiceLifetime.Scoped);
+		services.AddDbContext<TestDbContext>(static options => options.UseSqlite("DataSource=:memory:"), ServiceLifetime.Scoped);
 		IServiceProvider provider = services.BuildServiceProvider();
 		IServiceScope scope = provider.CreateScope();
 		TestDbContext ctx = scope.ServiceProvider.GetRequiredService<TestDbContext>();

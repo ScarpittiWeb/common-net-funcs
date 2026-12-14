@@ -9,7 +9,7 @@ public static class SequentialTaskExtensions
 {
 	public static IEndpointRouteBuilder EndpointQueueMetrics(this IEndpointRouteBuilder endpoints)
 	{
-		endpoints.MapGet("/api/sequential-api-tasks-metrics", async ([FromServices] SequentialTaskProcessor processor) =>
+		endpoints.MapGet("/api/sequential-api-tasks-metrics", static async ([FromServices] SequentialTaskProcessor processor) =>
 		{
 			try
 			{

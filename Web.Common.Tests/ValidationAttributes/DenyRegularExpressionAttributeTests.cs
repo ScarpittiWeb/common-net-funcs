@@ -10,7 +10,7 @@ public sealed class DenyRegularExpressionAttributeTests : ValidationTestBase
 	public void Constructor_WithNullPattern_ShouldThrow()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => new DenyRegularExpressionAttribute(null!));
+		Should.Throw<ArgumentNullException>(static () => new DenyRegularExpressionAttribute(null!));
 	}
 
 	[Fact]

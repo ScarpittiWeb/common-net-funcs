@@ -1392,10 +1392,8 @@ public sealed class RestHelpersStaticTests
 [MessagePackObject(true, AllowPrivate = true)]
 internal partial class TestModel
 {
-	[Key(0)]
 	public string Name { get; set; } = string.Empty;
 
-	[Key(1)]
 	public int Value { get; set; }
 }
 
@@ -1450,7 +1448,7 @@ public sealed partial class RestHelpersStaticBehaviorTests
 			Captured = new CapturedRequest(
 				request.Method.Method,
 				request.RequestUri!,
-				request.Headers.ToDictionary(x => x.Key, x => x.Value.ToArray()),
+				request.Headers.ToDictionary(static x => x.Key, static x => x.Value.ToArray()),
 				request.Content?.Headers.ContentType?.MediaType,
 				request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken));
 			return responses.Dequeue();
@@ -1506,10 +1504,8 @@ public sealed partial class RestHelpersStaticBehaviorTests
 	[MessagePackObject(true, AllowPrivate = true)]
 	internal sealed partial class ResponseModel
 	{
-		[Key(0)]
 		public string Name { get; set; } = string.Empty;
 
-		[Key(1)]
 		public int Value { get; set; }
 	}
 
@@ -1580,8 +1576,8 @@ public sealed partial class RestHelpersStaticBehaviorTests
 		handler.Captured.Uri.ShouldBe(new Uri("https://unit.test/stream?after=4"));
 		handler.Captured.Headers["Accept"].Single().ShouldBe("application/json");
 		handler.Captured.Body.ShouldBeEmpty();
-		items.Select(x => x!.Name).ShouldBe(["first", "second"]);
-		items.Select(x => x!.Value).ShouldBe([1, 2]);
+		items.Select(static x => x!.Name).ShouldBe(["first", "second"]);
+		items.Select(static x => x!.Value).ShouldBe([1, 2]);
 		options.HttpHeaders!.ShouldContainKey("Accept");
 	}
 

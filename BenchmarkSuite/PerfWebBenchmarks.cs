@@ -834,7 +834,7 @@ public class PwDenyCharactersBenchmarks
 	public void Setup()
 	{
 		singleValue = "The quick brown fox jumps over the lazy dog while carrying 42 plain characters only";
-		listValue = Enumerable.Range(0, 20).Select(i => $"list item number {i} with only safe characters in it").ToList();
+		listValue = Enumerable.Range(0, 20).Select(static i => $"list item number {i} with only safe characters in it").ToList();
 	}
 
 	[Benchmark(Baseline = true), BenchmarkCategory("Single")]
@@ -882,7 +882,7 @@ internal static class PwValidationHelpers
 		}
 		else if (CommonNetFuncs.Core.TypeChecks.IsEnumerable(value.GetType()))
 		{
-			return validateEnumerable(((IEnumerable)value).Cast<object?>().Select(x => Convert.ToString(x, CultureInfo.CurrentCulture)), memberName) ?? ValidationResult.Success;
+			return validateEnumerable(((IEnumerable)value).Cast<object?>().Select(static x => Convert.ToString(x, CultureInfo.CurrentCulture)), memberName) ?? ValidationResult.Success;
 		}
 		throw new InvalidDataException($"${attributeName} can only be used on properties that implement IEnumerable");
 	}
@@ -1672,7 +1672,7 @@ internal sealed class PwOriginalProcessingTimeWindow(int processTimeWindow)
 		{
 			if (CommonNetFuncs.Core.Collections.AnyFast(processingTimes))
 			{
-				return TimeSpan.FromMilliseconds(processingTimes.Average(t => t.TotalMilliseconds));
+				return TimeSpan.FromMilliseconds(processingTimes.Average(static t => t.TotalMilliseconds));
 			}
 			return null;
 		}
@@ -1714,7 +1714,7 @@ internal sealed class PwOptimizedProcessingTimeWindow(int processTimeWindow)
 			// Queue<T> is not ICollection<T>, so AnyFast() does not apply; Count > 0 is the same check
 			if (processingTimes.Count > 0)
 			{
-				return TimeSpan.FromMilliseconds(processingTimes.Average(t => t.TotalMilliseconds));
+				return TimeSpan.FromMilliseconds(processingTimes.Average(static t => t.TotalMilliseconds));
 			}
 			return null;
 		}
@@ -2268,7 +2268,7 @@ public static class PwVerify
 
 	private static string Describe<TKey, TValue>(Dictionary<TKey, TValue> dictionary) where TKey : notnull
 	{
-		return string.Join(";", dictionary.Select(kvp => $"{kvp.Key}={(object?)kvp.Value ?? "<null>"}"));
+		return string.Join(";", dictionary.Select(static kvp => $"{kvp.Key}={(object?)kvp.Value ?? "<null>"}"));
 	}
 
 	private static string Describe(PwDataTableRequest request)

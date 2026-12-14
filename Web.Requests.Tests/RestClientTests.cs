@@ -15,7 +15,7 @@ public sealed class RestClientTests
 		// Arrange, Act & Assert
 
 
-		Should.Throw<ArgumentNullException>(() => new RestClient(null!)).ParamName.ShouldBe("httpClient");
+		Should.Throw<ArgumentNullException>(static () => new RestClient(null!)).ParamName.ShouldBe("httpClient");
 	}
 
 	[Fact]
@@ -212,7 +212,7 @@ public sealed class RestClientFactoryTests
 		// Arrange, Act & Assert
 
 
-		Should.Throw<ArgumentNullException>(() => new RestClientFactory(null!)).ParamName.ShouldBe("httpClientFactory");
+		Should.Throw<ArgumentNullException>(static () => new RestClientFactory(null!)).ParamName.ShouldBe("httpClientFactory");
 	}
 
 	[Fact]

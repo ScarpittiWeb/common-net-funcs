@@ -63,8 +63,8 @@ public sealed class ReflectionCachesTests : IDisposable
 		// Assert
 		// Should be empty, so a new call should trigger reflection again (no exception)
 		PropertyInfo[] props = ReflectionCaches.GetOrAddPropertiesFromReflectionCache(testType);
-		props.ShouldContain(x => x.Name == nameof(TestClass.Prop1));
-		props.ShouldContain(x => x.Name == nameof(TestClass.Prop2));
+		props.ShouldContain(static x => x.Name == nameof(TestClass.Prop1));
+		props.ShouldContain(static x => x.Name == nameof(TestClass.Prop2));
 	}
 
 	[Fact]
@@ -79,7 +79,7 @@ public sealed class ReflectionCachesTests : IDisposable
 
 		// Assert
 		PropertyInfo[] props = ReflectionCaches.GetOrAddPropertiesFromReflectionCache(testType);
-		props.ShouldContain(x => x.Name == nameof(TestClass.Prop1));
+		props.ShouldContain(static x => x.Name == nameof(TestClass.Prop1));
 	}
 
 	[Fact]
@@ -94,7 +94,7 @@ public sealed class ReflectionCachesTests : IDisposable
 
 		// Assert
 		PropertyInfo[] props = ReflectionCaches.GetOrAddPropertiesFromReflectionCache(testType);
-		props.ShouldContain(x => x.Name == nameof(TestClass.Prop2));
+		props.ShouldContain(static x => x.Name == nameof(TestClass.Prop2));
 	}
 
 	[Fact]

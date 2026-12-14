@@ -808,8 +808,8 @@ public sealed class CommonTests : IDisposable
 	[Fact]
 	public void ColumnNameToNumber_WithNullOrEmpty_Throws()
 	{
-		Should.Throw<ArgumentException>(() => Common.ColumnNameToNumber(null));
-		Should.Throw<ArgumentException>(() => Common.ColumnNameToNumber(string.Empty));
+		Should.Throw<ArgumentException>(static () => Common.ColumnNameToNumber(null));
+		Should.Throw<ArgumentException>(static () => Common.ColumnNameToNumber(string.Empty));
 	}
 
 	[Theory]
@@ -837,8 +837,8 @@ public sealed class CommonTests : IDisposable
 	[Fact]
 	public void ColumnIndexToName_WithZeroOrNegative_Throws()
 	{
-		Should.Throw<ArgumentException>(() => 0.ColumnIndexToName());
-		Should.Throw<ArgumentException>(() => (-1).ColumnIndexToName());
+		Should.Throw<ArgumentException>(static () => 0.ColumnIndexToName());
+		Should.Throw<ArgumentException>(static () => (-1).ColumnIndexToName());
 	}
 
 	[Fact]

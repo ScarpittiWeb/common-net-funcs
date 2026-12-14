@@ -1049,7 +1049,7 @@ public sealed class CommonTests : IDisposable
 		List<byte[]> imageData = [File.ReadAllBytes("TestData/test1.png"), File.ReadAllBytes("TestData/test2.png")];
 		List<string> cellNames = ["ImageCell1", "ImageCell2"];
 
-		foreach ((string name, int i) in cellNames.Select((n, i) => (n, i)))
+		foreach ((string name, int i) in cellNames.Select(static (n, i) => (n, i)))
 		{
 			IName namedRange = xlsxWorkbookProp.CreateName();
 			namedRange.NameName = name;
@@ -1431,7 +1431,7 @@ public sealed class CommonTests : IDisposable
 	public void NpoiBorderStyles_ConstructorWithNullCellStyle_DoesNotThrow()
 	{
 		// Act & Assert
-		Should.NotThrow(() => new NpoiBorderStyles(null));
+		Should.NotThrow(static () => new NpoiBorderStyles(null));
 	}
 
 	[RetryFact(3)]
@@ -1834,7 +1834,7 @@ public sealed class CommonTests : IDisposable
 
 		// Assert
 		XSSFSheet sheet = (XSSFSheet)xlsxWorkbookProp.GetSheet("Test");
-		XSSFTable? table = sheet.GetTables().FirstOrDefault(t => t.Name == "AutoNameTable");
+		XSSFTable? table = sheet.GetTables().FirstOrDefault(static t => t.Name == "AutoNameTable");
 		table.ShouldNotBeNull();
 	}
 
@@ -1849,7 +1849,7 @@ public sealed class CommonTests : IDisposable
 
 		// Assert
 		XSSFSheet sheet = (XSSFSheet)xlsxWorkbookProp.GetSheet("Test");
-		XSSFTable? table = sheet.GetTables().FirstOrDefault(t => t.Name == "PartialNameTable");
+		XSSFTable? table = sheet.GetTables().FirstOrDefault(static t => t.Name == "PartialNameTable");
 		table.ShouldNotBeNull();
 	}
 
@@ -1867,7 +1867,7 @@ public sealed class CommonTests : IDisposable
 		const string shortHex = "#F00"; // Short format for red
 
 		// Act & Assert - Short hex format is not supported
-		ArgumentException ex = Should.Throw<ArgumentException>(() => GetClosestHssfColor(shortHex));
+		ArgumentException ex = Should.Throw<ArgumentException>(static () => GetClosestHssfColor(shortHex));
 		ex.ParamName.ShouldBe("hexColor");
 	}
 
@@ -1956,8 +1956,8 @@ public sealed class CommonTests : IDisposable
 	public void ColumnNameToNumber_WithNullOrEmpty_ThrowsArgumentException()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentException>(() => ((string?)null).ColumnNameToNumber());
-		Should.Throw<ArgumentException>(() => string.Empty.ColumnNameToNumber());
+		Should.Throw<ArgumentException>(static () => ((string?)null).ColumnNameToNumber());
+		Should.Throw<ArgumentException>(static () => string.Empty.ColumnNameToNumber());
 	}
 
 	[RetryFact(3)]
@@ -1967,7 +1967,7 @@ public sealed class CommonTests : IDisposable
 		const int negativeIndex = -1;
 
 		// Act & Assert
-		Should.Throw<ArgumentException>(() => negativeIndex.ColumnIndexToName());
+		Should.Throw<ArgumentException>(static () => negativeIndex.ColumnIndexToName());
 	}
 
 	[RetryFact(3)]
@@ -2269,7 +2269,7 @@ public sealed class CommonTests : IDisposable
 
 		// Assert
 		XSSFSheet sheet = (XSSFSheet)xlsxWorkbookProp.GetSheet("Test");
-		XSSFTable? table = sheet.GetTables().FirstOrDefault(t => t.Name == "DefaultNamesTable");
+		XSSFTable? table = sheet.GetTables().FirstOrDefault(static t => t.Name == "DefaultNamesTable");
 		table.ShouldNotBeNull();
 		table.GetCTTable().tableColumns.tableColumn.Count.ShouldBe(2);
 	}
@@ -2283,7 +2283,7 @@ public sealed class CommonTests : IDisposable
 
 		// Assert
 		XSSFSheet sheet = (XSSFSheet)xlsxWorkbookProp.GetSheet("Test");
-		XSSFTable? table = sheet.GetTables().FirstOrDefault(t => t.Name == "StyledTable");
+		XSSFTable? table = sheet.GetTables().FirstOrDefault(static t => t.Name == "StyledTable");
 		table.ShouldNotBeNull();
 	}
 

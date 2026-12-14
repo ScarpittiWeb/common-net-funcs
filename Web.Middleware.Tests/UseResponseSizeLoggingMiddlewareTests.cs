@@ -195,7 +195,7 @@ public sealed class ResponseSizeLoggingBehaviorTests
 		DefaultHttpContext context = new();
 		context.Response.Body = originalBody;
 		UseResponseSizeLoggingMiddleware middleware = new(
-			_ => Task.CompletedTask,
+			static _ => Task.CompletedTask,
 			A.Fake<ILogger<UseResponseSizeLoggingMiddleware>>(),
 			long.MaxValue);
 

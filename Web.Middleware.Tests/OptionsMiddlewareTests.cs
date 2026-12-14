@@ -108,7 +108,7 @@ public sealed class OptionsMiddlewareTests
 	{
 		// Act & Assert
 
-		Should.Throw<ArgumentNullException>(() => new OptionsMiddleware(null!, "*", [], [], true, 3600, HttpStatusCode.OK));
+		Should.Throw<ArgumentNullException>(static () => new OptionsMiddleware(null!, "*", [], [], true, 3600, HttpStatusCode.OK));
 	}
 
 	[RetryFact(3)]

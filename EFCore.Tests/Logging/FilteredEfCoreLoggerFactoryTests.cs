@@ -128,8 +128,8 @@ public sealed class FilteredEfCoreLoggerFactoryTests : IDisposable
 		logger.LogWarning("This should be logged");
 
 		// Assert
-		logMessagesProp.ShouldNotContain(m => m.Contains("filtered out"));
-		logMessagesProp.ShouldContain(m => m.Contains("This should be logged"));
+		logMessagesProp.ShouldNotContain(static m => m.Contains("filtered out"));
+		logMessagesProp.ShouldContain(static m => m.Contains("This should be logged"));
 	}
 
 	[Theory]
@@ -172,12 +172,12 @@ public sealed class FilteredEfCoreLoggerFactoryTests : IDisposable
 		logger.LogCritical("Critical message");
 
 		// Assert
-		logMessagesProp.ShouldNotContain(m => m.Contains("Trace message"));
-		logMessagesProp.ShouldNotContain(m => m.Contains("Debug message"));
-		logMessagesProp.ShouldContain(m => m.Contains("Info message"));
-		logMessagesProp.ShouldContain(m => m.Contains("Warning message"));
-		logMessagesProp.ShouldContain(m => m.Contains("Error message"));
-		logMessagesProp.ShouldContain(m => m.Contains("Critical message"));
+		logMessagesProp.ShouldNotContain(static m => m.Contains("Trace message"));
+		logMessagesProp.ShouldNotContain(static m => m.Contains("Debug message"));
+		logMessagesProp.ShouldContain(static m => m.Contains("Info message"));
+		logMessagesProp.ShouldContain(static m => m.Contains("Warning message"));
+		logMessagesProp.ShouldContain(static m => m.Contains("Error message"));
+		logMessagesProp.ShouldContain(static m => m.Contains("Critical message"));
 	}
 
 	#endregion
@@ -198,7 +198,7 @@ public sealed class FilteredEfCoreLoggerFactoryTests : IDisposable
 		logger.LogInformation("Test message");
 
 		// Assert
-		newLogMessages.ShouldContain(m => m.Contains("Test message"));
+		newLogMessages.ShouldContain(static m => m.Contains("Test message"));
 	}
 
 	#endregion
@@ -304,7 +304,7 @@ public sealed class FilteredEfCoreLoggerFactoryTests : IDisposable
 		logger.LogError(testException, "Error with exception");
 
 		// Assert
-		logMessagesProp.ShouldContain(m => m.Contains("Error with exception") && m.Contains("Test exception"));
+		logMessagesProp.ShouldContain(static m => m.Contains("Error with exception") && m.Contains("Test exception"));
 	}
 
 	[Fact]
@@ -322,7 +322,7 @@ public sealed class FilteredEfCoreLoggerFactoryTests : IDisposable
 		}
 
 		// Assert
-		logMessagesProp.ShouldContain(m => m.Contains("Message in scope"));
+		logMessagesProp.ShouldContain(static m => m.Contains("Message in scope"));
 	}
 
 	[Fact]
@@ -365,12 +365,12 @@ public sealed class FilteredEfCoreLoggerFactoryTests : IDisposable
 		queryLogger.LogInformation("Compiling query expression");
 
 		// Assert
-		logMessagesProp.ShouldNotContain(m => m.Contains("Executing SQL"));
-		logMessagesProp.ShouldContain(m => m.Contains("Slow query detected"));
-		logMessagesProp.ShouldNotContain(m => m.Contains("Opening connection"));
-		logMessagesProp.ShouldContain(m => m.Contains("Connection failed"));
+		logMessagesProp.ShouldNotContain(static m => m.Contains("Executing SQL"));
+		logMessagesProp.ShouldContain(static m => m.Contains("Slow query detected"));
+		logMessagesProp.ShouldNotContain(static m => m.Contains("Opening connection"));
+		logMessagesProp.ShouldContain(static m => m.Contains("Connection failed"));
 		// Query logger gets default filter behavior (logs everything at Trace level since FirstOrDefault returns default)
-		logMessagesProp.ShouldContain(m => m.Contains("Compiling query expression"));
+		logMessagesProp.ShouldContain(static m => m.Contains("Compiling query expression"));
 	}
 
 	#endregion
@@ -488,7 +488,7 @@ public sealed class FilteredEfCoreLoggerFactoryBehaviorTests
 	private static (IServiceProvider Provider, CoverageContext Context) CreateProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContextPool<CoverageContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+		services.AddDbContextPool<CoverageContext>(static options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		ServiceProvider provider = services.BuildServiceProvider();
 		return (provider, provider.GetRequiredService<CoverageContext>());
 	}
@@ -499,7 +499,7 @@ public sealed class FilteredEfCoreLoggerFactoryBehaviorTests
 	private static IServiceProvider CreateThrowingTrackingProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContext<ThrowOnTrackingContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+		services.AddDbContext<ThrowOnTrackingContext>(static options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		return services.BuildServiceProvider();
 	}
 
@@ -556,7 +556,7 @@ public sealed class FilteredEfCoreLoggerFactoryBehaviorTests
 	[Fact]
 	public void FilteredLoggerFactory_UnmatchedCategory_KeepsUnderlyingLoggingEnabled()
 	{
-		ILoggerFactory inner = LoggerFactory.Create(builder =>
+		ILoggerFactory inner = LoggerFactory.Create(static builder =>
 		{
 			builder.SetMinimumLevel(LogLevel.Trace);
 			builder.AddProvider(new RecordingProvider());

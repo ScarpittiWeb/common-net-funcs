@@ -161,7 +161,7 @@ public sealed class DebugTests
 	[Fact]
 	public void RenderQueryAsScript_WithNoParameters_OmitsParametersSection()
 	{
-		using DebugTestDbContext context = CreateContext(o => o.UseNpgsql(PostgreSqlConnectionString));
+		using DebugTestDbContext context = CreateContext(static o => o.UseNpgsql(PostgreSqlConnectionString));
 
 		IQueryable<DebugTestEntity> query = context.Entities;
 
@@ -174,7 +174,7 @@ public sealed class DebugTests
 	[Fact]
 	public void RenderQueryAsScript_DeterminesDialectFromProviderName_SqlServer()
 	{
-		using DebugTestDbContext context = CreateContext(o => o.UseSqlServer(SqlServerConnectionString));
+		using DebugTestDbContext context = CreateContext(static o => o.UseSqlServer(SqlServerConnectionString));
 
 		string result = context.Entities.RenderQueryAsScript(context);
 
@@ -184,7 +184,7 @@ public sealed class DebugTests
 	[Fact]
 	public void RenderQueryAsScript_DeterminesDialectFromProviderName_PostgreSql()
 	{
-		using DebugTestDbContext context = CreateContext(o => o.UseNpgsql(PostgreSqlConnectionString));
+		using DebugTestDbContext context = CreateContext(static o => o.UseNpgsql(PostgreSqlConnectionString));
 
 		string result = context.Entities.RenderQueryAsScript(context);
 
@@ -228,7 +228,7 @@ public sealed class DebugTests
 	[Fact]
 	public void RenderQueryAsScript_WithPostgreSqlDialect_InlinesFromSqlInterpolatedParameters()
 	{
-		using DebugTestDbContext context = CreateContext(o => o.UseNpgsql(PostgreSqlConnectionString));
+		using DebugTestDbContext context = CreateContext(static o => o.UseNpgsql(PostgreSqlConnectionString));
 		string[] ids = ["1", "2"];
 		List<string> names = ["a", "b"];
 		string? nul = null;
@@ -283,7 +283,7 @@ public sealed class EfCoreDebugBehaviorTests
 	private static (ServiceProvider Provider, CoverageContext Context) CreateProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContextPool<CoverageContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+		services.AddDbContextPool<CoverageContext>(static options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		ServiceProvider provider = services.BuildServiceProvider();
 		return (provider, provider.GetRequiredService<CoverageContext>());
 	}
@@ -294,7 +294,7 @@ public sealed class EfCoreDebugBehaviorTests
 	private static ServiceProvider CreateThrowingTrackingProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContext<ThrowOnTrackingContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+		services.AddDbContext<ThrowOnTrackingContext>(static options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		return services.BuildServiceProvider();
 	}
 

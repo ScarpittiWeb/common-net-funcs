@@ -13,7 +13,7 @@ public class ContentTypesTests
 		const string? fileName = null;
 
 		// Act & Assert
-		ArgumentException ex = Should.Throw<ArgumentException>(() => fileName!.GetContentType());
+		ArgumentException ex = Should.Throw<ArgumentException>(static () => fileName!.GetContentType());
 		ex.ParamName.ShouldBe("fileName");
 	}
 
@@ -128,7 +128,7 @@ public class ContentTypesTests
 		const string? extension = null;
 
 		// Act & Assert
-		ArgumentException ex = Should.Throw<ArgumentException>(() => ContentTypes.GetContentTypeByExtension(extension!));
+		ArgumentException ex = Should.Throw<ArgumentException>(static () => ContentTypes.GetContentTypeByExtension(extension!));
 		ex.ParamName.ShouldBe("extension");
 	}
 

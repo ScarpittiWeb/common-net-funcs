@@ -1739,7 +1739,7 @@ public static partial class Common
 
 	private static readonly Dictionary<string, HSSFColor> HssfColorCache = [];
 
-	private static readonly Lazy<IEnumerable<HSSFColor>> HssfColors = new(() => HSSFColor.GetIndexHash().Select(x => x.Value));
+	private static readonly Lazy<IEnumerable<HSSFColor>> HssfColors = new(static () => HSSFColor.GetIndexHash().Select(static x => x.Value));
 
 	/// <summary>
 	/// Converts a hex color to the closest available HSSFColor

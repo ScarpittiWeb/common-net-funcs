@@ -43,8 +43,8 @@ public sealed class ValidationEndpointFilter(IServiceProviderIsService serviceCh
 			if (!Validator.TryValidateObject(argument, validationContext, validationResults, validateAllProperties: true))
 			{
 				Dictionary<string, string[]> errors = validationResults
-					.GroupBy(vr => vr.MemberNames.FirstOrDefault() ?? string.Empty)
-					.ToDictionary(x => x.Key, x => x.Select(vr => vr.ErrorMessage ?? string.Empty).ToArray());
+					.GroupBy(static vr => vr.MemberNames.FirstOrDefault() ?? string.Empty)
+					.ToDictionary(static x => x.Key, static x => x.Select(static vr => vr.ErrorMessage ?? string.Empty).ToArray());
 
 				return TypedResults.ValidationProblem(errors);
 			}

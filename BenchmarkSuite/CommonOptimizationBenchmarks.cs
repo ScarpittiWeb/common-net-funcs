@@ -142,7 +142,7 @@ public class InsertSharedStringBenchmarks
 	[GlobalSetup]
 	public void Setup()
 	{
-		TestStrings = Enumerable.Range(1, InsertCount).Select(i => $"SharedString_{i:D5}").ToArray();
+		TestStrings = Enumerable.Range(1, InsertCount).Select(static i => $"SharedString_{i:D5}").ToArray();
 	}
 
 	// Verbatim copy of the CURRENT InsertSharedStringItem (O(n) scan + Save per insert)
@@ -393,7 +393,7 @@ public class SharedStringReadBenchmarks
 	public void Setup()
 	{
 		// Create a representative test file: 500 rows × 36 columns, all SharedString cells
-		List<ExportTestRow> data = Enumerable.Range(1, 500).Select(i => new ExportTestRow
+		List<ExportTestRow> data = Enumerable.Range(1, 500).Select(static i => new ExportTestRow
 		{
 			Id = i,
 			FirstName = $"First{i}",

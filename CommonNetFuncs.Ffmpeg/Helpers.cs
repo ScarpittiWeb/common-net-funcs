@@ -29,7 +29,7 @@ public static class Helpers
 	/// <returns>Total frames per second</returns>
 	public static decimal GetTotalFps(ConcurrentDictionary<int, decimal> fpsDict)
 	{
-		return fpsDict.Sum(x => x.Value);
+		return fpsDict.Sum(static x => x.Value);
 	}
 
 	/// <summary>
@@ -357,7 +357,7 @@ public static class Helpers
 		List<decimal> keyFrameTimeStamps = [];
 
 		//foreach (string result in probeResult.Split(Environment.NewLine).Where(x => !x.IsNullOrWhiteSpace()))
-		foreach (string result in probeResult.SplitLines().Where(x => !x.IsNullOrWhiteSpace()))
+		foreach (string result in probeResult.SplitLines().Where(static x => !x.IsNullOrWhiteSpace()))
 		{
 			//.Select(decimal.Parse).Order().ToList()
 			if (decimal.TryParse(result, out decimal numericResult))

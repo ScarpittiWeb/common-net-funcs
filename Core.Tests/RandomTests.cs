@@ -56,7 +56,7 @@ public sealed class RandomTests
 	public void GetRandomInt_WhenMinValueGreaterThanMaxValue_ThrowsException()
 	{
 		// Arrange & Act & Assert
-		ArgumentException exception = Should.Throw<ArgumentException>(() => GetRandomInt(10, 5));
+		ArgumentException exception = Should.Throw<ArgumentException>(static () => GetRandomInt(10, 5));
 		exception.Message.ShouldContain("minValue must be less than or equal to maxValue");
 		exception.ParamName.ShouldBe("minValue");
 	}
@@ -813,7 +813,7 @@ public sealed class RandomTests
 	[Fact]
 	public void GetRepeatableRandomInt_WithRangeAndRnd_WhenMinValueGreaterThanMaxValue_ThrowsException()
 	{
-		ArgumentException exception = Should.Throw<ArgumentException>(() => GetRepeatableRandomInt(10, 5, new Random(1)));
+		ArgumentException exception = Should.Throw<ArgumentException>(static () => GetRepeatableRandomInt(10, 5, new Random(1)));
 		exception.Message.ShouldContain("minValue must be less than or equal to maxValue");
 		exception.ParamName.ShouldBe("minValue");
 	}
@@ -1966,7 +1966,7 @@ public sealed class RandomTests
 	public void GetFeistelOrdinal_WhenIndexIsNegative_ThrowsArgumentOutOfRangeException()
 	{
 		// Act & Assert
-		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => GetFeistelOrdinal(index: -1, domain: 100, seed: 12345));
+		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(static () => GetFeistelOrdinal(index: -1, domain: 100, seed: 12345));
 		exception.ParamName.ShouldBe("index");
 	}
 
@@ -2032,7 +2032,7 @@ public sealed class RandomTests
 
 		// Assert
 		results.Count.ShouldBe((int)domain); // Bijection: all results should be unique
-		results.All(r => r >= 0 && r < domain).ShouldBeTrue();
+		results.All(static r => r >= 0 && r < domain).ShouldBeTrue();
 	}
 
 	[Fact]
@@ -2052,7 +2052,7 @@ public sealed class RandomTests
 
 		// Assert
 		results.Count.ShouldBe((int)domain); // Bijection property
-		results.All(r => r >= 0 && r < domain).ShouldBeTrue();
+		results.All(static r => r >= 0 && r < domain).ShouldBeTrue();
 	}
 
 	[Fact]
@@ -2140,7 +2140,7 @@ public sealed class RandomTests
 
 		// Assert
 		results.Count.ShouldBe((int)domain);
-		results.All(r => r >= 0 && r < domain).ShouldBeTrue();
+		results.All(static r => r >= 0 && r < domain).ShouldBeTrue();
 	}
 
 	[Fact]
@@ -2550,9 +2550,9 @@ public sealed class RandomBehaviorTests
 	[Fact]
 	public void GenerateRepeatableRandomString_RejectsInvalidLengthBoundsAndFullBlacklist()
 	{
-		Should.Throw<ArgumentOutOfRangeException>(() => GenerateRepeatableRandomString(2, new Random(1), 3));
-		Should.Throw<ArgumentOutOfRangeException>(() => GenerateRepeatableRandomString(2, new Random(1), lowerAsciiBound: 5, upperAsciiBound: 5));
-		Should.Throw<ArgumentException>(() => GenerateRepeatableRandomString(2, new Random(1), lowerAsciiBound: 65, upperAsciiBound: 66, blacklistedCharacters: new HashSet<char> { 'A', 'B' }));
+		Should.Throw<ArgumentOutOfRangeException>(static () => GenerateRepeatableRandomString(2, new Random(1), 3));
+		Should.Throw<ArgumentOutOfRangeException>(static () => GenerateRepeatableRandomString(2, new Random(1), lowerAsciiBound: 5, upperAsciiBound: 5));
+		Should.Throw<ArgumentException>(static () => GenerateRepeatableRandomString(2, new Random(1), lowerAsciiBound: 65, upperAsciiBound: 66, blacklistedCharacters: new HashSet<char> { 'A', 'B' }));
 	}
 
 	[Fact]

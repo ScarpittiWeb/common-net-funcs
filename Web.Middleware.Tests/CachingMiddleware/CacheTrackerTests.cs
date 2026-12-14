@@ -29,8 +29,8 @@ public sealed class CacheTrackerTests
 		IEnumerable<KeyValuePair<string, CacheTracker.CacheEntryMetadata>> entries = tracker.GetEntries();
 
 		// Assert
-		entries.ShouldContain(e => e.Key == key);
-		KeyValuePair<string, CacheTracker.CacheEntryMetadata> entry = entries.First(e => e.Key == key);
+		entries.ShouldContain(static e => e.Key == key);
+		KeyValuePair<string, CacheTracker.CacheEntryMetadata> entry = entries.First(static e => e.Key == key);
 		entry.Value.Size.ShouldBe(size);
 		entry.Value.TimeCreated.ShouldBeGreaterThan(DateTimeOffset.UtcNow.AddSeconds(-5));
 	}
@@ -44,7 +44,7 @@ public sealed class CacheTrackerTests
 
 		// Act
 		tracker.TrackEntry(key, 100);
-		DateTimeOffset firstTime = tracker.GetEntries().First(e => e.Key == key).Value.TimeCreated;
+		DateTimeOffset firstTime = tracker.GetEntries().First(static e => e.Key == key).Value.TimeCreated;
 
 		await Task.Delay(10, Current.CancellationToken); // Small delay to ensure time difference
 
@@ -52,8 +52,8 @@ public sealed class CacheTrackerTests
 		IEnumerable<KeyValuePair<string, CacheTracker.CacheEntryMetadata>> entries = tracker.GetEntries();
 
 		// Assert
-		entries.Count(e => e.Key == key).ShouldBe(1);
-		KeyValuePair<string, CacheTracker.CacheEntryMetadata> entry = entries.First(e => e.Key == key);
+		entries.Count(static e => e.Key == key).ShouldBe(1);
+		KeyValuePair<string, CacheTracker.CacheEntryMetadata> entry = entries.First(static e => e.Key == key);
 		entry.Value.Size.ShouldBe(200);
 		entry.Value.TimeCreated.ShouldBeGreaterThan(firstTime);
 	}
@@ -71,7 +71,7 @@ public sealed class CacheTrackerTests
 		IEnumerable<KeyValuePair<string, CacheTracker.CacheEntryMetadata>> entries = tracker.GetEntries();
 
 		// Assert
-		entries.ShouldNotContain(e => e.Key == key);
+		entries.ShouldNotContain(static e => e.Key == key);
 	}
 
 	[Fact]

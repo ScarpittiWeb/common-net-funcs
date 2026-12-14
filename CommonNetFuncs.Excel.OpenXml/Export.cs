@@ -794,7 +794,7 @@ public static class Export
 		Sheets sheets = workbookPart.Workbook!.GetFirstChild<Sheets>() ?? workbookPart.Workbook.AppendChild(new Sheets());
 		string partId = workbookPart.GetIdOfPart(worksheetPart);
 		uint sheetId = sheets.Elements<Sheet>().Any()
-			? (sheets.Elements<Sheet>().Max(x => x.SheetId?.Value) + 1) ?? ((uint)sheets.Elements<Sheet>().Count() + 1)
+			? (sheets.Elements<Sheet>().Max(static x => x.SheetId?.Value) + 1) ?? ((uint)sheets.Elements<Sheet>().Count() + 1)
 			: 1u;
 		sheets.AppendChild(new Sheet { Id = partId, SheetId = sheetId, Name = sheetName });
 	}

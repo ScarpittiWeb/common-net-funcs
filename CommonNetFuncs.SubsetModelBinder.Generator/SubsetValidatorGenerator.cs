@@ -41,7 +41,7 @@ public sealed class SubsetValidatorGenerator : IIncrementalGenerator
 			diagnostics.Add(new DiagnosticInfo("SG0003", "Class must be partial", $"The class '{subsetClassSymbol.Name}' decorated with SubsetOf attribute must be marked as partial", subsetClass.Identifier.GetLocation()));
 		}
 
-		AttributeData subsetOfAttribute = subsetClassSymbol.GetAttributes().First(a => string.Equals(a.AttributeClass?.Name, AttributeName));
+		AttributeData subsetOfAttribute = subsetClassSymbol.GetAttributes().First(static a => string.Equals(a.AttributeClass?.Name, AttributeName));
 		if (subsetOfAttribute.ConstructorArguments.Length == 0 || subsetOfAttribute.ConstructorArguments[0].Value is not INamedTypeSymbol originalTypeSymbol)
 		{
 			return new SubsetModel(null, null, null, false, new EquatableArray<DiagnosticInfo>(diagnostics.ToArray()));

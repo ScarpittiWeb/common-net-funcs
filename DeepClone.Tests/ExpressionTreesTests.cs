@@ -460,7 +460,7 @@ public sealed class ExpressionTreesTests : IDisposable
 	public void DeepClone_WhenInputHasReadonlyDelegateField_ShouldSetToNull()
 	{
 		// Arrange
-		ClassWithDelegateFields source = new(() => { }, () => { });
+		ClassWithDelegateFields source = new(static () => { }, static () => { });
 
 		// Act
 		ClassWithDelegateFields result = source.DeepClone();
@@ -476,7 +476,7 @@ public sealed class ExpressionTreesTests : IDisposable
 	public void DeepClone_WhenInputHasWritableDelegateField_ShouldSetToNull()
 	{
 		// Arrange
-		ClassWithDelegateFields source = new(null, () => { });
+		ClassWithDelegateFields source = new(null, static () => { });
 
 		// Act
 		ClassWithDelegateFields result = source.DeepClone();

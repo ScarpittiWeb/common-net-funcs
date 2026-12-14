@@ -245,7 +245,7 @@ public sealed class MemoryCacheEvictionCallbackBehaviorTests
 	private static MemoryCacheMiddleware CreateMiddleware(CacheMetrics? metrics, CacheTracker tracker, CacheOptions? options = null)
 	{
 		return new MemoryCacheMiddleware(
-			_ => Task.CompletedTask,
+			static _ => Task.CompletedTask,
 			new MemoryCache(new MemoryCacheOptions()),
 			options ?? new CacheOptions { SuppressLogs = true },
 			metrics,

@@ -90,7 +90,7 @@ public class SequentialTaskProcessorTests
 		const int expectedValue = 42;
 
 		// Act
-		int? result = await processor.EnqueueAsync(_ => Task.FromResult((int?)expectedValue), cancellationToken: Current.CancellationToken);
+		int? result = await processor.EnqueueAsync(static _ => Task.FromResult((int?)expectedValue), cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(expectedValue);
@@ -105,7 +105,7 @@ public class SequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act
-		object? result = await processor.EnqueueAsync<object?>(_ => Task.FromResult((object?)null), cancellationToken: Current.CancellationToken);
+		object? result = await processor.EnqueueAsync<object?>(static _ => Task.FromResult((object?)null), cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldBeNull();
@@ -121,7 +121,7 @@ public class SequentialTaskProcessorTests
 		const string expectedValue = "test result";
 
 		// Act
-		string? result = await processor.EnqueueAsync(_ => Task.FromResult((string?)expectedValue), cancellationToken: Current.CancellationToken);
+		string? result = await processor.EnqueueAsync(static _ => Task.FromResult((string?)expectedValue), cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(expectedValue);
@@ -136,7 +136,7 @@ public class SequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act
-		Task<int?> enqueueTask = processor.EnqueueAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		Task<int?> enqueueTask = processor.EnqueueAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 
 		// Give it a moment to update stats
 		await Task.Delay(50, Current.CancellationToken);
@@ -157,9 +157,9 @@ public class SequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act
-		Task<int?> task1 = processor.EnqueueAsync(_ => Task.FromResult((int?)1), cancellationToken: Current.CancellationToken);
-		Task<int?> task2 = processor.EnqueueAsync(_ => Task.FromResult((int?)2), cancellationToken: Current.CancellationToken);
-		Task<int?> task3 = processor.EnqueueAsync(_ => Task.FromResult((int?)3), cancellationToken: Current.CancellationToken);
+		Task<int?> task1 = processor.EnqueueAsync(static _ => Task.FromResult((int?)1), cancellationToken: Current.CancellationToken);
+		Task<int?> task2 = processor.EnqueueAsync(static _ => Task.FromResult((int?)2), cancellationToken: Current.CancellationToken);
+		Task<int?> task3 = processor.EnqueueAsync(static _ => Task.FromResult((int?)3), cancellationToken: Current.CancellationToken);
 
 		int?[] results = await Task.WhenAll(task1, task2, task3);
 
@@ -180,7 +180,7 @@ public class SequentialTaskProcessorTests
 		using CancellationTokenSource cts = new();
 
 		// Act
-		Task<int?> task = processor.EnqueueAsync(_ => Task.FromResult((int?)42), cancellationToken: cts.Token);
+		Task<int?> task = processor.EnqueueAsync(static _ => Task.FromResult((int?)42), cancellationToken: cts.Token);
 
 		int? result = await task;
 
@@ -197,7 +197,7 @@ public class SequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act
-		Task<int?> task = processor.EnqueueAsync(async ct => { await Task.Delay(10, ct); return (int?)42; }, cancellationToken: Current.CancellationToken);
+		Task<int?> task = processor.EnqueueAsync(static async ct => { await Task.Delay(10, ct); return (int?)42; }, cancellationToken: Current.CancellationToken);
 
 		int? result = await task;
 
@@ -214,7 +214,7 @@ public class SequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act
-		int? result = await processor.EnqueueAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		int? result = await processor.EnqueueAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 
 		// Assert
 		result.ShouldBe(42);
@@ -265,7 +265,7 @@ public class SequentialTaskProcessorTests
 		int initialQueued = statsBefore.QueuedTasks;
 
 		// Act
-		Task<int?> task = processor.EnqueueAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		Task<int?> task = processor.EnqueueAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 		await Task.Delay(50, Current.CancellationToken);
 		QueueStats statsAfter = await processor.GetAllQueueStatsAsync();
 
@@ -299,7 +299,7 @@ public class SequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act
-		Task<int?> task = processor.EnqueueAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		Task<int?> task = processor.EnqueueAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 		await task;
 		await Task.Delay(50, Current.CancellationToken); // Give stats time to update
 
@@ -318,7 +318,7 @@ public class SequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act
-		Task<int?> task = processor.EnqueueAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		Task<int?> task = processor.EnqueueAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 		await task;
 		await Task.Delay(50, Current.CancellationToken);
 
@@ -483,8 +483,8 @@ public class SequentialTaskProcessorTests
 		await processor2.StartAsync(CancellationToken.None);
 
 		// Act
-		Task<int?> task1 = processor1.EnqueueAsync(_ => Task.FromResult((int?)1), cancellationToken: Current.CancellationToken);
-		Task<int?> task2 = processor2.EnqueueAsync(_ => Task.FromResult((int?)2), cancellationToken: Current.CancellationToken);
+		Task<int?> task1 = processor1.EnqueueAsync(static _ => Task.FromResult((int?)1), cancellationToken: Current.CancellationToken);
+		Task<int?> task2 = processor2.EnqueueAsync(static _ => Task.FromResult((int?)2), cancellationToken: Current.CancellationToken);
 
 		int?[] results = await Task.WhenAll(task1, task2);
 
@@ -525,7 +525,7 @@ public class SequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act
-		Task<int?> _ = processor.EnqueueAsync<int?>(_ => throw new InvalidOperationException("Test exception"), cancellationToken: Current.CancellationToken);
+		Task<int?> _ = processor.EnqueueAsync<int?>(static _ => throw new InvalidOperationException("Test exception"), cancellationToken: Current.CancellationToken);
 
 		await Task.Delay(50, Current.CancellationToken);
 
@@ -557,7 +557,7 @@ public class SequentialTaskProcessorTests
 		BoundedChannelOptions options = new(10);
 		SequentialTaskProcessor processor = new(options);
 
-		QueuedTask queuedTask = new(_ => Task.FromResult<object?>(null));
+		QueuedTask queuedTask = new(static _ => Task.FromResult<object?>(null));
 		queuedTask.CompletionSource.SetException(new InvalidOperationException("Test exception"));
 
 		FieldInfo writerField = typeof(SequentialTaskProcessor).GetField("writer", BindingFlags.NonPublic | BindingFlags.Instance)!;
@@ -659,7 +659,7 @@ public class SequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act
-		Task<int?> task = processor.EnqueueAsync(async ct => { await Task.Delay(200, ct); return (int?)42; }, cancellationToken: Current.CancellationToken);
+		Task<int?> task = processor.EnqueueAsync(static async ct => { await Task.Delay(200, ct); return (int?)42; }, cancellationToken: Current.CancellationToken);
 
 		int? result = await task;
 
@@ -680,7 +680,7 @@ public class SequentialTaskProcessorTests
 		// Act
 		try
 		{
-			await processor.EnqueueAsync<int?>(_ => throw new InvalidOperationException("Test"), cancellationToken: Current.CancellationToken);
+			await processor.EnqueueAsync<int?>(static _ => throw new InvalidOperationException("Test"), cancellationToken: Current.CancellationToken);
 		}
 		catch
 		{
@@ -757,7 +757,7 @@ public sealed class SequentialTaskProcessorBehaviorTests
 	public async Task ProcessLoop_DisposedQueuedTask_IsCanceledAndNeverExecuted()
 	{
 		using ExposedSequentialProcessor processor = new();
-		QueuedTask queued = new(_ => throw new InvalidOperationException("must not run"));
+		QueuedTask queued = new(static _ => throw new InvalidOperationException("must not run"));
 		processor.SetDisposed();
 		processor.Inject(queued);
 		processor.CompleteWriter();

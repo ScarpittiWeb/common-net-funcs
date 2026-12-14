@@ -69,9 +69,9 @@ public sealed class PrioritizedEndpointQueueExtensionsTests
 		Mock<ControllerBase> controllerMock = new();
 		Mock<IPrioritizedEndpointQueueService> serviceMock = new();
 
-		serviceMock.Setup(x => x.ExecuteAsync(It.IsAny<string>(), It.IsAny<Func<CancellationToken, Task<string>>>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync("result-value");
+		serviceMock.Setup(static x => x.ExecuteAsync(It.IsAny<string>(), It.IsAny<Func<CancellationToken, Task<string>>>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync("result-value");
 
-		string? result = await controllerMock.Object.ExecutePrioritizedAsync(serviceMock.Object, _ => Task.FromResult("result-value"), 1);
+		string? result = await controllerMock.Object.ExecutePrioritizedAsync(serviceMock.Object, static _ => Task.FromResult("result-value"), 1);
 
 		result.ShouldBe("result-value");
 	}
@@ -133,10 +133,10 @@ public sealed class PrioritizedEndpointQueueExtensionsTests
 		Mock<ControllerBase> controllerMock = new();
 		Mock<IPrioritizedEndpointQueueService> serviceMock = new();
 
-		serviceMock.Setup(x => x.ExecuteAsync(It.IsAny<string>(), It.IsAny<Func<CancellationToken, Task<string?>>>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync((string?)null);
+		serviceMock.Setup(static x => x.ExecuteAsync(It.IsAny<string>(), It.IsAny<Func<CancellationToken, Task<string?>>>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync((string?)null);
 
 #pragma warning disable CS8619 // Nullability of reference types in value doesn't match target type.
-		string? result = await controllerMock.Object.ExecutePrioritizedAsync<string>(serviceMock.Object, _ => Task.FromResult<string?>(null), 1);
+		string? result = await controllerMock.Object.ExecutePrioritizedAsync<string>(serviceMock.Object, static _ => Task.FromResult<string?>(null), 1);
 #pragma warning restore CS8619 // Nullability of reference types in value doesn't match target type.
 
 		result.ShouldBeNull();
@@ -163,17 +163,17 @@ public sealed class PrioritizedEndpointQueueExtensionsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 				.UseTestServer()
-				.ConfigureServices(services =>
+				.ConfigureServices(static services =>
 				{
 					services.AddRouting();
 					services.AddSingleton<PrioritizedEndpointQueueService>();
 				})
-				.Configure(app =>
+				.Configure(static app =>
 				{
 					app.UseRouting();
-					app.UseEndpoints(endpoints => PrioritizedEndpointQueueExtensions.EndpointQueueMetrics(endpoints));
+					app.UseEndpoints(static endpoints => PrioritizedEndpointQueueExtensions.EndpointQueueMetrics(endpoints));
 				}))
 			.StartAsync(cancellationToken: Current.CancellationToken);
 
@@ -193,17 +193,17 @@ public sealed class PrioritizedEndpointQueueExtensionsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 				.UseTestServer()
-				.ConfigureServices(services =>
+				.ConfigureServices(static services =>
 				{
 					services.AddRouting();
 					services.AddSingleton<PrioritizedEndpointQueueService>();
 				})
-				.Configure(app =>
+				.Configure(static app =>
 				{
 					app.UseRouting();
-					app.UseEndpoints(endpoints => PrioritizedEndpointQueueExtensions.EndpointQueueMetrics(endpoints));
+					app.UseEndpoints(static endpoints => PrioritizedEndpointQueueExtensions.EndpointQueueMetrics(endpoints));
 				}))
 			.StartAsync(cancellationToken: Current.CancellationToken);
 
@@ -212,7 +212,7 @@ public sealed class PrioritizedEndpointQueueExtensionsTests
 
 		// Execute a task to create the queue
 		const string testKey = "TestPriorityEndpoint";
-		await queueService.ExecuteAsync(testKey, _ => Task.FromResult(42), TaskPriority.Normal, CancellationToken.None);
+		await queueService.ExecuteAsync(testKey, static _ => Task.FromResult(42), TaskPriority.Normal, CancellationToken.None);
 
 		// Act
 		HttpResponseMessage response = await client.GetAsync($"/api/endpoint-queue-metrics/{testKey}", Current.CancellationToken);

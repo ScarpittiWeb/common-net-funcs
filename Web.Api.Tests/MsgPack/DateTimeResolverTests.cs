@@ -572,7 +572,7 @@ public sealed class DateTimeResolverBehaviorTests
 	public void Deserialize_NilDirectly_ThrowsSpecificMessagePackSerializationException()
 	{
 		MessagePackSerializationException exception = Should.Throw<MessagePackSerializationException>(
-			() => Deserialize([0xC0]));
+			static () => Deserialize([0xC0]));
 		exception.Message.ShouldContain("Cannot deserialize nil as DateOnly.");
 	}
 

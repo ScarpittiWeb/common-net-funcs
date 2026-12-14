@@ -12,7 +12,7 @@ public sealed class PascalCaseJsonNamingPolicy : JsonNamingPolicy
 		}
 
 		// string.Create(int, TState, SpanAction<char, TState>) is available on netstandard2.1 too, so no TFM split is needed here.
-		return string.Create(name.Length, name, (chars, value) =>
+		return string.Create(name.Length, name, static (chars, value) =>
 		{
 			value.CopyTo(chars);
 			FixCasing(chars);

@@ -14,10 +14,7 @@ public static class JsonPatchFormatter
 	/// </summary>
 	public static NewtonsoftJsonPatchInputFormatter JsonPatchInputFormatter()
 	{
-		ServiceProvider builder = new ServiceCollection()
-			.AddLogging()
-			.AddMvc()
-			.AddNewtonsoftJson(options =>
+		ServiceProvider builder = new ServiceCollection().AddLogging().AddMvc().AddNewtonsoftJson(static options =>
 			{
 				options.SerializerSettings.ContractResolver = new DefaultContractResolver();
 				options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;

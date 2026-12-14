@@ -2302,7 +2302,7 @@ public sealed class AsyncTests
 	public async Task ObjectFill_WithMemoryStream_ShouldWriteDataFromTaskResult(int length)
 	{
 		// Arrange
-		byte[] testData = Enumerable.Range(1, length).Select(x => (byte)x).ToArray();
+		byte[] testData = Enumerable.Range(1, length).Select(static x => (byte)x).ToArray();
 		await using MemoryStream ms = new();
 		await using MemoryStream resultMs = new();
 		await resultMs.WriteAsync(testData, Current.CancellationToken);
@@ -3352,9 +3352,9 @@ public sealed class AsyncTests
 		// Arrange
 		List<Func<Task<string>>> tasks =
 		[
-			() => Task.FromResult("Result1"),
-			() => Task.FromResult("Result2"),
-			() => Task.FromResult("Result3")
+			static () => Task.FromResult("Result1"),
+			static () => Task.FromResult("Result2"),
+			static () => Task.FromResult("Result3")
 		];
 
 		// Act
@@ -3451,9 +3451,9 @@ public sealed class AsyncTests
 		// Arrange
 		List<Func<Task<int>>> tasks =
 		[
-			() => Task.FromResult(1),
-			() => Task.FromException<int>(new InvalidOperationException("Test exception")),
-			() => Task.FromResult(3)
+			static () => Task.FromResult(1),
+			static () => Task.FromException<int>(new InvalidOperationException("Test exception")),
+			static () => Task.FromResult(3)
 		];
 
 		// Act
@@ -3505,11 +3505,11 @@ public sealed class AsyncTests
 		// Arrange
 		List<Func<Task<int>>> tasks =
 		[
-				() => Task.FromResult(1),
-						() => Task.FromException<int>(new InvalidOperationException("First exception")),
-						() => Task.FromResult(3),
-						() => Task.FromException<int>(new InvalidOperationException("Second exception")),
-						() => Task.FromResult(5)
+				static () => Task.FromResult(1),
+						static () => Task.FromException<int>(new InvalidOperationException("First exception")),
+						static () => Task.FromResult(3),
+						static () => Task.FromException<int>(new InvalidOperationException("Second exception")),
+						static () => Task.FromResult(5)
 		];
 
 		// Act
@@ -4448,17 +4448,17 @@ public sealed class AsyncTests
 
 		List<Func<Task<int>>> tasks =
 		[
-			async () =>
+			static async () =>
 			{
 				await Task.Delay(10);
 				return 1;
 			},
-			async () =>
+			static async () =>
 			{
 				await Task.Delay(10);
 				throw new InvalidOperationException("error");
 			},
-			async () =>
+			static async () =>
 			{
 				await Task.Delay(10);
 				return 3;
@@ -4481,9 +4481,9 @@ public sealed class AsyncTests
 
 		List<Func<Task<int>>> tasks =
 		[
-			() => Task.FromResult(1),
-			() => Task.FromException<int>(new InvalidOperationException("error")),
-			() => Task.FromResult(3)
+			static () => Task.FromResult(1),
+			static () => Task.FromException<int>(new InvalidOperationException("error")),
+			static () => Task.FromResult(3)
 		];
 
 		// Act
@@ -4670,7 +4670,7 @@ public sealed class AsyncTests
 		}
 
 		// Act & Assert
-		await Should.NotThrowAsync(async () => await obj.ObjectFill(func, null));
+		await Should.NotThrowAsync(static async () => await obj.ObjectFill(func, null));
 	}
 
 	#endregion
@@ -5228,7 +5228,7 @@ public sealed class AsyncTests
 	public async Task ResultTaskGroup_WithNullSemaphore_ShouldRunAllTasks()
 	{
 		// Arrange
-		List<Task<int>> tasks = [new Task<int>(() => 1), new Task<int>(() => 2), new Task<int>(() => 3)];
+		List<Task<int>> tasks = [new Task<int>(static () => 1), new Task<int>(static () => 2), new Task<int>(static () => 3)];
 		ResultTaskGroup<int> group = new(tasks, null);
 
 		// Act
@@ -6038,11 +6038,11 @@ public sealed class AsyncBehaviorTests
 using SemaphoreSlim? semaphore = null;
 		ConcurrentBag<int>? bag = [];
 
-		await bag.ObjectFill(() => Task.FromResult<IEnumerable<int>?>([1, 2]), semaphore!, CancellationToken.None);
+		await bag.ObjectFill(static () => Task.FromResult<IEnumerable<int>?>([1, 2]), semaphore!, CancellationToken.None);
 		DataTable table = new();
-		await table.ObjectFill(() => Task.FromResult<DataTable?>(CreateOneRowTable()), semaphore!, CancellationToken.None);
+		await table.ObjectFill(static () => Task.FromResult<DataTable?>(CreateOneRowTable()), semaphore!, CancellationToken.None);
 		using MemoryStream destination = new();
-		await destination.ObjectFill(() => Task.FromResult<MemoryStream?>(new MemoryStream([3, 4])), semaphore!, CancellationToken.None);
+		await destination.ObjectFill(static () => Task.FromResult<MemoryStream?>(new MemoryStream([3, 4])), semaphore!, CancellationToken.None);
 
 		bag.ShouldBe([1, 2], ignoreOrder: true);
 		table.Rows.Count.ShouldBe(1);
@@ -6054,21 +6054,21 @@ using SemaphoreSlim? semaphore = null;
 	{
 		ConcurrentBag<int> successful = await new Func<Task<int>>[]
 		{
-			() => Task.FromResult(3)
+			static () => Task.FromResult(3)
 		}.RunAll();
 		successful.ShouldContain(3);
 
 		Func<Task<int>>[] valueTasks =
 		[
-			() => Task.FromException<int>(new InvalidOperationException("failed"))
+			static () => Task.FromException<int>(new InvalidOperationException("failed"))
 		];
 		ConcurrentBag<int> values = await valueTasks.RunAll(breakOnError: true);
 		values.ShouldBeEmpty();
 
 		Func<Task>[] tasks =
 		[
-			() => Task.FromException(new InvalidOperationException("failed")),
-			() => Task.CompletedTask
+			static () => Task.FromException(new InvalidOperationException("failed")),
+			static () => Task.CompletedTask
 		];
 		await tasks.RunAll(breakOnError: true);
 	}

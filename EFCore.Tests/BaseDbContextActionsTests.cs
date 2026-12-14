@@ -39,7 +39,7 @@ public sealed class BaseDbContextActionsBehaviorTests
 	private static (IServiceProvider Provider, CoverageContext Context) CreateProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContextPool<CoverageContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+		services.AddDbContextPool<CoverageContext>(static options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		ServiceProvider provider = services.BuildServiceProvider();
 		return (provider, provider.GetRequiredService<CoverageContext>());
 	}
@@ -50,7 +50,7 @@ public sealed class BaseDbContextActionsBehaviorTests
 	private static IServiceProvider CreateThrowingTrackingProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContext<ThrowOnTrackingContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+		services.AddDbContext<ThrowOnTrackingContext>(static options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		return services.BuildServiceProvider();
 	}
 
@@ -118,7 +118,7 @@ public sealed class BaseDbContextActionsBehaviorTests
 			await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
 			BaseDbContextActions<CoverageEntity, CoverageContext> actions = new(provider);
-			List<string>? names = await actions.GetAll(full, x => x.Name, cancellationToken: TestContext.Current.CancellationToken);
+			List<string>? names = await actions.GetAll(full, static x => x.Name, cancellationToken: TestContext.Current.CancellationToken);
 
 			names!.Order().ShouldBe(["one", "two"]);
 		}
@@ -161,7 +161,7 @@ public sealed class BaseDbContextActionsBehaviorTests
 
 			BaseDbContextActions<CoverageEntity, CoverageContext> actions = new(provider);
 			List<int> ids = [];
-			await foreach (int id in actions.GetAllStreaming(full, x => x.Id, cancellationToken: TestContext.Current.CancellationToken)!)
+			await foreach (int id in actions.GetAllStreaming(full, static x => x.Id, cancellationToken: TestContext.Current.CancellationToken)!)
 			{
 				ids.Add(id);
 			}
@@ -309,7 +309,7 @@ public sealed class BaseDbContextActionsBehaviorTests
 		{
 			IQueryable<FilteredCoverageEntity> filtered = (IQueryable<FilteredCoverageEntity>)method.Invoke(
 				null, [filteredContext.Entities, options])!;
-			(await filtered.Select(entity => entity.Id).ToListAsync(cancellationToken: TestContext.Current.CancellationToken))
+			(await filtered.Select(static entity => entity.Id).ToListAsync(cancellationToken: TestContext.Current.CancellationToken))
 				.Order()
 				.ShouldBe(expectedIds);
 		}
@@ -386,7 +386,7 @@ public sealed class BaseDbContextActionsBehaviorTests
 	public async Task SaveChanges_DbUpdateFailure_ReturnsFalse()
 	{
 		ServiceCollection services = new();
-		services.AddDbContext<ThrowOnSaveContext>(options =>
+		services.AddDbContext<ThrowOnSaveContext>(static options =>
 			options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		await using ServiceProvider provider = services.BuildServiceProvider();
 		BaseDbContextActions<CoverageEntity, ThrowOnSaveContext> actions = new(provider);
@@ -499,7 +499,7 @@ public sealed class FilteredCoverageContext(DbContextOptions<FilteredCoverageCon
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
-		modelBuilder.Entity<FilteredCoverageEntity>().HasQueryFilter("Active", entity => entity.IsActive);
+		modelBuilder.Entity<FilteredCoverageEntity>().HasQueryFilter("Active", static entity => entity.IsActive);
 	}
 }
 
@@ -507,7 +507,7 @@ public sealed class ThrowOnTrackingContext : DbContext
 {
 	public ThrowOnTrackingContext(DbContextOptions<ThrowOnTrackingContext> options) : base(options)
 	{
-		ChangeTracker.Tracking += (_, _) => throw new DbUpdateException("forced tracking failure");
+		ChangeTracker.Tracking += static (_, _) => throw new DbUpdateException("forced tracking failure");
 	}
 
 	public DbSet<CoverageEntity> Entities => Set<CoverageEntity>();
@@ -527,7 +527,7 @@ public sealed class UniqueCoverageContext(DbContextOptions<UniqueCoverageContext
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
-		modelBuilder.Entity<CoverageEntity>().HasIndex(entity => entity.Name).IsUnique();
+		modelBuilder.Entity<CoverageEntity>().HasIndex(static entity => entity.Name).IsUnique();
 	}
 }
 

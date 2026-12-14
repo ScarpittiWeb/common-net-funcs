@@ -9,7 +9,7 @@ public static class PrioritizedSequentialTaskExtensions
 {
 	public static IEndpointRouteBuilder EndpointQueueMetrics(this IEndpointRouteBuilder endpoints)
 	{
-		endpoints.MapGet("/api/prioritized-sequential-api-tasks-metrics", async ([FromServices] PrioritizedSequentialTaskProcessor processor) =>
+		endpoints.MapGet("/api/prioritized-sequential-api-tasks-metrics", static async ([FromServices] PrioritizedSequentialTaskProcessor processor) =>
 		{
 			try
 			{

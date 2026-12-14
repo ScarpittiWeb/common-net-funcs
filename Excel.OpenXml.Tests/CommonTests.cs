@@ -183,7 +183,7 @@ public sealed class CommonTests : IDisposable
 
 		// Assert
 		worksheet.ShouldNotBeNull();
-		Sheet sheet = document.WorkbookPart!.Workbook!.Descendants<Sheet>().First(x => x.Name == sheetName);
+		Sheet sheet = document.WorkbookPart!.Workbook!.Descendants<Sheet>().First(static x => x.Name == sheetName);
 		sheet.ShouldNotBeNull();
 	}
 
@@ -662,10 +662,10 @@ public sealed class CommonTests : IDisposable
 	public void CellReference_ShouldHandleInvalidValues()
 	{
 		// Assert
-		Should.Throw<ArgumentOutOfRangeException>(() => new CellReference(0, 1));
-		Should.Throw<ArgumentOutOfRangeException>(() => new CellReference(16385, 1));
-		Should.Throw<ArgumentOutOfRangeException>(() => new CellReference(1, 0));
-		Should.Throw<ArgumentOutOfRangeException>(() => new CellReference(1, 1048577));
+		Should.Throw<ArgumentOutOfRangeException>(static () => new CellReference(0, 1));
+		Should.Throw<ArgumentOutOfRangeException>(static () => new CellReference(16385, 1));
+		Should.Throw<ArgumentOutOfRangeException>(static () => new CellReference(1, 0));
+		Should.Throw<ArgumentOutOfRangeException>(static () => new CellReference(1, 1048577));
 	}
 
 	[RetryFact(3)]
@@ -4184,7 +4184,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(1u, 1u, true);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell.ShouldNotBeNull();
 		cell.CellValue!.Text.ShouldBe("True");
@@ -4222,7 +4222,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(cellRef, false);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 3u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 3u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell.ShouldNotBeNull();
 		cell.CellValue!.Text.ShouldBe("False");
@@ -4341,7 +4341,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(1u, 1u, 99);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell.ShouldNotBeNull();
 		cell.CellValue!.Text.ShouldBe("99");
@@ -4379,7 +4379,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(cellRef, 55);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 3u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 3u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell.ShouldNotBeNull();
 		cell.CellValue!.Text.ShouldBe("55");
@@ -4463,7 +4463,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(1u, 1u, 2.5);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe(2.5.ToString());
 	}
@@ -4500,7 +4500,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(cellRef, 9.99);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 3u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 3u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe(9.99.ToString());
 	}
@@ -4582,7 +4582,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(1u, 1u, 7.77m);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe(7.77m.ToString());
 	}
@@ -4619,7 +4619,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(cellRef, 9.99m);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe(9.99m.ToString());
 	}
@@ -4747,7 +4747,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(1u, 1u, date);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe("06/01/2024");
 	}
@@ -4768,7 +4768,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(1u, 1u, date, "yyyy/MM/dd");
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe("2024/06/01");
 	}
@@ -4806,7 +4806,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(cellRef, date);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 3u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 3u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe("12/25/2023");
 	}
@@ -4828,7 +4828,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(cellRef, date, null);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe("12/25/2023");
 	}
@@ -5012,7 +5012,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(1u, 1u, dt);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe(dt.ToString("MM/dd/yyyy"));
 	}
@@ -5033,7 +5033,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(1u, 1u, dt, "yyyy-MM-dd");
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe("2024-06-15");
 	}
@@ -5072,7 +5072,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(cellRef, dt);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe(dt.ToString("MM/dd/yyyy"));
 	}
@@ -5094,7 +5094,7 @@ public sealed class CommonTests : IDisposable
 		sheetData.SetCellStringValue(cellRef, dt, null);
 
 		// Assert
-		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sheetData.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell!.CellValue!.Text.ShouldBe(dt.ToString("g"));
 	}
@@ -6744,7 +6744,7 @@ public sealed class CommonTests : IDisposable
 		cell.ShouldNotBeNull();
 		cell.CellReference?.Value.ShouldBe("A1");
 		// The rows should appear in order: row1, row3
-		List<uint> rowIndices = sd.Elements<Row>().Select(r => r.RowIndex!.Value).ToList();
+		List<uint> rowIndices = sd.Elements<Row>().Select(static r => r.RowIndex!.Value).ToList();
 		rowIndices.ShouldBe([1u, 3u]);
 	}
 
@@ -6768,7 +6768,7 @@ public sealed class CommonTests : IDisposable
 
 		// Assert
 		cell.ShouldNotBeNull();
-		List<string?> refs = row.Elements<Cell>().Select(c => c.CellReference?.Value).ToList();
+		List<string?> refs = row.Elements<Cell>().Select(static c => c.CellReference?.Value).ToList();
 		refs[0].ShouldBe("A1");
 		refs[1].ShouldBe("C1");
 	}
@@ -6792,7 +6792,7 @@ public sealed class CommonTests : IDisposable
 
 		// Assert
 		cell.ShouldNotBeNull();
-		List<string?> refs = row.Elements<Cell>().Select(c => c.CellReference?.Value).ToList();
+		List<string?> refs = row.Elements<Cell>().Select(static c => c.CellReference?.Value).ToList();
 		refs[0].ShouldBe("B2");
 		refs[1].ShouldBe("D2");
 	}
@@ -6844,7 +6844,7 @@ public sealed class CommonTests : IDisposable
 
 		// Assert — A1 must appear before B1
 		newCell.ShouldNotBeNull();
-		List<string?> refs = row.Elements<Cell>().Select(c => c.CellReference?.Value).ToList();
+		List<string?> refs = row.Elements<Cell>().Select(static c => c.CellReference?.Value).ToList();
 		refs[0].ShouldBe("A1");
 		refs[1].ShouldBe("B1");
 	}
@@ -6870,8 +6870,8 @@ public sealed class CommonTests : IDisposable
 		sd.InsertCellValue(1, 1, new CellValue("HelloShared"), CellValues.SharedString);
 
 		// Assert
-		Cell? cell = sd.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1)?
-			.Elements<Cell>().FirstOrDefault(c => c.CellReference?.Value == "A1");
+		Cell? cell = sd.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1)?
+			.Elements<Cell>().FirstOrDefault(static c => c.CellReference?.Value == "A1");
 		cell.ShouldNotBeNull();
 		cell.DataType?.Value.ShouldBe(CellValues.SharedString);
 		// The CellValue should be a numeric index into the shared string table
@@ -6944,7 +6944,7 @@ public sealed class CommonTests : IDisposable
 
 		// Insert a plain-string cell so GetCellValue() returns the text directly
 		sd.InsertCellValue(1, 1, new CellValue("Hello"), CellValues.String);
-		Cell? cell = sd.Elements<Row>().FirstOrDefault(r => r.RowIndex?.Value == 1u)?
+		Cell? cell = sd.Elements<Row>().FirstOrDefault(static r => r.RowIndex?.Value == 1u)?
 			.Elements<Cell>().FirstOrDefault();
 		cell.ShouldNotBeNull();
 
@@ -7169,7 +7169,7 @@ public sealed class OpenXmlCommonBehaviorTests
 	[Fact]
 	public void CellReference_NullInput_FallsBackAndThrowsNullReference()
 	{
-		Should.Throw<NullReferenceException>(() => new CellReference(null!));
+		Should.Throw<NullReferenceException>(static () => new CellReference(null!));
 	}
 
 	[Theory]

@@ -47,7 +47,7 @@ public static class PrioritizedEndpointQueueExtensions
 
 	public static IEndpointRouteBuilder EndpointQueueMetrics(this IEndpointRouteBuilder endpoints)
 	{
-		endpoints.MapGet("/api/endpoint-queue-metrics", async ([FromServices] PrioritizedEndpointQueueService queueService) =>
+		endpoints.MapGet("/api/endpoint-queue-metrics", static async ([FromServices] PrioritizedEndpointQueueService queueService) =>
 		{
 			try
 			{
@@ -61,7 +61,7 @@ public static class PrioritizedEndpointQueueExtensions
 		})
 		.WithName("GetPrioritizedEndpointQueueMetrics");
 
-		endpoints.MapGet("/api/endpoint-queue-metrics/{endpointKey}", async ([FromServices] PrioritizedEndpointQueueService queueService, string endpointKey) =>
+		endpoints.MapGet("/api/endpoint-queue-metrics/{endpointKey}", static async ([FromServices] PrioritizedEndpointQueueService queueService, string endpointKey) =>
 		{
 			try
 			{

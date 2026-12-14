@@ -21,7 +21,7 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Act
 
-		int? result = await service.ExecuteAsync("key", _ => Task.FromResult(77), options, Current.CancellationToken);
+		int? result = await service.ExecuteAsync("key", static _ => Task.FromResult(77), options, Current.CancellationToken);
 
 		// Assert
 
@@ -39,7 +39,7 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Act
 
-		int? result = await service.ExecuteAsync("key", _ => Task.FromResult(88), options, Current.CancellationToken);
+		int? result = await service.ExecuteAsync("key", static _ => Task.FromResult(88), options, Current.CancellationToken);
 
 		// Assert
 
@@ -108,9 +108,9 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Act
 
-		int? result1 = await service.ExecuteAsync(key, _ => Task.FromResult(1), options, Current.CancellationToken);
-		int? result2 = await service.ExecuteAsync(key, _ => Task.FromResult(2), options, Current.CancellationToken);
-		int? result3 = await service.ExecuteAsync(key, _ => Task.FromResult(3), options, Current.CancellationToken);
+		int? result1 = await service.ExecuteAsync(key, static _ => Task.FromResult(1), options, Current.CancellationToken);
+		int? result2 = await service.ExecuteAsync(key, static _ => Task.FromResult(2), options, Current.CancellationToken);
+		int? result3 = await service.ExecuteAsync(key, static _ => Task.FromResult(3), options, Current.CancellationToken);
 
 		// Give async stats tracking a moment to complete
 
@@ -139,8 +139,8 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Act
 
-		int? result1 = await service.ExecuteAsync(key, _ => Task.FromResult(10), options, Current.CancellationToken);
-		int? result2 = await service.ExecuteAsync(key, _ => Task.FromResult(20), options, Current.CancellationToken);
+		int? result1 = await service.ExecuteAsync(key, static _ => Task.FromResult(10), options, Current.CancellationToken);
+		int? result2 = await service.ExecuteAsync(key, static _ => Task.FromResult(20), options, Current.CancellationToken);
 
 		// Give async stats tracking a moment to complete
 
@@ -167,9 +167,9 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Act
 
-		int? result1 = await service.ExecuteAsync("endpoint1", _ => Task.FromResult(100), options, Current.CancellationToken);
-		int? result2 = await service.ExecuteAsync("endpoint2", _ => Task.FromResult(200), options, Current.CancellationToken);
-		int? result3 = await service.ExecuteAsync("endpoint3", _ => Task.FromResult(300), options, Current.CancellationToken);
+		int? result1 = await service.ExecuteAsync("endpoint1", static _ => Task.FromResult(100), options, Current.CancellationToken);
+		int? result2 = await service.ExecuteAsync("endpoint2", static _ => Task.FromResult(200), options, Current.CancellationToken);
+		int? result3 = await service.ExecuteAsync("endpoint3", static _ => Task.FromResult(300), options, Current.CancellationToken);
 
 		// Assert
 
@@ -307,11 +307,11 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Act - Create queue with bounded options first
 
-		int? result1 = await service.ExecuteAsync("mixed-key", _ => Task.FromResult(1), boundedOptions, Current.CancellationToken);
+		int? result1 = await service.ExecuteAsync("mixed-key", static _ => Task.FromResult(1), boundedOptions, Current.CancellationToken);
 
 		// Try to use the same key with unbounded options (should reuse existing queue)
 
-		int? result2 = await service.ExecuteAsync("mixed-key", _ => Task.FromResult(2), unboundedOptions, Current.CancellationToken);
+		int? result2 = await service.ExecuteAsync("mixed-key", static _ => Task.FromResult(2), unboundedOptions, Current.CancellationToken);
 
 		// Give async stats tracking a moment to complete
 
@@ -337,7 +337,7 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Act
 
-		string? result = await service.ExecuteAsync("null-test", _ => Task.FromResult<string?>(null), options, Current.CancellationToken);
+		string? result = await service.ExecuteAsync("null-test", static _ => Task.FromResult<string?>(null), options, Current.CancellationToken);
 
 		// Assert
 
@@ -385,8 +385,8 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Act
 
-		int? result1 = await service1.ExecuteAsync("shared-key", _ => Task.FromResult(100), options, Current.CancellationToken);
-		int? result2 = await service2.ExecuteAsync("shared-key", _ => Task.FromResult(200), options, Current.CancellationToken);
+		int? result1 = await service1.ExecuteAsync("shared-key", static _ => Task.FromResult(100), options, Current.CancellationToken);
+		int? result2 = await service2.ExecuteAsync("shared-key", static _ => Task.FromResult(200), options, Current.CancellationToken);
 
 		// Give async stats tracking a moment to complete
 
@@ -416,9 +416,9 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Create multiple queues
 
-		_ = await service.ExecuteAsync("queue1", _ => Task.FromResult(1), options, Current.CancellationToken);
-		_ = await service.ExecuteAsync("queue2", _ => Task.FromResult(2), options, Current.CancellationToken);
-		_ = await service.ExecuteAsync("queue3", _ => Task.FromResult(3), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("queue1", static _ => Task.FromResult(1), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("queue2", static _ => Task.FromResult(2), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("queue3", static _ => Task.FromResult(3), options, Current.CancellationToken);
 
 		Dictionary<string, QueueStats> statsBeforeDispose = await service.GetAllQueueStatsAsync();
 		statsBeforeDispose.Count.ShouldBe(3);
@@ -440,7 +440,7 @@ public class EndpointQueueServiceTests : IDisposable
 
 		BoundedChannelOptions options = new(10);
 		EndpointQueueService service = new();
-		_ = await service.ExecuteAsync("test", _ => Task.FromResult(1), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("test", static _ => Task.FromResult(1), options, Current.CancellationToken);
 
 		// Act & Assert
 
@@ -462,14 +462,14 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Create multiple queues with different activity
 
-		_ = await service.ExecuteAsync("endpoint-a", _ => Task.FromResult(1), options, Current.CancellationToken);
-		_ = await service.ExecuteAsync("endpoint-a", _ => Task.FromResult(2), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("endpoint-a", static _ => Task.FromResult(1), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("endpoint-a", static _ => Task.FromResult(2), options, Current.CancellationToken);
 
-		_ = await service.ExecuteAsync("endpoint-b", _ => Task.FromResult(10), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("endpoint-b", static _ => Task.FromResult(10), options, Current.CancellationToken);
 
-		_ = await service.ExecuteAsync("endpoint-c", _ => Task.FromResult(100), options, Current.CancellationToken);
-		_ = await service.ExecuteAsync("endpoint-c", _ => Task.FromResult(200), options, Current.CancellationToken);
-		_ = await service.ExecuteAsync("endpoint-c", _ => Task.FromResult(300), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("endpoint-c", static _ => Task.FromResult(100), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("endpoint-c", static _ => Task.FromResult(200), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("endpoint-c", static _ => Task.FromResult(300), options, Current.CancellationToken);
 
 		// Give async stats tracking a moment to complete
 
@@ -530,7 +530,7 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Act
 
-		_ = await service.ExecuteAsync(key, _ => Task.FromResult(1), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync(key, static _ => Task.FromResult(1), options, Current.CancellationToken);
 
 		// Wait a bit to ensure processing completes
 
@@ -554,7 +554,7 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Create a queue by executing a task
 
-		_ = await service.ExecuteAsync("test-queue", _ => Task.FromResult(1), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("test-queue", static _ => Task.FromResult(1), options, Current.CancellationToken);
 
 		// Get the cleanup method using reflection
 
@@ -583,7 +583,7 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Create a queue
 
-		_ = await service.ExecuteAsync("old-queue", _ => Task.FromResult(1), options, Current.CancellationToken);
+		_ = await service.ExecuteAsync("old-queue", static _ => Task.FromResult(1), options, Current.CancellationToken);
 		await Task.Delay(100, Current.CancellationToken); // Ensure processing completes
 
 		// Get the private queues dictionary using reflection
@@ -685,7 +685,7 @@ public class EndpointQueueServiceTests : IDisposable
 		BoundedChannelOptions options = new(10);
 
 		// Create and execute a task
-		await service.ExecuteAsync("short-lived-queue", _ => Task.FromResult(1), options, Current.CancellationToken);
+		await service.ExecuteAsync("short-lived-queue", static _ => Task.FromResult(1), options, Current.CancellationToken);
 		await Task.Delay(150, Current.CancellationToken);
 
 		// Verify queue exists
@@ -721,9 +721,9 @@ public class EndpointQueueServiceTests : IDisposable
 		BoundedChannelOptions options = new(10);
 
 		// Create multiple queues
-		await service.ExecuteAsync("old-queue-1", _ => Task.FromResult(1), options, Current.CancellationToken);
-		await service.ExecuteAsync("old-queue-2", _ => Task.FromResult(2), options, Current.CancellationToken);
-		await service.ExecuteAsync("old-queue-3", _ => Task.FromResult(3), options, Current.CancellationToken);
+		await service.ExecuteAsync("old-queue-1", static _ => Task.FromResult(1), options, Current.CancellationToken);
+		await service.ExecuteAsync("old-queue-2", static _ => Task.FromResult(2), options, Current.CancellationToken);
+		await service.ExecuteAsync("old-queue-3", static _ => Task.FromResult(3), options, Current.CancellationToken);
 		await Task.Delay(200, Current.CancellationToken);
 
 		Dictionary<string, QueueStats> statsBefore = await service.GetAllQueueStatsAsync();
@@ -759,7 +759,7 @@ public class EndpointQueueServiceTests : IDisposable
 		BoundedChannelOptions options = new(10);
 
 		// Create a queue
-		await service.ExecuteAsync("queue-to-remove", _ => Task.FromResult(1), options, Current.CancellationToken);
+		await service.ExecuteAsync("queue-to-remove", static _ => Task.FromResult(1), options, Current.CancellationToken);
 		await Task.Delay(150, Current.CancellationToken);
 
 		// Wait for cutoff
@@ -791,9 +791,9 @@ public class EndpointQueueServiceTests : IDisposable
 		BoundedChannelOptions options = new(10);
 
 		// Create multiple queues
-		await service.ExecuteAsync("queue-A", _ => Task.FromResult(1), options, Current.CancellationToken);
-		await service.ExecuteAsync("queue-B", _ => Task.FromResult(2), options, Current.CancellationToken);
-		await service.ExecuteAsync("queue-C", _ => Task.FromResult(3), options, Current.CancellationToken);
+		await service.ExecuteAsync("queue-A", static _ => Task.FromResult(1), options, Current.CancellationToken);
+		await service.ExecuteAsync("queue-B", static _ => Task.FromResult(2), options, Current.CancellationToken);
+		await service.ExecuteAsync("queue-C", static _ => Task.FromResult(3), options, Current.CancellationToken);
 		await Task.Delay(150, Current.CancellationToken);
 
 		// Get the cleanup method via reflection
@@ -827,7 +827,7 @@ public class EndpointQueueServiceTests : IDisposable
 
 		// Service should work normally
 		BoundedChannelOptions options = new(10);
-		int? result = await service.ExecuteAsync("test", _ => Task.FromResult(42), options, Current.CancellationToken);
+		int? result = await service.ExecuteAsync("test", static _ => Task.FromResult(42), options, Current.CancellationToken);
 		result.ShouldBe(42);
 	}
 

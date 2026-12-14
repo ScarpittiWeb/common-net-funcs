@@ -301,7 +301,7 @@ public sealed class BaseDbContextActionsRelationalTests : IDisposable
 			TestDbContext context = scope.ServiceProvider.GetRequiredService<TestDbContext>();
 			await context.TestEntities.AddRangeAsync(entities, Current.CancellationToken);
 			await context.SaveChangesAsync(Current.CancellationToken);
-			keys = entities.ConvertAll(e => (object)e.Id);
+			keys = entities.ConvertAll(static e => (object)e.Id);
 		}
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
@@ -954,14 +954,14 @@ public class TestDbContextWithFilters(DbContextOptions<TestDbContextWithFilters>
 	{
 		// Configure global query filter for TestEntityWithFilter
 		modelBuilder.Entity<TestEntityWithFilter>()
-			.HasQueryFilter("IsActiveFilter", e => e.IsActive);
+			.HasQueryFilter("IsActiveFilter", static e => e.IsActive);
 
 		// Configure global query filter for TestEntityWithCompoundKeyAndFilter
 		modelBuilder.Entity<TestEntityWithCompoundKeyAndFilter>()
-			.HasKey(e => new { e.Id1, e.Id2 });
+			.HasKey(static e => new { e.Id1, e.Id2 });
 
 		modelBuilder.Entity<TestEntityWithCompoundKeyAndFilter>()
-			.HasQueryFilter("IsActiveFilter", e => e.IsActive);
+			.HasQueryFilter("IsActiveFilter", static e => e.IsActive);
 	}
 }
 
@@ -998,9 +998,9 @@ public class TestDbContextForGetSingleKey(DbContextOptions<TestDbContextForGetSi
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		modelBuilder.Entity<TestEntityCompoundKeyForGetSingleKey>()
-			.HasKey(e => new { e.Id1, e.Id2 });
+			.HasKey(static e => new { e.Id1, e.Id2 });
 		modelBuilder.Entity<TestEntityCompoundKeyForGetSingleKey>()
-			.HasQueryFilter("IsActiveFilter", e => e.IsActive);
+			.HasQueryFilter("IsActiveFilter", static e => e.IsActive);
 	}
 }
 
@@ -1019,9 +1019,9 @@ public class TestDbContextForGetWrongCount(DbContextOptions<TestDbContextForGetW
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		modelBuilder.Entity<TestEntityCompoundKeyForGetWrongCount>()
-			.HasKey(e => new { e.Id1, e.Id2 });
+			.HasKey(static e => new { e.Id1, e.Id2 });
 		modelBuilder.Entity<TestEntityCompoundKeyForGetWrongCount>()
-			.HasQueryFilter("IsActiveFilter", e => e.IsActive);
+			.HasQueryFilter("IsActiveFilter", static e => e.IsActive);
 	}
 }
 
@@ -1040,9 +1040,9 @@ public class TestDbContextForDeleteSingleKey(DbContextOptions<TestDbContextForDe
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		modelBuilder.Entity<TestEntityCompoundKeyForDeleteSingleKey>()
-			.HasKey(e => new { e.Id1, e.Id2 });
+			.HasKey(static e => new { e.Id1, e.Id2 });
 		modelBuilder.Entity<TestEntityCompoundKeyForDeleteSingleKey>()
-			.HasQueryFilter("IsActiveFilter", e => e.IsActive);
+			.HasQueryFilter("IsActiveFilter", static e => e.IsActive);
 	}
 }
 
@@ -1061,8 +1061,8 @@ public class TestDbContextForDeleteWrongCount(DbContextOptions<TestDbContextForD
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		modelBuilder.Entity<TestEntityCompoundKeyForDeleteWrongCount>()
-			.HasKey(e => new { e.Id1, e.Id2 });
+			.HasKey(static e => new { e.Id1, e.Id2 });
 		modelBuilder.Entity<TestEntityCompoundKeyForDeleteWrongCount>()
-			.HasQueryFilter("IsActiveFilter", e => e.IsActive);
+			.HasQueryFilter("IsActiveFilter", static e => e.IsActive);
 	}
 }

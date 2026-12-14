@@ -868,7 +868,7 @@ public sealed class SaxExportTests
 		// At least one Column element with CustomWidth set should be present
 		Columns? cols = wsp.Worksheet?.GetFirstChild<Columns>();
 		cols.ShouldNotBeNull();
-		cols.Elements<Column>().Any(c => c.CustomWidth?.Value == true).ShouldBeTrue();
+		cols.Elements<Column>().Any(static c => c.CustomWidth?.Value == true).ShouldBeTrue();
 	}
 
 	[RetryFact(3)]
@@ -1023,7 +1023,7 @@ public sealed class OpenXmlSaxExportBehaviorTests
 		await Export.ExportFromTableSaxAsync(document, worksheetPart, table, new ExportSettings(createTable: true, tableName: "Visible", skipColumnNames: ["Skip"]), TestContext.Current.CancellationToken);
 
 		Table tableDefinition = worksheetPart.TableDefinitionParts.Single().Table!;
-		tableDefinition.TableColumns!.Elements<TableColumn>().Select(x => x.Name!.Value).ShouldBe(["Keep"]);
+		tableDefinition.TableColumns!.Elements<TableColumn>().Select(static x => x.Name!.Value).ShouldBe(["Keep"]);
 	}
 
 	[Fact]

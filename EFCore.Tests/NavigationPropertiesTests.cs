@@ -106,8 +106,8 @@ public sealed class NavigationPropertiesTests : IDisposable
 		// Assert
 		testNavigationPaths.ShouldNotBeEmpty();
 		testNavigationPaths.ShouldBeEquivalentTo(originalNavigationPaths);
-		testNavigationPaths.All(path => path.Split('.').Length <= 2).ShouldBeTrue(); // Depth of 1 means only direct navigations
-		deeperNavigationPaths.Any(path => path.Split('.').Length > 2).ShouldBeTrue(); // Should have longer navigations than testNavigationPaths
+		testNavigationPaths.All(static path => path.Split('.').Length <= 2).ShouldBeTrue(); // Depth of 1 means only direct navigations
+		deeperNavigationPaths.Any(static path => path.Split('.').Length > 2).ShouldBeTrue(); // Should have longer navigations than testNavigationPaths
 		deeperNavigationPaths.ShouldNotBeSameAs(testNavigationPaths.Count); // Deeper paths should have more navigations
 		deeperNavigationPaths.ShouldNotBeSameAs(originalNavigationPaths.Count); // Deeper paths should have more navigations
 		deeperNavigationPaths.Count.ShouldBeGreaterThan(testNavigationPaths.Count); // Deeper paths should have more navigations
@@ -136,7 +136,7 @@ public sealed class NavigationPropertiesTests : IDisposable
 
 		// Assert
 		topLevelNavigations.ShouldNotBeEmpty();
-		topLevelNavigations.All(nav => !nav.Contains('.')).ShouldBeTrue();
+		topLevelNavigations.All(static nav => !nav.Contains('.')).ShouldBeTrue();
 	}
 
 	[Theory]
@@ -202,24 +202,24 @@ public sealed class NavigationPropertiesTests : IDisposable
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
 			modelBuilder.Entity<TestEntity>()
-				.HasOne(x => x.RelatedEntity)
+				.HasOne(static x => x.RelatedEntity)
 				.WithMany();
 
 			modelBuilder.Entity<TestRelatedEntity>()
-				.HasOne(x => x.Parent)
+				.HasOne(static x => x.Parent)
 				.WithMany();
 
 			modelBuilder.Entity<DeepTestEntity>()
-				.HasOne(x => x.DeepTestRelatedEntity)
-				.WithMany(x => x.TestEntities);
+				.HasOne(static x => x.DeepTestRelatedEntity)
+				.WithMany(static x => x.TestEntities);
 
 			modelBuilder.Entity<DeepTestRelatedEntity>()
-				.HasOne(x => x.GetDeepTestRelatedEntity2)
-				.WithMany(x => x.DeepTestRelatedEntities);
+				.HasOne(static x => x.GetDeepTestRelatedEntity2)
+				.WithMany(static x => x.DeepTestRelatedEntities);
 
 			modelBuilder.Entity<DeepTestRelatedEntity2>()
-				.HasOne(x => x.DeepTestRelatedEntity3)
-				.WithMany(x => x.DeepTestRelatedEntity2s);
+				.HasOne(static x => x.DeepTestRelatedEntity3)
+				.WithMany(static x => x.DeepTestRelatedEntity2s);
 		}
 	}
 
@@ -354,7 +354,7 @@ public sealed class NavigationPropertiesTests : IDisposable
 
 		// Assert
 		topLevelNavigations.ShouldNotBeEmpty();
-		topLevelNavigations.All(nav => !nav.Contains('.')).ShouldBeTrue();
+		topLevelNavigations.All(static nav => !nav.Contains('.')).ShouldBeTrue();
 
 		// Check cache is populated
 		IReadOnlyDictionary<Type, List<string>> cache = useLimitedCache
@@ -796,7 +796,7 @@ public sealed class NavigationPropertiesBehaviorTests
 	private static (IServiceProvider Provider, CoverageContext Context) CreateProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContextPool<CoverageContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+		services.AddDbContextPool<CoverageContext>(static options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		ServiceProvider provider = services.BuildServiceProvider();
 		return (provider, provider.GetRequiredService<CoverageContext>());
 	}
@@ -807,7 +807,7 @@ public sealed class NavigationPropertiesBehaviorTests
 	private static IServiceProvider CreateThrowingTrackingProvider()
 	{
 		ServiceCollection services = new();
-		services.AddDbContext<ThrowOnTrackingContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
+		services.AddDbContext<ThrowOnTrackingContext>(static options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 		return services.BuildServiceProvider();
 	}
 

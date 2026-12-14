@@ -707,7 +707,7 @@ public sealed class CollectionsTests
 
 		// Act
 
-		items.SetValue(item => item.Name = item.Name?.ToUpper(), cancellationToken: Current.CancellationToken);
+		items.SetValue(static item => item.Name = item.Name?.ToUpper(), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -727,7 +727,7 @@ public sealed class CollectionsTests
 
 		// Act
 
-		IEnumerable<TestClass> result = items.SetValueEnumerate(item => item.Name = item.Name?.ToUpper(), cancellationToken: Current.CancellationToken);
+		IEnumerable<TestClass> result = items.SetValueEnumerate(static item => item.Name = item.Name?.ToUpper(), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -747,7 +747,7 @@ public sealed class CollectionsTests
 
 		// Act
 
-		items.SetValue(s => s?.ToUpper(), cancellationToken: Current.CancellationToken);
+		items.SetValue(static s => s?.ToUpper(), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -765,7 +765,7 @@ public sealed class CollectionsTests
 
 		// Act
 
-		List<string?> result = items.SetValueEnumerate(s => s?.ToUpper(), cancellationToken: Current.CancellationToken).ToList();
+		List<string?> result = items.SetValueEnumerate(static s => s?.ToUpper(), cancellationToken: Current.CancellationToken).ToList();
 
 		// Assert
 
@@ -783,13 +783,13 @@ public sealed class CollectionsTests
 
 		// Act
 
-		items.SetValueParallel(item => item.Name = item.Name?.ToUpper(), cancellationToken: Current.CancellationToken);
+		items.SetValueParallel(static item => item.Name = item.Name?.ToUpper(), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
 		items.Count.ShouldBe(2);
-		items.ShouldContain(item => item.Name == "TEST1");
-		items.ShouldContain(item => item.Name == "TEST2");
+		items.ShouldContain(static item => item.Name == "TEST1");
+		items.ShouldContain(static item => item.Name == "TEST2");
 	}
 
 	[Fact]
@@ -801,12 +801,12 @@ public sealed class CollectionsTests
 
 		// Act
 
-		items.SetValueParallel(item => item.Name = item.Name?.ToUpper(), 2, cancellationToken: Current.CancellationToken);
+		items.SetValueParallel(static item => item.Name = item.Name?.ToUpper(), 2, cancellationToken: Current.CancellationToken);
 		// Assert
 
 		items.Count.ShouldBe(2);
-		items.ShouldContain(item => item.Name == "TEST1");
-		items.ShouldContain(item => item.Name == "TEST2");
+		items.ShouldContain(static item => item.Name == "TEST1");
+		items.ShouldContain(static item => item.Name == "TEST2");
 	}
 
 	[Fact]
@@ -866,7 +866,7 @@ public sealed class CollectionsTests
 
 		// Act - calls IList path directly
 
-		items.SetValue(s => s?.ToUpper(), cancellationToken: Current.CancellationToken);
+		items.SetValue(static s => s?.ToUpper(), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -982,7 +982,7 @@ public sealed class CollectionsTests
 
 		// Act
 
-		array.SetValue((arr, indices) => arr.SetValue(((int)arr.GetValue(indices)!) * 2, indices), cancellationToken: Current.CancellationToken);
+		array.SetValue(static (arr, indices) => arr.SetValue(((int)arr.GetValue(indices)!) * 2, indices), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -1082,8 +1082,8 @@ public sealed class CollectionsTests
 
 		result.ShouldNotBeNull();
 		result.Count().ShouldBe(2);
-		result.ShouldContain(item => item.Name == "test1");
-		result.ShouldContain(item => item.Name == "test2");
+		result.ShouldContain(static item => item.Name == "test1");
+		result.ShouldContain(static item => item.Name == "test2");
 	}
 
 	[Fact]
@@ -1493,8 +1493,8 @@ public sealed class CollectionsTests
 		// Assert
 
 		result.Count.ShouldBe(2);
-		result.ShouldContain(item => (item.Id == 1) && (item.Name == "test1") && item.IsActive);
-		result.ShouldContain(item => (item.Id == 2) && (item.Name == "test2") && !item.IsActive);
+		result.ShouldContain(static item => (item.Id == 1) && (item.Name == "test1") && item.IsActive);
+		result.ShouldContain(static item => (item.Id == 2) && (item.Name == "test2") && !item.IsActive);
 	}
 
 	[Fact]
@@ -1516,8 +1516,8 @@ public sealed class CollectionsTests
 		// Assert
 
 		result.Count.ShouldBe(2);
-		result.ShouldContain(item => (item.Id == 1) && (item.Name == "test1"));
-		result.ShouldContain(item => (item.Id == 2) && (item.Name == "test2"));
+		result.ShouldContain(static item => (item.Id == 1) && (item.Name == "test1"));
+		result.ShouldContain(static item => (item.Id == 2) && (item.Name == "test2"));
 	}
 
 	[Fact]
@@ -1539,8 +1539,8 @@ public sealed class CollectionsTests
 		// Assert
 
 		result.Count.ShouldBe(2);
-		result.ShouldContain(item => (item.Id == 1) && (item.Name == "test1"));
-		result.ShouldContain(item => (item.Id == 2) && (item.Name == "test2"));
+		result.ShouldContain(static item => (item.Id == 1) && (item.Name == "test1"));
+		result.ShouldContain(static item => (item.Id == 2) && (item.Name == "test2"));
 	}
 
 	#endregion
@@ -1608,9 +1608,9 @@ public sealed class CollectionsTests
 		result.Rows.Count.ShouldBe(3);
 		// Check that all rows were added (order may vary due to parallel processing)
 
-		result.Rows.Cast<DataRow>().Count(r => (int)r["Id"] == 1).ShouldBe(1);
-		result.Rows.Cast<DataRow>().Count(r => (int)r["Id"] == 2).ShouldBe(1);
-		result.Rows.Cast<DataRow>().Count(r => (int)r["Id"] == 3).ShouldBe(1);
+		result.Rows.Cast<DataRow>().Count(static r => (int)r["Id"] == 1).ShouldBe(1);
+		result.Rows.Cast<DataRow>().Count(static r => (int)r["Id"] == 2).ShouldBe(1);
+		result.Rows.Cast<DataRow>().Count(static r => (int)r["Id"] == 3).ShouldBe(1);
 	}
 
 	[Fact]
@@ -1618,7 +1618,7 @@ public sealed class CollectionsTests
 	{
 		// Arrange
 
-		List<TestClass> collection = Enumerable.Range(1, 10).Select(i => new TestClass { Id = i, Name = $"test{i}" }).ToList();
+		List<TestClass> collection = Enumerable.Range(1, 10).Select(static i => new TestClass { Id = i, Name = $"test{i}" }).ToList();
 
 		// Act
 
@@ -1706,11 +1706,11 @@ public sealed class CollectionsTests
 
 		result.Count.ShouldBe(2);
 
-		TestClass? group1 = result.FirstOrDefault(x => x.Id == 1);
+		TestClass? group1 = result.FirstOrDefault(static x => x.Id == 1);
 		group1.ShouldNotBeNull();
 		group1.Name.ShouldBe("test1;test2");
 
-		TestClass? group2 = result.FirstOrDefault(x => x.Id == 2);
+		TestClass? group2 = result.FirstOrDefault(static x => x.Id == 2);
 		group2.ShouldNotBeNull();
 		group2.Name.ShouldBe("test3");
 	}
@@ -1973,13 +1973,13 @@ public sealed class CollectionsTests
 
 		result.Count.ShouldBe(2);
 
-		TestClass? group1 = result.FirstOrDefault(x => x.Id == 1);
+		TestClass? group1 = result.FirstOrDefault(static x => x.Id == 1);
 		group1.ShouldNotBeNull();
 		group1.Name.ShouldNotBeNull();
 		group1.Name.ShouldContain("test1");
 		group1.Name.ShouldContain("test2");
 
-		TestClass? group2 = result.FirstOrDefault(x => x.Id == 2);
+		TestClass? group2 = result.FirstOrDefault(static x => x.Id == 2);
 		group2.ShouldNotBeNull();
 		group2.Name.ShouldBe("test3");
 	}
@@ -2591,8 +2591,8 @@ public sealed class CollectionsTests
 	{
 		// Arrange
 
-		Expression<Func<TestClass, bool>> expr1 = x => x.Id > 0;
-		Expression<Func<TestClass, bool>> expr2 = x => x.Name != null;
+		Expression<Func<TestClass, bool>> expr1 = static x => x.Id > 0;
+		Expression<Func<TestClass, bool>> expr2 = static x => x.Name != null;
 
 		List<Expression<Func<TestClass, bool>>> expressions = new() { expr1, expr2 };
 
@@ -2626,7 +2626,7 @@ public sealed class CollectionsTests
 	{
 		// Arrange
 
-		Expression<Func<TestClass, bool>> expr = x => x.Id > 0;
+		Expression<Func<TestClass, bool>> expr = static x => x.Id > 0;
 		List<Expression<Func<TestClass, bool>>> expressions = new() { expr };
 
 		// Act
@@ -2726,7 +2726,7 @@ public sealed class CollectionsTests
 		_ = Expression.Parameter(typeof(TestClass), "old");
 		ParameterExpression newParam = Expression.Parameter(typeof(TestClass), "new");
 
-		Expression<Func<TestClass, bool>> expr = x => x.Id > 0;
+		Expression<Func<TestClass, bool>> expr = static x => x.Id > 0;
 
 		// Create a visitor with replacement parameters
 
@@ -2790,8 +2790,8 @@ public sealed class CollectionsTests
 	[Fact]
 	public void FixedFIFODictionary_Constructor_ThrowsOnInvalidCapacity()
 	{
-		Should.Throw<ArgumentOutOfRangeException>(() => new FixedFifoDictionary<int, string>(0));
-		Should.Throw<ArgumentOutOfRangeException>(() => new FixedFifoDictionary<int, string>(-1));
+		Should.Throw<ArgumentOutOfRangeException>(static () => new FixedFifoDictionary<int, string>(0));
+		Should.Throw<ArgumentOutOfRangeException>(static () => new FixedFifoDictionary<int, string>(-1));
 	}
 
 	[Fact]
@@ -2948,10 +2948,10 @@ public sealed class CollectionsTests
 	public void FixedFIFODictionary_GetOrAdd_Works()
 	{
 		FixedFifoDictionary<int, string> dict = new(2);
-		dict.GetOrAdd(1, _ => "a").ShouldBe("a");
-		dict.GetOrAdd(1, _ => "b").ShouldBe("a");
-		dict.GetOrAdd(2, _ => "b").ShouldBe("b");
-		dict.GetOrAdd(3, _ => "c").ShouldBe("c");
+		dict.GetOrAdd(1, static _ => "a").ShouldBe("a");
+		dict.GetOrAdd(1, static _ => "b").ShouldBe("a");
+		dict.GetOrAdd(2, static _ => "b").ShouldBe("b");
+		dict.GetOrAdd(3, static _ => "c").ShouldBe("c");
 		dict.ContainsKey(1).ShouldBeFalse();
 	}
 
@@ -2999,8 +2999,8 @@ public sealed class CollectionsTests
 	[Fact]
 	public void FixedLRUDictionary_Constructor_ThrowsOnInvalidCapacity()
 	{
-		Should.Throw<ArgumentOutOfRangeException>(() => new FixedLruDictionary<int, string>(0));
-		Should.Throw<ArgumentOutOfRangeException>(() => new FixedLruDictionary<int, string>(-1));
+		Should.Throw<ArgumentOutOfRangeException>(static () => new FixedLruDictionary<int, string>(0));
+		Should.Throw<ArgumentOutOfRangeException>(static () => new FixedLruDictionary<int, string>(-1));
 	}
 
 	[Fact]
@@ -3148,10 +3148,10 @@ public sealed class CollectionsTests
 	public void FixedLRUDictionary_GetOrAdd_Works()
 	{
 		FixedLruDictionary<int, string> dict = new(2);
-		dict.GetOrAdd(1, _ => "a").ShouldBe("a");
-		dict.GetOrAdd(1, _ => "b").ShouldBe("a");
-		dict.GetOrAdd(2, _ => "b").ShouldBe("b");
-		dict.GetOrAdd(3, _ => "c").ShouldBe("c");
+		dict.GetOrAdd(1, static _ => "a").ShouldBe("a");
+		dict.GetOrAdd(1, static _ => "b").ShouldBe("a");
+		dict.GetOrAdd(2, static _ => "b").ShouldBe("b");
+		dict.GetOrAdd(3, static _ => "c").ShouldBe("c");
 		dict.ContainsKey(1).ShouldBeFalse();
 	}
 
@@ -3275,7 +3275,7 @@ public sealed class CollectionsTests
 	public void FixedFIFODictionary_GetOrAdd_AddsNewItemWhenMissing()
 	{
 		FixedFifoDictionary<int, string> dict = new(2);
-		string result = dict.GetOrAdd(1, k => $"value{k}");
+		string result = dict.GetOrAdd(1, static k => $"value{k}");
 		result.ShouldBe("value1");
 		dict[1].ShouldBe("value1");
 	}
@@ -3285,7 +3285,7 @@ public sealed class CollectionsTests
 	{
 		FixedFifoDictionary<int, string> dict = new(2);
 		dict.Add(1, "existing");
-		string result = dict.GetOrAdd(1, _ => "new");
+		string result = dict.GetOrAdd(1, static _ => "new");
 		result.ShouldBe("existing");
 		dict[1].ShouldBe("existing");
 	}
@@ -3296,7 +3296,7 @@ public sealed class CollectionsTests
 		FixedFifoDictionary<int, string> dict = new(2);
 		dict.Add(1, "a");
 		dict.Add(2, "b");
-		string result = dict.GetOrAdd(3, _ => "c");
+		string result = dict.GetOrAdd(3, static _ => "c");
 		result.ShouldBe("c");
 		dict.ContainsKey(1).ShouldBeFalse();
 		dict.ContainsKey(2).ShouldBeTrue();
@@ -3390,7 +3390,7 @@ public sealed class CollectionsTests
 		dict[2] = "b";
 		dict[1] = "a"; // 1 is now at front
 
-		string result = dict.GetOrAdd(1, _ => "new");
+		string result = dict.GetOrAdd(1, static _ => "new");
 		result.ShouldBe("a");
 	}
 
@@ -3402,7 +3402,7 @@ public sealed class CollectionsTests
 		dict[2] = "b";
 		dict[3] = "c"; // 3 is at front, 1 is at back
 
-		string result = dict.GetOrAdd(1, _ => "new");
+		string result = dict.GetOrAdd(1, static _ => "new");
 		result.ShouldBe("a");
 		// Add another item, should evict 2 (not 1 since it was moved to front)
 
@@ -3415,7 +3415,7 @@ public sealed class CollectionsTests
 	public void FixedLRUDictionary_GetOrAdd_AddsNewItemWhenMissing()
 	{
 		FixedLruDictionary<int, string> dict = new(2);
-		string result = dict.GetOrAdd(1, k => $"value{k}");
+		string result = dict.GetOrAdd(1, static k => $"value{k}");
 		result.ShouldBe("value1");
 		dict[1].ShouldBe("value1");
 	}
@@ -3426,7 +3426,7 @@ public sealed class CollectionsTests
 		FixedLruDictionary<int, string> dict = new(2);
 		dict.Add(1, "a");
 		dict.Add(2, "b");
-		string result = dict.GetOrAdd(3, _ => "c");
+		string result = dict.GetOrAdd(3, static _ => "c");
 		result.ShouldBe("c");
 		dict.ContainsKey(1).ShouldBeFalse();
 		dict.ContainsKey(2).ShouldBeTrue();
@@ -3808,7 +3808,7 @@ public sealed class CollectionsTests
 	{
 		// Arrange
 
-		IEnumerable<double> enumerable = Enumerable.Range(1, 5).Select(x => (double)x);
+		IEnumerable<double> enumerable = Enumerable.Range(1, 5).Select(static x => (double)x);
 
 		// Act
 
@@ -3999,7 +3999,7 @@ public sealed class CollectionsTests
 	{
 		// Arrange
 
-		IEnumerable<double> enumerable = Enumerable.Range(1, 5).Select(x => (double)x);
+		IEnumerable<double> enumerable = Enumerable.Range(1, 5).Select(static x => (double)x);
 
 		// Act
 
@@ -4531,7 +4531,7 @@ public sealed class CollectionsBehaviorTests
 		};
 
 		List<string> combinations = sources.GetCombinations(3)
-			.Select(combination => string.Join("|", combination))
+			.Select(static combination => string.Join("|", combination))
 			.ToList();
 
 		combinations.ShouldBe(["A|1", "A|2", "B|1"]);
@@ -4674,12 +4674,12 @@ public sealed class CollectionsSystemBehaviorTests
 		dictionary.Add(1, "one");
 		dictionary.Add(2, "two");
 
-		dictionary.GetOrAdd(1, _ => "new").ShouldBe("one");
-		dictionary.GetOrAdd(3, _ => "three").ShouldBe("three");
+		dictionary.GetOrAdd(1, static _ => "new").ShouldBe("one");
+		dictionary.GetOrAdd(3, static _ => "three").ShouldBe("three");
 
 		dictionary.ContainsKey(2).ShouldBeFalse();
 		dictionary.Keys.ShouldBe(new[] { 1, 3 }, ignoreOrder: true);
-		dictionary.GetOrAdd(3, _ => "replacement").ShouldBe("three");
+		dictionary.GetOrAdd(3, static _ => "replacement").ShouldBe("three");
 	}
 
 }

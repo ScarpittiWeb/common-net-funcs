@@ -133,7 +133,7 @@ public sealed class FilesTests
 	{
 		// Arrange
 		string fileName = fixture.Create<string>();
-		await using MemoryStream fileStream = new(Enumerable.Range(0, 100).Select(i => (byte)i).ToArray());
+		await using MemoryStream fileStream = new(Enumerable.Range(0, 100).Select(static i => (byte)i).ToArray());
 		await using MemoryStream memoryStream = new();
 
 		// Act
@@ -179,7 +179,7 @@ public sealed class FilesTests
 		string tempOutput = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.cmp");
 		try
 		{
-			byte[] data = Enumerable.Range(0, 1000).Select(i => (byte)i).ToArray();
+			byte[] data = Enumerable.Range(0, 1000).Select(static i => (byte)i).ToArray();
 			await File.WriteAllBytesAsync(tempInput, data, Current.CancellationToken);
 
 			// Act
@@ -265,7 +265,7 @@ public sealed class FilesTests
 		string tempOutput = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.out");
 		try
 		{
-			byte[] data = Enumerable.Range(0, 1000).Select(i => (byte)i).ToArray();
+			byte[] data = Enumerable.Range(0, 1000).Select(static i => (byte)i).ToArray();
 			await File.WriteAllBytesAsync(tempInput, data, Current.CancellationToken);
 
 			await CompressFile(tempInput, tempCompressed, compressionType, Current.CancellationToken);
@@ -578,7 +578,7 @@ public sealed class FileCompressionBehaviorTests
 	[InlineData(true)]
 	public async Task ZipFiles_AsynchronousSourceRead_Completes(bool provideDestination)
 	{
-		byte[] content = Enumerable.Range(0, 256).Select(value => (byte)value).ToArray();
+		byte[] content = Enumerable.Range(0, 256).Select(static value => (byte)value).ToArray();
 		await using GatedReadStream source = new(content);
 		await using MemoryStream destination = new();
 		(Stream?, string)[] files = [(source, "content.bin")];

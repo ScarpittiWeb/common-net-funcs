@@ -729,9 +729,9 @@ public static class Email
 				EmailAddresses = new
 				{
 					FromAddress = sendEmailConfig.EmailAddresses.FromAddress?.Email,
-					ToAddresses = sendEmailConfig.EmailAddresses.ToAddresses?.Select(x => x.Email),
-					CcAddresses = sendEmailConfig.EmailAddresses.CcAddresses?.Select(x => x.Email),
-					BccAddresses = sendEmailConfig.EmailAddresses.BccAddresses?.Select(x => x.Email)
+					ToAddresses = sendEmailConfig.EmailAddresses.ToAddresses?.Select(static x => x.Email),
+					CcAddresses = sendEmailConfig.EmailAddresses.CcAddresses?.Select(static x => x.Email),
+					BccAddresses = sendEmailConfig.EmailAddresses.BccAddresses?.Select(static x => x.Email)
 				},
 				EmailContent = new
 				{
@@ -811,7 +811,7 @@ public static class Email
 #else
 					const CompressionLevel zipCompressionLevel = CompressionLevel.Optimal;
 #endif
-					await attachments.Where(x => !x.AttachmentName.IsNullOrWhiteSpace()).Select(x => (x.GetStream(), x.AttachmentName!)).AddFilesToZip(archive, zipCompressionLevel, cancellationToken).ConfigureAwait(false);
+					await attachments.Where(static x => !x.AttachmentName.IsNullOrWhiteSpace()).Select(static x => (x.GetStream(), x.AttachmentName!)).AddFilesToZip(archive, zipCompressionLevel, cancellationToken).ConfigureAwait(false);
 
 #if !NETSTANDARD2_1
 					await archive.DisposeAsync().ConfigureAwait(false);

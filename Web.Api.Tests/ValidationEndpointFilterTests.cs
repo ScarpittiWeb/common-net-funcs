@@ -88,7 +88,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsNull_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext((object?)null);
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -96,7 +96,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsPrimitive_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(42); // int → IsPrimitive = true
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -104,7 +104,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsEnum_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(TestOption.A); // enum → IsEnum = true
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -112,7 +112,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsString_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext("hello");
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -120,7 +120,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsDecimal_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(1.5m);
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -128,7 +128,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsGuid_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(Guid.NewGuid());
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -136,7 +136,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsDateTime_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(DateTime.Now);
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -144,7 +144,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsDateTimeOffset_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(DateTimeOffset.Now);
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -152,7 +152,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsDateOnly_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(DateOnly.FromDateTime(DateTime.Now));
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -160,7 +160,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsTimeOnly_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(TimeOnly.FromDateTime(DateTime.Now));
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -168,7 +168,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsCancellationToken_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(new CancellationToken()); // exact type is in SkippedTypes
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -176,7 +176,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsClaimsPrincipal_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(new ClaimsPrincipal()); // exact type is in SkippedTypes
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -184,7 +184,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsHttpContextSubclass_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(new DefaultHttpContext()); // not in SkippedTypes, but IsAssignableTo(HttpContext)
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -192,7 +192,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsClaimsPrincipalSubclass_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(new TestClaimsPrincipal { Label = "test" }); // not in SkippedTypes, but IsAssignableTo(ClaimsPrincipal)
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -211,7 +211,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentIsValidModel_CallsNext()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(new ValidModel());
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		result.ShouldBe("next");
 	}
 
@@ -219,7 +219,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentFailsPropertyValidation_ReturnsValidationProblem()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(new InvalidModel()); // [Required] Name is null
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		ValidationProblem vp = result.ShouldBeOfType<ValidationProblem>();
 		vp.ProblemDetails.Errors.ShouldContainKey("Name");
 	}
@@ -228,7 +228,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenArgumentFailsObjectLevelValidation_ReturnsValidationProblemWithEmptyKey()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(new ObjectLevelInvalidModel()); // IValidatableObject with no MemberNames → ?? string.Empty
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		ValidationProblem vp = result.ShouldBeOfType<ValidationProblem>();
 		vp.ProblemDetails.Errors.ShouldContainKey(string.Empty);
 	}
@@ -237,7 +237,7 @@ public sealed class ValidationEndpointFilterTests
 	public async Task InvokeAsync_WhenValidationResultHasNullErrorMessage_ReturnsValidationProblemWithEmptyMessage()
 	{
 		EndpointFilterInvocationContext ctx = CreateContext(new NullErrorMessageInvalidModel()); // null error message → ErrorMessage ?? string.Empty
-		object? result = await sut.InvokeAsync(ctx, _ => ValueTask.FromResult<object?>("next"));
+		object? result = await sut.InvokeAsync(ctx, static _ => ValueTask.FromResult<object?>("next"));
 		ValidationProblem vp = result.ShouldBeOfType<ValidationProblem>();
 		vp.ProblemDetails.Errors["SomeField"].ShouldContain(string.Empty);
 	}
@@ -267,7 +267,7 @@ public sealed class ValidationEndpointFilterTests
 	public void WithValidation_RouteHandlerBuilder_ReturnsBuilder()
 	{
 		using WebApplication app = WebApplication.Create([]);
-		RouteHandlerBuilder handler = app.MapGet("/test", () => "test");
+		RouteHandlerBuilder handler = app.MapGet("/test", static () => "test");
 		RouteHandlerBuilder result = handler.WithValidation();
 		result.ShouldBeSameAs(handler);
 	}

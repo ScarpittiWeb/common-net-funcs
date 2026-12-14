@@ -9,7 +9,7 @@ public sealed class ThrowHelperTests
 	[Fact]
 	public void ThrowIfNull_WithNonNullArgument_DoesNotThrow()
 	{
-		Should.NotThrow(() => ThrowHelper.ThrowIfNull("value", "paramName"));
+		Should.NotThrow(static () => ThrowHelper.ThrowIfNull("value", "paramName"));
 	}
 
 	[Fact]
@@ -42,13 +42,13 @@ public sealed class ThrowHelperTests
 	[Fact]
 	public void ThrowIfDisposed_WhenNotDisposed_DoesNotThrow()
 	{
-		Should.NotThrow(() => ThrowHelper.ThrowIfDisposed(false, new object()));
+		Should.NotThrow(static () => ThrowHelper.ThrowIfDisposed(false, new object()));
 	}
 
 	[Fact]
 	public void ThrowIfDisposed_WhenDisposed_ThrowsObjectDisposedException()
 	{
-		Should.Throw<ObjectDisposedException>(() => ThrowHelper.ThrowIfDisposed(true, new object()));
+		Should.Throw<ObjectDisposedException>(static () => ThrowHelper.ThrowIfDisposed(true, new object()));
 	}
 }
 

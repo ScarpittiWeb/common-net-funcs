@@ -779,7 +779,7 @@ public sealed class StringsTests
 	public void GetHash_NullInput_ThrowsArgumentNullException()
 	{
 		// Act & Assert
-		ArgumentNullException exception = Should.Throw<ArgumentNullException>(() => ((string)null!).GetHash(EHashAlgorithm.SHA256));
+		ArgumentNullException exception = Should.Throw<ArgumentNullException>(static () => ((string)null!).GetHash(EHashAlgorithm.SHA256));
 		exception.ParamName.ShouldBe("s");
 	}
 
@@ -941,8 +941,8 @@ public sealed class StringsTests
 		const string input = "test";
 
 		// Act & Assert
-		Should.Throw<ArgumentException>(() => input.HasNoMoreThanNumberOfChars('t', -1));
-		Should.Throw<InvalidDataException>(() => input.HasNoMoreThanNumberOfChars("tt", 1));
+		Should.Throw<ArgumentException>(static () => input.HasNoMoreThanNumberOfChars('t', -1));
+		Should.Throw<InvalidDataException>(static () => input.HasNoMoreThanNumberOfChars("tt", 1));
 	}
 
 	[Theory]
@@ -984,9 +984,9 @@ public sealed class StringsTests
 		const string input = "test";
 
 		// Act & Assert
-		Should.Throw<ArgumentException>(() => input.HasNoLessThanNumberOfChars('t', -1));
-		Should.Throw<ArgumentException>(() => input.HasNoLessThanNumberOfChars("t", -1));
-		Should.Throw<InvalidDataException>(() => input.HasNoLessThanNumberOfChars("tt", 1));
+		Should.Throw<ArgumentException>(static () => input.HasNoLessThanNumberOfChars('t', -1));
+		Should.Throw<ArgumentException>(static () => input.HasNoLessThanNumberOfChars("t", -1));
+		Should.Throw<InvalidDataException>(static () => input.HasNoLessThanNumberOfChars("tt", 1));
 	}
 
 	[Theory]
@@ -2089,7 +2089,7 @@ public sealed class StringsTests
 	public void CountChars_StringTooLong_Throws()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentException>(() => "input".CountChars("XYZ"));
+		Should.Throw<ArgumentException>(static () => "input".CountChars("XYZ"));
 	}
 
 	[Theory]
@@ -3894,7 +3894,7 @@ public sealed class StringsTests
 	public void JoinStringsAsWrittenList_NonListEnumerable_JoinsCorrectly()
 	{
 		// Arrange
-		IEnumerable<string> strings = Enumerable.Range(1, 3).Select(x => $"Item{x}");
+		IEnumerable<string> strings = Enumerable.Range(1, 3).Select(static x => $"Item{x}");
 
 		// Act
 		string? result = strings.JoinStringsAsWrittenList();
@@ -4187,16 +4187,16 @@ public sealed class StringsBehaviorTests
 		overflowValue.ShouldBe(0);
 
 		"1 2/0".TryFractionToDecimal(out decimal _).ShouldBeFalse();
-		Should.Throw<FormatException>(() => "1 2/x".FractionToDecimal());
+		Should.Throw<FormatException>(static () => "1 2/x".FractionToDecimal());
 	}
 
 	[Fact]
 	public void FractionToDecimal_NullAndMalformedInputs_PreserveExceptions()
 	{
 		((string?)null).FractionToDecimal().ShouldBeNull();
-		Should.Throw<FormatException>(() => "1/2/3/4".FractionToDecimal());
-		Should.Throw<FormatException>(() => "1 two".FractionToDecimal());
-		Should.Throw<FormatException>(() => "1 2/x".FractionToDecimal());
+		Should.Throw<FormatException>(static () => "1/2/3/4".FractionToDecimal());
+		Should.Throw<FormatException>(static () => "1 two".FractionToDecimal());
+		Should.Throw<FormatException>(static () => "1 2/x".FractionToDecimal());
 	}
 
 	[Theory]
@@ -4248,18 +4248,18 @@ public sealed class StringsBehaviorTests
 	[Fact]
 	public void CharacterThresholdChecks_CoverInvalidAndZeroThresholds()
 	{
-		Should.Throw<ArgumentException>(() => ReadOnlySpan<char>.Empty.HasNoMoreThanNumberOfChars('x', -1));
+		Should.Throw<ArgumentException>(static () => ReadOnlySpan<char>.Empty.HasNoMoreThanNumberOfChars('x', -1));
 		ReadOnlySpan<char>.Empty.HasNoMoreThanNumberOfChars('x', 0).ShouldBeTrue();
 		ReadOnlySpan<char>.Empty.HasNoLessThanNumberOfChars('x', 0).ShouldBeTrue();
 		"abc".AsSpan().HasNoLessThanNumberOfChars('a', 0).ShouldBeTrue();
 		"abc".AsSpan().HasNoLessThanNumberOfChars('z', 1).ShouldBeFalse();
-		Should.Throw<ArgumentException>(() => "abc".HasNoMoreThanNumberOfChars('x', -1));
-		Should.Throw<ArgumentException>(() => "abc".HasNoLessThanNumberOfChars('x', -1));
-		Should.Throw<InvalidDataException>(() => "abc".HasNoMoreThanNumberOfChars("xy", 1));
-		Should.Throw<InvalidDataException>(() => "abc".HasNoLessThanNumberOfChars("xy", 1));
-		Should.Throw<ArgumentException>(() => "abc".HasNoMoreThanNumberOfChars("x", -1));
-		Should.Throw<ArgumentException>(() => "abc".HasNoLessThanNumberOfChars("x", -1));
-		Should.Throw<ArgumentException>(() => "abc".AsSpan().HasNoLessThanNumberOfChars('x', -1));
+		Should.Throw<ArgumentException>(static () => "abc".HasNoMoreThanNumberOfChars('x', -1));
+		Should.Throw<ArgumentException>(static () => "abc".HasNoLessThanNumberOfChars('x', -1));
+		Should.Throw<InvalidDataException>(static () => "abc".HasNoMoreThanNumberOfChars("xy", 1));
+		Should.Throw<InvalidDataException>(static () => "abc".HasNoLessThanNumberOfChars("xy", 1));
+		Should.Throw<ArgumentException>(static () => "abc".HasNoMoreThanNumberOfChars("x", -1));
+		Should.Throw<ArgumentException>(static () => "abc".HasNoLessThanNumberOfChars("x", -1));
+		Should.Throw<ArgumentException>(static () => "abc".AsSpan().HasNoLessThanNumberOfChars('x', -1));
 	}
 
 	[Fact]

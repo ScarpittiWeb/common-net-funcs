@@ -664,7 +664,7 @@ public sealed class WrapperHelpersTests
 	{
 		ResilienceOptions options = new()
 		{
-			ShouldRetryFunc = (_, __) => true
+			ShouldRetryFunc = static (_, __) => true
 		};
 
 		HttpResponseMessage response = new(HttpStatusCode.InternalServerError);
@@ -977,7 +977,7 @@ public sealed class WrapperHelpersTests
 	[Fact]
 	public void GetRequestOptions_Url_EmptyRelativePath_ThrowsOnConstruction()
 	{
-		Should.Throw<ArgumentException>(() => new RestHelperOptions("", "api"));
+		Should.Throw<ArgumentException>(static () => new RestHelperOptions("", "api"));
 	}
 
 	#endregion
@@ -1040,17 +1040,17 @@ public sealed class WrapperHelpersBehaviorTests
 		HttpResponseMessage success = new(HttpStatusCode.OK);
 		ResilienceOptions customStop = new()
 		{
-			ShouldRetryFunc = (_, _) => true,
-			ShouldRetryByStatusFunc = _ => true
+			ShouldRetryFunc = static (_, _) => true,
+			ShouldRetryByStatusFunc = static _ => true
 		};
 		WrapperHelpers.ShouldRetry(success, customStop).ShouldBeFalse();
 
 		ResilienceOptions customContinue = new()
 		{
-			ShouldRetryFunc = (_, _) => false,
+			ShouldRetryFunc = static (_, _) => false,
 			RunOnce = true,
 			NullOk = true,
-			ShouldRetryByStatusFunc = status => status == HttpStatusCode.Unauthorized
+			ShouldRetryByStatusFunc = static status => status == HttpStatusCode.Unauthorized
 		};
 		WrapperHelpers.ShouldRetry(success, customContinue).ShouldBeFalse();
 		WrapperHelpers.ShouldRetry(new HttpResponseMessage(HttpStatusCode.Unauthorized), customContinue).ShouldBeTrue();

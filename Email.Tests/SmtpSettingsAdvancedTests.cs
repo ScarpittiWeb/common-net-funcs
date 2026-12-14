@@ -77,7 +77,7 @@ public sealed class SmtpSettingsAdvancedTests
 	[Fact]
 	public void SmtpSettings_MaxAttemptsLessThanOne_ShouldThrow()
 	{
-		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => new SmtpSettings { MaxAttempts = 0 });
+		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(static () => new SmtpSettings { MaxAttempts = 0 });
 
 		exception.ParamName.ShouldBe("value");
 	}
@@ -85,7 +85,7 @@ public sealed class SmtpSettingsAdvancedTests
 	[Fact]
 	public void SmtpSettings_NegativeRetryDelay_ShouldThrow()
 	{
-		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(() => new SmtpSettings { RetryDelay = TimeSpan.FromMilliseconds(-1) });
+		ArgumentOutOfRangeException exception = Should.Throw<ArgumentOutOfRangeException>(static () => new SmtpSettings { RetryDelay = TimeSpan.FromMilliseconds(-1) });
 
 		exception.ParamName.ShouldBe("value");
 	}

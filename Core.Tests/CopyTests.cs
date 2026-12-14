@@ -2189,7 +2189,7 @@ public sealed class CopyTests
 		// Arrange
 		// we can test this indirectly by using a type that might not have a parameterless constructor
 		// Act & Assert - This tests the CreateInstanceExpression fallback path
-		Should.NotThrow(() =>
+		Should.NotThrow(static () =>
 		{
 			SimpleIntClass source = new() { Value = 42 };
 			SimpleLongClass result = source.CopyPropertiesToNewRecursive<SimpleIntClass, SimpleLongClass>();
@@ -3159,7 +3159,7 @@ public sealed class CopyBehaviorTests
 
 		GapArrayDestination result = source.CopyPropertiesToNewRecursive<GapArraySource, GapArrayDestination>(useCache: true);
 
-		result.Items.Select(x => x.Number).ShouldBe([1, 2]);
+		result.Items.Select(static x => x.Number).ShouldBe([1, 2]);
 		result.Lookup.ShouldHaveSingleItem();
 		result.Lookup.Single().Key.Number.ShouldBe(3);
 		result.Lookup.Single().Value.Number.ShouldBe(4);

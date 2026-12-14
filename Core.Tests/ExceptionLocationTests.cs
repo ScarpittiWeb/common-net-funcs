@@ -75,7 +75,7 @@ public sealed class ExceptionLocationTests
 	public void GetLocationOfException_HandlesAnonymousMethod()
 	{
 		// Arrange
-		Exception ex = CreateExceptionFromMethod(() =>
+		Exception ex = CreateExceptionFromMethod(static () =>
 		{
 			static void LocalFunction()
 			{
@@ -96,7 +96,7 @@ public sealed class ExceptionLocationTests
 	public void GetLocationOfException_HandlesLambda()
 	{
 		// Arrange
-		Exception ex = CreateExceptionFromMethod(() =>
+		Exception ex = CreateExceptionFromMethod(static () =>
 		{
 			static void lambda()
 			{

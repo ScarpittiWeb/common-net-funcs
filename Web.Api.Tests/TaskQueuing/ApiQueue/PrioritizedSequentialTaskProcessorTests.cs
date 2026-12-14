@@ -163,7 +163,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		int? result = await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)expectedValue), cancellationToken: Current.CancellationToken);
+		int? result = await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)expectedValue), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -181,7 +181,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		object? result = await processor.EnqueueWithPriorityAsync<object?>(_ => Task.FromResult((object?)null), cancellationToken: Current.CancellationToken);
+		object? result = await processor.EnqueueWithPriorityAsync<object?>(static _ => Task.FromResult((object?)null), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -200,7 +200,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		string? result = await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((string?)expectedValue), cancellationToken: Current.CancellationToken);
+		string? result = await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((string?)expectedValue), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -218,7 +218,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> enqueueTask = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		Task<int?> enqueueTask = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 
 		// Give it a moment to update stats
 
@@ -243,7 +243,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> enqueueTask = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), priority: 5, priorityLevel: TaskPriority.High, cancellationToken: Current.CancellationToken);
+		Task<int?> enqueueTask = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), priority: 5, priorityLevel: TaskPriority.High, cancellationToken: Current.CancellationToken);
 
 		await Task.Delay(50, Current.CancellationToken);
 		PrioritizedQueueStats stats = await processor.GetAllQueueStatsAsync();
@@ -266,9 +266,9 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> task1 = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)1), cancellationToken: Current.CancellationToken);
-		Task<int?> task2 = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)2), cancellationToken: Current.CancellationToken);
-		Task<int?> task3 = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)3), cancellationToken: Current.CancellationToken);
+		Task<int?> task1 = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)1), cancellationToken: Current.CancellationToken);
+		Task<int?> task2 = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)2), cancellationToken: Current.CancellationToken);
+		Task<int?> task3 = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)3), cancellationToken: Current.CancellationToken);
 
 		int?[] results = await Task.WhenAll(task1, task2, task3);
 
@@ -291,11 +291,11 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> lowTask = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)1), priority: 0, priorityLevel: TaskPriority.Low, cancellationToken: Current.CancellationToken);
+		Task<int?> lowTask = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)1), priority: 0, priorityLevel: TaskPriority.Low, cancellationToken: Current.CancellationToken);
 
-		Task<int?> normalTask = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)2), priority: 1, priorityLevel: TaskPriority.Normal, cancellationToken: Current.CancellationToken);
+		Task<int?> normalTask = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)2), priority: 1, priorityLevel: TaskPriority.Normal, cancellationToken: Current.CancellationToken);
 
-		Task<int?> highTask = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)2), priority: 2, priorityLevel: TaskPriority.High, cancellationToken: Current.CancellationToken);
+		Task<int?> highTask = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)2), priority: 2, priorityLevel: TaskPriority.High, cancellationToken: Current.CancellationToken);
 
 		int?[] results = await Task.WhenAll(lowTask, normalTask, highTask);
 
@@ -316,7 +316,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> task = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), cancellationToken: cts.Token);
+		Task<int?> task = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), cancellationToken: cts.Token);
 
 		int? result = await task;
 
@@ -337,7 +337,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> task = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), priority: priority, cancellationToken: Current.CancellationToken);
+		Task<int?> task = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), priority: priority, cancellationToken: Current.CancellationToken);
 
 		int? result = await task;
 
@@ -358,7 +358,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> task = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), timeout: timeout, cancellationToken: Current.CancellationToken);
+		Task<int?> task = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), timeout: timeout, cancellationToken: Current.CancellationToken);
 
 		int? result = await task;
 
@@ -378,7 +378,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		int? result = await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		int? result = await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -396,7 +396,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> task = processor.EnqueueWithPriorityAsync(async ct =>
+		Task<int?> task = processor.EnqueueWithPriorityAsync(static async ct =>
 		{
 			await Task.Delay(10, ct);
 			return (int?)42;
@@ -420,7 +420,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> task = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		Task<int?> task = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 
 		await Task.Delay(50, Current.CancellationToken);
 		PrioritizedQueueStats stats = await processor.GetAllQueueStatsAsync();
@@ -443,7 +443,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		int? result = await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		int? result = await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -504,7 +504,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> task = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		Task<int?> task = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 		await Task.Delay(50, Current.CancellationToken);
 		PrioritizedQueueStats statsAfter = await processor.GetAllQueueStatsAsync();
 
@@ -670,11 +670,11 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		Task<int?> emergencyTask = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)1), priority: 4, priorityLevel: TaskPriority.Emergency, cancellationToken: Current.CancellationToken);
+		Task<int?> emergencyTask = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)1), priority: 4, priorityLevel: TaskPriority.Emergency, cancellationToken: Current.CancellationToken);
 
-		Task<int?> lowTask = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)2), priority: 0, priorityLevel: TaskPriority.Low, cancellationToken: Current.CancellationToken);
+		Task<int?> lowTask = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)2), priority: 0, priorityLevel: TaskPriority.Low, cancellationToken: Current.CancellationToken);
 
-		Task<int?> criticalTask = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)3), priority: 3, priorityLevel: TaskPriority.Critical, cancellationToken: Current.CancellationToken);
+		Task<int?> criticalTask = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)3), priority: 3, priorityLevel: TaskPriority.Critical, cancellationToken: Current.CancellationToken);
 
 		int?[] results = await Task.WhenAll(emergencyTask, lowTask, criticalTask);
 
@@ -697,9 +697,9 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)1), priorityLevel: TaskPriority.Low, cancellationToken: Current.CancellationToken);
-		await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)2), priorityLevel: TaskPriority.Normal, cancellationToken: Current.CancellationToken);
-		await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)3), priorityLevel: TaskPriority.High, cancellationToken: Current.CancellationToken);
+		await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)1), priorityLevel: TaskPriority.Low, cancellationToken: Current.CancellationToken);
+		await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)2), priorityLevel: TaskPriority.Normal, cancellationToken: Current.CancellationToken);
+		await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)3), priorityLevel: TaskPriority.High, cancellationToken: Current.CancellationToken);
 
 		await Task.Delay(100, Current.CancellationToken); // Let it update stats
 		PrioritizedQueueStats stats = await processor.GetAllQueueStatsAsync();
@@ -743,8 +743,8 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		int? result1 = await processor1.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)1), cancellationToken: Current.CancellationToken);
-		int? result2 = await processor2.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)2), cancellationToken: Current.CancellationToken);
+		int? result1 = await processor1.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)1), cancellationToken: Current.CancellationToken);
+		int? result2 = await processor2.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)2), cancellationToken: Current.CancellationToken);
 
 		PrioritizedQueueStats stats1 = await processor1.GetAllQueueStatsAsync();
 		PrioritizedQueueStats stats2 = await processor2.GetAllQueueStatsAsync();
@@ -767,7 +767,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		int? result = await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), priority: int.MaxValue, cancellationToken: Current.CancellationToken);
+		int? result = await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), priority: int.MaxValue, cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -785,7 +785,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		int? result = await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), priority: 0, cancellationToken: Current.CancellationToken);
+		int? result = await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), priority: 0, cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -803,7 +803,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Act
 
-		int? result = await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), priority: -1, cancellationToken: Current.CancellationToken);
+		int? result = await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), priority: -1, cancellationToken: Current.CancellationToken);
 
 		// Assert
 
@@ -897,7 +897,7 @@ public class PrioritizedSequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Enqueue a task that will complete quickly
-		Task<int?> task = processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
+		Task<int?> task = processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)42), cancellationToken: Current.CancellationToken);
 		await task;
 
 		// Act & Assert - Dispose should not throw even if there are issues
@@ -938,9 +938,9 @@ public class PrioritizedSequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act - Enqueue more tasks than the window size and wait for all to complete
-		await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)1), cancellationToken: Current.CancellationToken);
-		await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)2), cancellationToken: Current.CancellationToken);
-		await processor.EnqueueWithPriorityAsync(_ => Task.FromResult((int?)3), cancellationToken: Current.CancellationToken);
+		await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)1), cancellationToken: Current.CancellationToken);
+		await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)2), cancellationToken: Current.CancellationToken);
+		await processor.EnqueueWithPriorityAsync(static _ => Task.FromResult((int?)3), cancellationToken: Current.CancellationToken);
 
 		// Give time for all tasks to complete
 		await Task.Delay(100, Current.CancellationToken);
@@ -1005,7 +1005,7 @@ public class PrioritizedSequentialTaskProcessorTests
 		await processor.StartAsync(CancellationToken.None);
 
 		// Act - Enqueue a task that takes some time
-		Task<int?> result = processor.EnqueueWithPriorityAsync(async _ =>
+		Task<int?> result = processor.EnqueueWithPriorityAsync(static async _ =>
 		{
 			await Task.Delay(200, _);
 			return (int?)42;
@@ -1027,7 +1027,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Enqueue and capture a task
 		(Task<object?> _, PrioritizedQueuedTask queuedTask) = await processor.EnqueueAndCaptureAsync<int?>(
-			async _ =>
+			static async _ =>
 			{
 				await Task.Delay(100, _);
 				return 42;
@@ -1056,7 +1056,7 @@ public class PrioritizedSequentialTaskProcessorTests
 
 		// Enqueue and capture a task that throws OperationCanceledException
 		(Task<object?> _, PrioritizedQueuedTask queuedTask) = await processor.EnqueueAndCaptureAsync<int?>(
-			async ct =>
+			static async ct =>
 			{
 				ct.ThrowIfCancellationRequested();
 				await Task.Delay(100, ct);
@@ -1091,7 +1091,7 @@ public sealed class PrioritizedSequentialTaskProcessorBehaviorTests
 	public async Task ProcessLoop_DisposedTask_IsCanceledAndDelegateIsSkipped()
 	{
 		using ExposedPrioritizedProcessor processor = new();
-		PrioritizedQueuedTask queued = new(_ => throw new InvalidOperationException("must not run"));
+		PrioritizedQueuedTask queued = new(static _ => throw new InvalidOperationException("must not run"));
 		processor.SetDisposed();
 		processor.Inject(queued);
 		processor.CompleteWriter();

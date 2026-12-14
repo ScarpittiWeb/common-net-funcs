@@ -1,5 +1,6 @@
 ﻿using AutoFixture;
 using CommonNetFuncs.EFCore;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -69,7 +70,7 @@ public sealed partial class BaseDbContextActionsTests
 	{
 		// Arrange
 		List<TestEntity> entities = fixture.CreateMany<TestEntity>(2).ToList();
-		entities.ForEach(e => e.Details = new List<TestEntityDetail> { new() { Description = "test" } });
+		entities.ForEach(static e => e.Details = new List<TestEntityDetail> { new() { Description = "test" } });
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
 
@@ -115,6 +116,204 @@ public sealed partial class BaseDbContextActionsTests
 		saved.ShouldBeTrue();
 	}
 
+	[Fact]
+	public async Task CreateMany_WithFailConflict_ShouldReturnFalseForDuplicateUniqueKey()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await SeedConflictEntitiesAsync(provider);
+		BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions = CreateConflictActions(provider);
+
+		bool result = await actions.CreateMany(
+			[new CreateConflictEntity { Code = "existing", Value = 99 }],
+			ECreateConflictBehavior.Fail);
+
+		result.ShouldBeFalse();
+		await using AsyncServiceScope verificationScope = provider.CreateAsyncScope();
+		CreateConflictDbContext verificationContext = verificationScope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+		CreateConflictEntity entity = await verificationContext.Entities.SingleAsync(Current.CancellationToken);
+		entity.Value.ShouldBe(10);
+	}
+
+	[Fact]
+	public async Task CreateMany_WithIgnoreConflict_ShouldSkipConflictsAndInsertOtherEntities()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await SeedConflictEntitiesAsync(provider);
+		BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions = CreateConflictActions(provider);
+
+		bool result = await actions.CreateMany(
+		[
+			new CreateConflictEntity { Code = "existing", Value = 99 },
+			new CreateConflictEntity { Code = "new", Value = 20 }
+		], ECreateConflictBehavior.Ignore, removeNavigationProps: true);
+
+		result.ShouldBeTrue();
+		await using AsyncServiceScope verificationScope = provider.CreateAsyncScope();
+		CreateConflictDbContext verificationContext = verificationScope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+		List<CreateConflictEntity> entities = await verificationContext.Entities.OrderBy(static x => x.Code).ToListAsync(Current.CancellationToken);
+		entities.Select(static x => x.Code).ShouldBe(["existing", "new"]);
+		entities[0].Value.ShouldBe(10);
+	}
+
+	[Fact]
+	public async Task CreateMany_WithUpdateConflict_ShouldUpdateExistingNonKeyPropertiesAndInsertOtherEntities()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await SeedConflictEntitiesAsync(provider);
+		BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions = CreateConflictActions(provider);
+
+		bool result = await actions.CreateMany(
+		[
+			new CreateConflictEntity { Code = "existing", Value = 30 },
+			new CreateConflictEntity { Code = "new", Value = 20 }
+		], ECreateConflictBehavior.Update);
+
+		result.ShouldBeTrue();
+		await using AsyncServiceScope verificationScope = provider.CreateAsyncScope();
+		CreateConflictDbContext verificationContext = verificationScope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+		List<CreateConflictEntity> entities = await verificationContext.Entities.OrderBy(static x => x.Code).ToListAsync(Current.CancellationToken);
+		entities.Select(static x => x.Code).ShouldBe(["existing", "new"]);
+		entities[0].Id.ShouldBe(1);
+		entities[0].Value.ShouldBe(30);
+		entities[1].Value.ShouldBe(20);
+	}
+
+	[Fact]
+	public async Task CreateMany_ThroughInterface_ShouldUseBaseConflictImplementation()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await SeedConflictEntitiesAsync(provider);
+		IBaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions =
+			CreateConflictActions(provider);
+
+		bool result = await actions.CreateMany(
+		[
+			new CreateConflictEntity { Code = "existing", Value = 30 },
+			new CreateConflictEntity { Code = "new", Value = 20 }
+		], ECreateConflictBehavior.Update);
+
+		result.ShouldBeTrue();
+		await using AsyncServiceScope verificationScope = provider.CreateAsyncScope();
+		CreateConflictDbContext verificationContext = verificationScope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+		List<CreateConflictEntity> entities = await verificationContext.Entities.OrderBy(x => x.Code).ToListAsync(Current.CancellationToken);
+		entities.Select(x => x.Code).ShouldBe(["existing", "new"]);
+		entities.Select(x => x.Value).ShouldBe([30, 20]);
+	}
+
+	[Fact]
+	public async Task CreateMany_WithUpdateConflictAcrossDifferentRows_ShouldReturnFalse()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await SeedConflictEntitiesAsync(provider);
+		await using (AsyncServiceScope scope = provider.CreateAsyncScope())
+		{
+			CreateConflictDbContext context = scope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+			context.Entities.Add(new CreateConflictEntity { Code = "other", Value = 40 });
+			await context.SaveChangesAsync(Current.CancellationToken);
+		}
+		BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions = CreateConflictActions(provider);
+
+		bool result = await actions.CreateMany(
+			[new CreateConflictEntity { Id = 1, Code = "other", Value = 99 }],
+			ECreateConflictBehavior.Update);
+
+		result.ShouldBeFalse();
+		await using AsyncServiceScope verificationScope = provider.CreateAsyncScope();
+		CreateConflictDbContext verificationContext = verificationScope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+		(await verificationContext.Entities.OrderBy(static x => x.Id).Select(static x => x.Value).ToListAsync(Current.CancellationToken))
+			.ShouldBe([10, 40]);
+	}
+
+	[Fact]
+	public async Task CreateMany_WithIgnoreAndOnlyConflicts_ShouldSucceed()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await SeedConflictEntitiesAsync(provider);
+		BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions = CreateConflictActions(provider);
+
+		bool result = await actions.CreateMany(
+			[new CreateConflictEntity { Code = "existing", Value = 99 }],
+			ECreateConflictBehavior.Ignore);
+
+		result.ShouldBeTrue();
+	}
+
+	[Fact]
+	public async Task CreateMany_WithNoEntities_ShouldReturnFalse()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await using AsyncServiceScope scope = provider.CreateAsyncScope();
+		CreateConflictDbContext context = scope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+		await context.Database.EnsureCreatedAsync(Current.CancellationToken);
+		BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions = new(scope.ServiceProvider);
+
+		bool result = await actions.CreateMany([], ECreateConflictBehavior.Ignore);
+
+		result.ShouldBeFalse();
+	}
+
+	[Fact]
+	public async Task CreateMany_WithGeneratedOnlyKey_ShouldInsertEntity()
+	{
+		BaseDbContextActions<TestEntity, TestDbContext> actions = new(serviceProvider);
+		TestEntity entity = new() { Name = "generated-key" };
+
+		bool result = await actions.CreateMany([entity], ECreateConflictBehavior.Ignore);
+
+		result.ShouldBeTrue();
+		(await context.TestEntities.SingleAsync(Current.CancellationToken)).Name.ShouldBe("generated-key");
+	}
+
+	[Fact]
+	public async Task CreateMany_WithUnknownConflictBehavior_ShouldReturnFalse()
+	{
+		await using SqliteConnection connection = await CreateConflictConnectionAsync();
+		await using ServiceProvider provider = CreateConflictProvider(connection);
+		await SeedConflictEntitiesAsync(provider);
+		BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> actions = CreateConflictActions(provider);
+
+		bool result = await actions.CreateMany(
+			[new CreateConflictEntity { Code = "new" }],
+			(ECreateConflictBehavior)int.MaxValue);
+
+		result.ShouldBeFalse();
+	}
+
+	private static async Task<SqliteConnection> CreateConflictConnectionAsync()
+	{
+		SqliteConnection connection = new("Data Source=:memory:");
+		await connection.OpenAsync(Current.CancellationToken);
+		return connection;
+	}
+
+	private static ServiceProvider CreateConflictProvider(SqliteConnection connection)
+	{
+		ServiceCollection services = new();
+		services.AddDbContext<CreateConflictDbContext>(options => options.UseSqlite(connection));
+		return services.BuildServiceProvider();
+	}
+
+	private static async Task SeedConflictEntitiesAsync(IServiceProvider provider)
+	{
+		await using AsyncServiceScope scope = provider.CreateAsyncScope();
+		CreateConflictDbContext context = scope.ServiceProvider.GetRequiredService<CreateConflictDbContext>();
+		await context.Database.EnsureCreatedAsync(Current.CancellationToken);
+		context.Entities.Add(new CreateConflictEntity { Code = "existing", Value = 10 });
+		await context.SaveChangesAsync(Current.CancellationToken);
+	}
+
+	private static BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext> CreateConflictActions(IServiceProvider provider)
+	{
+		return new BaseDbContextActions<CreateConflictEntity, CreateConflictDbContext>(provider);
+	}
+
 	#endregion
 
 	#region Update Tests
@@ -140,6 +339,25 @@ public sealed partial class BaseDbContextActionsTests
 		TestEntity? savedEntity = await context.TestEntities.FindAsync(new object?[] { entity.Id, Current.CancellationToken }, Current.CancellationToken);
 		savedEntity.ShouldNotBeNull();
 		savedEntity.Name.ShouldBe(updatedName);
+	}
+
+	public sealed class CreateConflictEntity
+	{
+		public int Id { get; set; }
+
+		public string Code { get; set; } = string.Empty;
+
+		public int Value { get; set; }
+	}
+
+	public sealed class CreateConflictDbContext(DbContextOptions<CreateConflictDbContext> options) : DbContext(options)
+	{
+		public DbSet<CreateConflictEntity> Entities => Set<CreateConflictEntity>();
+
+		protected override void OnModelCreating(ModelBuilder modelBuilder)
+		{
+			modelBuilder.Entity<CreateConflictEntity>().HasIndex(static x => x.Code).IsUnique();
+		}
 	}
 
 	[Fact]
@@ -243,8 +461,8 @@ public sealed partial class BaseDbContextActionsTests
 
 			// Act
 			int? result = await testDbContext.UpdateMany(
-				x => x.Id > 0,
-				s => s.SetProperty(e => e.Name, _ => "Updated"),
+				static x => x.Id > 0,
+				static s => s.SetProperty(static e => e.Name, static _ => "Updated"),
 				globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = true },
 				cancellationToken: Current.CancellationToken);
 
@@ -380,7 +598,7 @@ public sealed partial class BaseDbContextActionsTests
 	{
 		// Arrange
 		List<TestEntity> entities = fixture.CreateMany<TestEntity>(2).ToList();
-		entities.ForEach(e => e.Details = new List<TestEntityDetail> { new() { Description = "test" } });
+		entities.ForEach(static e => e.Details = new List<TestEntityDetail> { new() { Description = "test" } });
 
 		context.TestEntities.AddRange(entities);
 		context.SaveChanges();
@@ -464,7 +682,7 @@ public sealed partial class BaseDbContextActionsTests
 
 			// Act
 			int? result = await testDbContext.DeleteMany(
-				x => x.Id > 0,
+				static x => x.Id > 0,
 				globalFilterOptions: new GlobalFilterOptions { FilterNamesToDisable = ["Filter1"] },
 				cancellationToken: Current.CancellationToken);
 
@@ -517,7 +735,7 @@ public sealed partial class BaseDbContextActionsTests
 		await context.SaveChangesAsync(Current.CancellationToken);
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
-		List<object> keys = entities.ConvertAll(e => (object)e.Id);
+		List<object> keys = entities.ConvertAll(static e => (object)e.Id);
 
 		// Act & Assert
 		try
@@ -743,7 +961,7 @@ public sealed partial class BaseDbContextActionsTests
 
 			// Act
 			int? result = await testDbContext.DeleteMany(
-				x => x.Id > 0,
+				static x => x.Id > 0,
 				globalFilterOptions: new GlobalFilterOptions { DisableAllFilters = true },
 				cancellationToken: Current.CancellationToken);
 
@@ -823,7 +1041,7 @@ public sealed partial class BaseDbContextActionsTests
 		await context.SaveChangesAsync(Current.CancellationToken);
 
 		BaseDbContextActions<TestEntity, TestDbContext> testDbContext = new(serviceProvider);
-		List<object> keys = entities.ConvertAll(e => (object)e.Id);
+		List<object> keys = entities.ConvertAll(static e => (object)e.Id);
 
 		// Act & Assert
 		try
@@ -872,8 +1090,8 @@ public sealed partial class BaseDbContextActionsTests
 
 			// Act
 			int? result = await testDbContext.UpdateMany(
-				x => x.Id > 0,
-				s => s.SetProperty(e => e.Name, _ => "Updated"),
+				static x => x.Id > 0,
+				static s => s.SetProperty(static e => e.Name, static _ => "Updated"),
 				queryTimeout: TimeSpan.FromSeconds(30),
 				cancellationToken: Current.CancellationToken);
 
@@ -899,8 +1117,8 @@ public sealed partial class BaseDbContextActionsTests
 			// Act - Try to update with an invalid operation that causes DbUpdateException
 			// This is tricky to trigger, so we'll create a scenario where the update fails
 			int? result = await testDbContext.UpdateMany(
-				x => x.Id == -999, // Non-existent entity
-				s => s.SetProperty(e => e.Name, _ => "Updated"),
+				static x => x.Id == -999, // Non-existent entity
+				static s => s.SetProperty(static e => e.Name, static _ => "Updated"),
 				cancellationToken: Current.CancellationToken);
 
 			// Assert - Should return 0 for no records affected, not null

@@ -277,7 +277,7 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// Client does not send Accept: application/x-msgpack → filter returns result unchanged (JSON)
 
-		WebApplication app = await BuildRouteApp(a => a.MapGet("/", () => Results.Ok(new TestPayload { Name = "test" })).WithMsgPackOutput());
+		WebApplication app = await BuildRouteApp(static a => a.MapGet("/", static () => Results.Ok(new TestPayload { Name = "test" })).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpClient client = app.GetTestClient();
@@ -294,7 +294,7 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// Result is not IValueHttpResult (NoContent) → filter skips conversion, 204 returned
 
-		WebApplication app = await BuildRouteApp(a => a.MapGet("/", () => Results.NoContent()).WithMsgPackOutput());
+		WebApplication app = await BuildRouteApp(static a => a.MapGet("/", static () => Results.NoContent()).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpClient client = app.GetTestClient();
@@ -310,7 +310,7 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// Result has ContentType: application/problem+json → filter skips conversion
 
-		WebApplication app = await BuildRouteApp(a => a.MapGet("/", () => Results.Problem("error")).WithMsgPackOutput());
+		WebApplication app = await BuildRouteApp(static a => a.MapGet("/", static () => Results.Problem("error")).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpClient client = app.GetTestClient();
@@ -326,7 +326,7 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// Results.Ok with value + MsgPack Accept → filter wraps in DirectMsgPackResult
 
-		WebApplication app = await BuildRouteApp(a => a.MapGet("/", () => Results.Ok(new TestPayload { Name = "hello" })).WithMsgPackOutput());
+		WebApplication app = await BuildRouteApp(static a => a.MapGet("/", static () => Results.Ok(new TestPayload { Name = "hello" })).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpClient client = app.GetTestClient();
@@ -367,8 +367,8 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// Passing null options → uses MessagePackSerializerOptions.Default
 
-		WebApplication app = await BuildRouteApp(a =>
-			a.MapGet("/", () => Results.Ok(new TestPayload { Name = "default" })).WithMsgPackOutput(null));
+		WebApplication app = await BuildRouteApp(static a =>
+			a.MapGet("/", static () => Results.Ok(new TestPayload { Name = "default" })).WithMsgPackOutput(null));
 		await using WebApplication _ = app;
 
 		using HttpClient client = app.GetTestClient();
@@ -387,11 +387,11 @@ public sealed class MsgPackOutputFilterTests
 	{
 		// WithMsgPackOutput on a route group applies the filter to all endpoints in the group
 
-		WebApplication app = await BuildRouteApp(a =>
+		WebApplication app = await BuildRouteApp(static a =>
 		{
 			RouteGroupBuilder group = a.MapGroup("/items").WithMsgPackOutput();
-			group.MapGet("/one", IResult () => Results.Ok(new TestPayload { Name = "one" }));
-			group.MapGet("/two", IResult () => Results.Ok(new TestPayload { Name = "two" }));
+			group.MapGet("/one", static IResult () => Results.Ok(new TestPayload { Name = "one" }));
+			group.MapGet("/two", static IResult () => Results.Ok(new TestPayload { Name = "two" }));
 		});
 		await using WebApplication _ = app;
 
@@ -436,8 +436,8 @@ public sealed class DirectMsgPackResultTests
 	{
 		// Ok<TestPayload?>(null) → DirectMsgPackResult(null) → no body, no content-type set
 
-		(HttpClient client, WebApplication app) = await CreateApp(a =>
-			a.MapGet("/", () => Results.Ok<TestPayload?>(null)).WithMsgPackOutput());
+		(HttpClient client, WebApplication app) = await CreateApp(static a =>
+			a.MapGet("/", static () => Results.Ok<TestPayload?>(null)).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpRequestMessage request = new(HttpMethod.Get, "/");
@@ -454,8 +454,8 @@ public sealed class DirectMsgPackResultTests
 	{
 		// DirectMsgPackResult with value → ContentType=application/x-msgpack, body serialized
 
-		(HttpClient client, WebApplication app) = await CreateApp(a =>
-			a.MapGet("/", () => Results.Ok(new TestPayload { Name = "direct" })).WithMsgPackOutput());
+		(HttpClient client, WebApplication app) = await CreateApp(static a =>
+			a.MapGet("/", static () => Results.Ok(new TestPayload { Name = "direct" })).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpRequestMessage request = new(HttpMethod.Get, "/");
@@ -475,8 +475,8 @@ public sealed class DirectMsgPackResultTests
 	{
 		// Status code of the original IResult (Created=201) flows through DirectMsgPackResult
 
-		(HttpClient client, WebApplication app) = await CreateApp(a =>
-			a.MapGet("/", () => Results.Created("/entities/1", new TestPayload { Name = "created" })).WithMsgPackOutput());
+		(HttpClient client, WebApplication app) = await CreateApp(static a =>
+			a.MapGet("/", static () => Results.Created("/entities/1", new TestPayload { Name = "created" })).WithMsgPackOutput());
 		await using WebApplication _ = app;
 
 		using HttpRequestMessage request = new(HttpMethod.Get, "/");
@@ -514,9 +514,9 @@ public sealed class MsgPackMiddlewareBehaviorTests
 	[Fact]
 	public async Task MsgPackOutput_FilterUsesLaterAcceptValueAndPreservesExactStatusBodyAndHeaders()
 	{
-		await using WebApplication app = await CreateApp(app =>
+		await using WebApplication app = await CreateApp(static app =>
 		{
-			app.MapGet("/", () => Results.Json(new MinimalMsgPackCoveragePayload("later"), statusCode: StatusCodes.Status202Accepted, contentType: "application/json")).WithMsgPackOutput();
+			app.MapGet("/", static () => Results.Json(new MinimalMsgPackCoveragePayload("later"), statusCode: StatusCodes.Status202Accepted, contentType: "application/json")).WithMsgPackOutput();
 		});
 		using HttpRequestMessage request = new(HttpMethod.Get, "/");
 		request.Headers.TryAddWithoutValidation("Accept", ["application/json", "application/x-msgpack"]);
@@ -534,9 +534,9 @@ public sealed class MsgPackMiddlewareBehaviorTests
 	[Fact]
 	public async Task MsgPackOutput_NonJsonContentTypeRemainsUnchanged()
 	{
-		await using WebApplication app = await CreateApp(app =>
+		await using WebApplication app = await CreateApp(static app =>
 		{
-			app.MapGet("/", () => Results.Text("plain-body", "text/plain", statusCode: StatusCodes.Status203NonAuthoritative))
+			app.MapGet("/", static () => Results.Text("plain-body", "text/plain", statusCode: StatusCodes.Status203NonAuthoritative))
 				.WithMsgPackOutput();
 		});
 		using HttpRequestMessage request = new(HttpMethod.Get, "/");
@@ -552,9 +552,9 @@ public sealed class MsgPackMiddlewareBehaviorTests
 	[Fact]
 	public async Task MsgPackOutput_NullStatusCodeUsesOkFallback()
 	{
-		await using WebApplication app = await CreateApp(app =>
+		await using WebApplication app = await CreateApp(static app =>
 		{
-			app.MapGet("/", () => Results.Json(new MinimalMsgPackCoveragePayload("fallback"), contentType: "application/json"))
+			app.MapGet("/", static () => Results.Json(new MinimalMsgPackCoveragePayload("fallback"), contentType: "application/json"))
 				.WithMsgPackOutput();
 		});
 		using HttpRequestMessage request = new(HttpMethod.Get, "/");

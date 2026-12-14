@@ -1501,7 +1501,7 @@ public sealed class MemoryCacheMiddlewareBehaviorTests
 		context.Request.Headers[options.CacheTagHeader] = "fresh";
 		await using MemoryStream originalBody = new();
 		context.Response.Body = originalBody;
-		MemoryCacheMiddleware middleware = new(async invocationContext =>
+		MemoryCacheMiddleware middleware = new(static async invocationContext =>
 		{
 			invocationContext.Response.StatusCode = StatusCodes.Status200OK;
 			await invocationContext.Response.Body.WriteAsync("fresh"u8.ToArray());
@@ -1513,7 +1513,7 @@ public sealed class MemoryCacheMiddlewareBehaviorTests
 		// Assert
 		originalBody.ToArray().ShouldBe("fresh"u8.ToArray());
 		cache.TryGetValue(oldKey, out _).ShouldBeFalse();
-		tracker.GetEntries().ShouldNotContain(entry => entry.Key == oldKey);
+		tracker.GetEntries().ShouldNotContain(static entry => entry.Key == oldKey);
 		cache.TryGetValue(expectedKey, out CacheEntry? fresh).ShouldBeTrue();
 		fresh.ShouldNotBeNull();
 		fresh.Data.ShouldBe("fresh"u8.ToArray());
@@ -1530,7 +1530,7 @@ public sealed class MemoryCacheMiddlewareBehaviorTests
 		DefaultHttpContext context = CreateContext("/large", options.UseCacheQueryParam);
 		await using MemoryStream originalBody = new();
 		context.Response.Body = originalBody;
-		MemoryCacheMiddleware middleware = new(async invocationContext =>
+		MemoryCacheMiddleware middleware = new(static async invocationContext =>
 		{
 			invocationContext.Response.StatusCode = StatusCodes.Status200OK;
 			await invocationContext.Response.Body.WriteAsync("four"u8.ToArray());
@@ -1610,7 +1610,7 @@ public sealed class MemoryCacheMiddlewareBehaviorTests
 			[options.EvictionQueryParam] = "true",
 			[options.EvictTagQueryParam] = tag,
 		});
-		MemoryCacheMiddleware middleware = new(_ => Task.CompletedTask, cache, options, null, tracker);
+		MemoryCacheMiddleware middleware = new(static _ => Task.CompletedTask, cache, options, null, tracker);
 
 		// Act
 		await middleware.InvokeAsync(context);
@@ -1634,7 +1634,7 @@ public sealed class MemoryCacheMiddlewareBehaviorTests
 		{
 			[options.EvictionQueryParam] = "true",
 		});
-		MemoryCacheMiddleware middleware = new(_ => Task.CompletedTask, cache, options, null, new CacheTracker());
+		MemoryCacheMiddleware middleware = new(static _ => Task.CompletedTask, cache, options, null, new CacheTracker());
 
 		// Act
 		await middleware.InvokeAsync(context);
@@ -1724,7 +1724,7 @@ public sealed class MemoryCacheMiddlewareBehaviorTests
 		using MemoryCache cache = new(new MemoryCacheOptions());
 		CacheMetrics metrics = new();
 		CacheTracker tracker = new();
-		MemoryCacheMiddleware middleware = new(invocationContext =>
+		MemoryCacheMiddleware middleware = new(static invocationContext =>
 		{
 			invocationContext.Response.StatusCode = StatusCodes.Status200OK;
 			return invocationContext.Response.WriteAsync(invocationContext.Request.Path.Value ?? string.Empty);
@@ -1854,7 +1854,7 @@ public sealed class MemoryCacheMiddlewareBehaviorTests
 		DefaultHttpContext context = CreateContext("/new", options.UseCacheQueryParam);
 		await using MemoryStream originalBody = new();
 		context.Response.Body = originalBody;
-		MemoryCacheMiddleware middleware = new(async invocationContext =>
+		MemoryCacheMiddleware middleware = new(static async invocationContext =>
 		{
 			invocationContext.Response.StatusCode = StatusCodes.Status200OK;
 			await invocationContext.Response.Body.WriteAsync("123456"u8.ToArray());
@@ -1865,7 +1865,7 @@ public sealed class MemoryCacheMiddlewareBehaviorTests
 
 		// Assert
 		cache.TryGetValue(oldKey, out _).ShouldBeFalse();
-		tracker.GetEntries().ShouldNotContain(pair => pair.Key == oldKey);
+		tracker.GetEntries().ShouldNotContain(static pair => pair.Key == oldKey);
 		tracker.CacheTags.ShouldNotContainKey("old-tag");
 		metrics.CacheTags.ShouldNotContainKey("old-tag");
 		metrics.EvictedDueToCapacity().ShouldBe(1);

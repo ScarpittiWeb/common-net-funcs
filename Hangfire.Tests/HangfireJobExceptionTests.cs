@@ -320,7 +320,7 @@ public sealed class HangfireJobExceptionTests
 		const string operationName = "ProcessOrder";
 
 		// Act & Assert
-		HangfireJobException exception = Assert.Throws<HangfireJobException>(() => HangfireJobException.ThrowEntityNotFound(entityType, entityId, operationName));
+		HangfireJobException exception = Assert.Throws<HangfireJobException>(static () => HangfireJobException.ThrowEntityNotFound(entityType, entityId, operationName));
 
 		Assert.True(exception.AllowRetry);
 	}
@@ -334,7 +334,7 @@ public sealed class HangfireJobExceptionTests
 		const int entityId = 999;
 
 		// Act & Assert
-		HangfireJobException exception = Assert.Throws<HangfireJobException>(() => HangfireJobException.ThrowValidationFailed(validationMessage, operationName, entityId));
+		HangfireJobException exception = Assert.Throws<HangfireJobException>(static () => HangfireJobException.ThrowValidationFailed(validationMessage, operationName, entityId));
 
 		Assert.True(exception.AllowRetry);
 	}
@@ -347,7 +347,7 @@ public sealed class HangfireJobExceptionTests
 		const string operationName = "SaveData";
 
 		// Act & Assert
-		HangfireJobException exception = Assert.Throws<HangfireJobException>(() => HangfireJobException.ThrowDependencyUnavailable(dependencyName, operationName));
+		HangfireJobException exception = Assert.Throws<HangfireJobException>(static () => HangfireJobException.ThrowDependencyUnavailable(dependencyName, operationName));
 
 		Assert.True(exception.AllowRetry);
 	}

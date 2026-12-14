@@ -22,17 +22,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapCacheMetrics());
+						app.UseEndpoints(static endpoints => endpoints.MapCacheMetrics());
 					}))
 			.StartAsync();
 
@@ -85,17 +85,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapCacheMetrics());
+						app.UseEndpoints(static endpoints => endpoints.MapCacheMetrics());
 					}))
 			.StartAsync();
 
@@ -124,17 +124,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapCacheMetrics());
+						app.UseEndpoints(static endpoints => endpoints.MapCacheMetrics());
 					}))
 			.StartAsync();
 
@@ -163,17 +163,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapCacheMetrics());
+						app.UseEndpoints(static endpoints => endpoints.MapCacheMetrics());
 					}))
 			.StartAsync();
 
@@ -200,17 +200,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapCacheMetrics());
+						app.UseEndpoints(static endpoints => endpoints.MapCacheMetrics());
 					}))
 			.StartAsync();
 
@@ -240,17 +240,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapEvictionEndpoints());
+						app.UseEndpoints(static endpoints => endpoints.MapEvictionEndpoints());
 					}))
 			.StartAsync();
 
@@ -270,17 +270,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapEvictionEndpoints());
+						app.UseEndpoints(static endpoints => endpoints.MapEvictionEndpoints());
 					}))
 			.StartAsync();
 
@@ -317,17 +317,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapEvictionEndpoints());
+						app.UseEndpoints(static endpoints => endpoints.MapEvictionEndpoints());
 					}))
 			.StartAsync();
 
@@ -347,17 +347,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapEvictionEndpoints());
+						app.UseEndpoints(static endpoints => endpoints.MapEvictionEndpoints());
 					}))
 			.StartAsync();
 
@@ -377,17 +377,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapEvictionEndpoints());
+						app.UseEndpoints(static endpoints => endpoints.MapEvictionEndpoints());
 					}))
 			.StartAsync();
 
@@ -438,17 +438,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapEvictionEndpoints());
+						app.UseEndpoints(static endpoints => endpoints.MapEvictionEndpoints());
 					}))
 			.StartAsync();
 
@@ -468,17 +468,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapEvictionEndpoints());
+						app.UseEndpoints(static endpoints => endpoints.MapEvictionEndpoints());
 					}))
 			.StartAsync();
 
@@ -526,24 +526,24 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 						services.AddAuthentication("TestScheme")
-							.AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, TestAuthHandler>("TestScheme", _ => { });
+							.AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, TestAuthHandler>("TestScheme", static _ => { });
 						services.AddAuthorizationBuilder()
-							.AddPolicy("TestPolicy", policy =>
+							.AddPolicy("TestPolicy", static policy =>
 								policy.RequireAuthenticatedUser());
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
 						app.UseAuthentication();
 						app.UseAuthorization();
-						app.UseEndpoints(endpoints => endpoints.MapEvictionEndpoints("TestPolicy"));
+						app.UseEndpoints(static endpoints => endpoints.MapEvictionEndpoints("TestPolicy"));
 					}))
 			.StartAsync();
 
@@ -561,17 +561,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapEvictionEndpoints());
+						app.UseEndpoints(static endpoints => endpoints.MapEvictionEndpoints());
 					}))
 			.StartAsync();
 
@@ -620,17 +620,17 @@ public sealed class MemoryCacheEndpointsTests
 	{
 		// Arrange
 		using IHost host = await new HostBuilder()
-			.ConfigureWebHost(webBuilder => webBuilder
+			.ConfigureWebHost(static webBuilder => webBuilder
 					.UseTestServer()
-					.ConfigureServices(services =>
+					.ConfigureServices(static services =>
 					{
 						services.AddRouting();
 						services.MemoryValueCaching();
 					})
-					.Configure(app =>
+					.Configure(static app =>
 					{
 						app.UseRouting();
-						app.UseEndpoints(endpoints => endpoints.MapEvictionEndpoints());
+						app.UseEndpoints(static endpoints => endpoints.MapEvictionEndpoints());
 					}))
 			.StartAsync();
 

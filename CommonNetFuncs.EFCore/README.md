@@ -648,6 +648,12 @@ await actions.CreateMany(
     [new() { Name = "A" }, new() { Name = "B" }],
     removeNavigationProps: true);
 
+// Conflict-aware CreateMany saves the operation immediately.
+bool created = await actions.CreateMany(
+    [new() { ExternalId = "A", Name = "New A" },
+     new() { ExternalId = "B", Name = "New B" }],
+    conflictBehavior: ECreateConflictBehavior.Update);
+
 // Update
 existing.Name = "Changed";
 actions.Update(existing, removeNavigationProps: true);
@@ -660,7 +666,11 @@ bool updateRangeAccepted = actions.UpdateMany(
 
 `Create` throws `ArgumentNullException` for `null` before its catch block; other operation failures are generally logged rather than propagated. `removeNavigationProps` mutates the supplied object(s) by setting navigation properties to `null`.
 
-None of these helpers saves. The currently separate `SaveChanges()` call is not reliable unless DI/context ownership is corrected.
+`Create`, the original `CreateMany(IEnumerable<TEntity>, bool)` overload, `Update`, and `UpdateMany(List<TEntity>)` do not save. The currently separate `SaveChanges()` call is not reliable unless DI/context ownership is corrected.
+
+The conflict-aware `CreateMany(IEnumerable<TEntity>, ECreateConflictBehavior, bool)` overload saves immediately and returns `true` on completion. It uses EF model metadata to match primary keys and configured unique indexes, which is provider-neutral; it does not emit a provider-specific `ON CONFLICT`, `ON DUPLICATE KEY`, or `MERGE` statement. `Fail` attempts the insert, `Ignore` skips conflicting input rows, and `Update` copies non-primary-key, non-generated scalar values onto one unambiguously matching row. If different constraints match different rows, `Update` fails rather than selecting an arbitrary target. A generated key must be assigned a non-default value before it can participate in conflict detection.
+
+Conflict detection and saving are separate operations, so this overload is not as concurrency-atomic as a native database upsert. A concurrent insert can still make the final save fail; use provider-specific SQL when atomic conflict resolution is required.
 
 #### Delete tracked-state helpers
 

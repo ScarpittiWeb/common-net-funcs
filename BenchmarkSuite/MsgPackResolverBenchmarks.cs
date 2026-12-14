@@ -214,7 +214,7 @@ public class MsgPackFormatterOptionsBenchmarks
 	{
 		FieldInfo? field = formatter.GetType()
 			.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-			.FirstOrDefault(field => field.FieldType == typeof(MessagePackSerializerOptions));
+			.FirstOrDefault(static field => field.FieldType == typeof(MessagePackSerializerOptions));
 
 		return field?.GetValue(formatter) as MessagePackSerializerOptions;
 	}
@@ -226,7 +226,7 @@ public class MsgPackFormatterOptionsBenchmarks
 			formatter.GetType(),
 			static type => new FormatterOptionsAccessor(
 				type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-					.FirstOrDefault(field => field.FieldType == typeof(MessagePackSerializerOptions))));
+					.FirstOrDefault(static field => field.FieldType == typeof(MessagePackSerializerOptions))));
 
 		return accessor.Field?.GetValue(formatter) as MessagePackSerializerOptions;
 	}

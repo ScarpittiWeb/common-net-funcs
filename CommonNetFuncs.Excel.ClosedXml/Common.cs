@@ -382,7 +382,7 @@ public static class Common
 	public static void AddDataValidation(this IXLWorksheet ws, string range, List<string> options)
 	{
 		IXLDataValidation validation = ws.Range(range).CreateDataValidation();
-		validation.List(string.Join(",", options.Select(o => $"\"{o}\"")), true);
+		validation.List(string.Join(",", options.Select(static o => $"\"{o}\"")), true);
 		validation.ErrorStyle = XLErrorStyle.Stop;
 		validation.ErrorTitle = "InvalidValue";
 		validation.ErrorMessage = "Selected value must be in list";
@@ -399,7 +399,7 @@ public static class Common
 	public static void AddDataValidation(this IXLRange range, List<string> options)
 	{
 		IXLDataValidation validation = range.CreateDataValidation();
-		validation.List(string.Join(",", options.Select(o => $"\"{o}\"")), true);
+		validation.List(string.Join(",", options.Select(static o => $"\"{o}\"")), true);
 		validation.ErrorStyle = XLErrorStyle.Stop;
 		validation.ErrorTitle = "InvalidValue";
 		validation.ErrorMessage = "Selected value must be in list";

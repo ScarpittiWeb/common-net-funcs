@@ -1401,7 +1401,7 @@ public static partial class Strings
 	{
 		if (obj != null)
 		{
-			IEnumerable<PropertyInfo> props = GetOrAddPropertiesFromReflectionCache(typeof(T)).Where(x => x.PropertyType == typeof(string));
+			IEnumerable<PropertyInfo> props = GetOrAddPropertiesFromReflectionCache(typeof(T)).Where(static x => x.PropertyType == typeof(string));
 			if (props.Any())
 			{
 				foreach (PropertyInfo prop in props)
@@ -1570,7 +1570,7 @@ public static partial class Strings
 	{
 		if (obj != null)
 		{
-			IEnumerable<PropertyInfo> props = GetOrAddPropertiesFromReflectionCache(typeof(T)).Where(x => x.PropertyType == typeof(string));
+			IEnumerable<PropertyInfo> props = GetOrAddPropertiesFromReflectionCache(typeof(T)).Where(static x => x.PropertyType == typeof(string));
 			if (props.Any())
 			{
 				foreach (PropertyInfo prop in props)
@@ -1779,7 +1779,7 @@ public static partial class Strings
 	/// <returns><see cref="List{T}"/> of integers where the strings could be parsed to integers and not null</returns>
 	public static IEnumerable<int> ToListInt(this IEnumerable<string> values)
 	{
-		return values.Select(x => int.TryParse(x, out int i) ? i : (int?)null).Where(i => i.HasValue).Select(i => i!.Value);
+		return values.Select(static x => int.TryParse(x, out int i) ? i : (int?)null).Where(static i => i.HasValue).Select(static i => i!.Value);
 	}
 
 	/// <summary>
@@ -1789,7 +1789,7 @@ public static partial class Strings
 	/// <returns><see cref="List{T}"/> of integers where the strings could be parsed to integers and not null</returns>
 	public static List<int> ToListInt(this IList<string> values)
 	{
-		return values.AsValueEnumerable().Select(x => int.TryParse(x, out int i) ? i : (int?)null).Where(i => i.HasValue).Select(i => i!.Value).ToList();
+		return values.AsValueEnumerable().Select(static x => int.TryParse(x, out int i) ? i : (int?)null).Where(static i => i.HasValue).Select(static i => i!.Value).ToList();
 	}
 
 	/// <summary>

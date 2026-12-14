@@ -818,7 +818,7 @@ public static class PcIsEqualImpl
 		UnaryExpression typedObj1 = Expression.Convert(obj1Param, type);
 		UnaryExpression typedObj2 = Expression.Convert(obj2Param, type);
 
-		IEnumerable<PropertyInfo> properties = CommonNetFuncs.Core.ReflectionCaches.GetOrAddPropertiesFromReflectionCache(type).Where(x => x.CanRead && (x.GetIndexParameters().Length == 0));
+		IEnumerable<PropertyInfo> properties = CommonNetFuncs.Core.ReflectionCaches.GetOrAddPropertiesFromReflectionCache(type).Where(static x => x.CanRead && (x.GetIndexParameters().Length == 0));
 
 		List<Expression> comparisons = [];
 
@@ -1026,7 +1026,7 @@ public static class PcHashImpl
 
 	private static IOrderedEnumerable<PropertyInfo> GetReadablePropertiesOrderedByName(Type type)
 	{
-		return CommonNetFuncs.Core.ReflectionCaches.GetOrAddPropertiesFromReflectionCache(type).Where(x => x.CanRead).OrderBy(x => x.Name);
+		return CommonNetFuncs.Core.ReflectionCaches.GetOrAddPropertiesFromReflectionCache(type).Where(static x => x.CanRead).OrderBy(static x => x.Name);
 	}
 
 	private static PropertyInfo[] GetReadablePropertiesOrderedByNameCached(Type type)
@@ -2289,7 +2289,7 @@ public static class PcAddRangeImpl
 	// Verbatim copy of Collections.SelectNonNull
 	private static IEnumerable<T>? SelectNonNull<T>(IEnumerable<T?>? items)
 	{
-		return items?.Where(x => x != null!).Select(x => x!);
+		return items?.Where(static x => x != null!).Select(static x => x!);
 	}
 
 	// Verbatim copy of Collections.AddRange(HashSet<T>, IEnumerable<T?>, CancellationToken)
@@ -2748,7 +2748,7 @@ public static class PcVerify
 
 		Assert(PcIndexOfImpl.Original(covariant, "z", null) == PcIndexOfImpl.Optimized(covariant, "z", null), "IndexOf covariant array");
 		Assert(PcIndexOfImpl.Original(Enumerable.Range(0, 100), 99, null) == PcIndexOfImpl.Optimized(Enumerable.Range(0, 100), 99, null), "IndexOf range");
-		AssertSameException(() => PcIndexOfImpl.Original(null!, "a", null), () => PcIndexOfImpl.Optimized(null!, "a", null), "IndexOf null source");
+		AssertSameException(static () => PcIndexOfImpl.Original(null!, "a", null), static () => PcIndexOfImpl.Optimized(null!, "a", null), "IndexOf null source");
 	}
 
 	private static void VerifyGetCombinations()
@@ -2782,7 +2782,7 @@ public static class PcVerify
 			}
 		}
 
-		AssertSameException(() => PcCombinationsImpl.OriginalGetCombinations(PcData.CreateCombinationSources(), 0), () => PcCombinationsImpl.OptimizedGetCombinations(PcData.CreateCombinationSources(), 0), "GetCombinations max 0");
+		AssertSameException(static () => PcCombinationsImpl.OriginalGetCombinations(PcData.CreateCombinationSources(), 0), static () => PcCombinationsImpl.OptimizedGetCombinations(PcData.CreateCombinationSources(), 0), "GetCombinations max 0");
 	}
 
 	private static void VerifyGetRandomCombinations()
@@ -2919,8 +2919,8 @@ public static class PcVerify
 			Assert(PcMedianImpl.Original(input.Select(static x => x)) == PcMedianImpl.Optimized(input.Select(static x => x)), "GetMedian lazy source");
 		}
 
-		AssertSameException(() => PcMedianImpl.Original([]), () => PcMedianImpl.Optimized([]), "GetMedian empty");
-		AssertSameException(() => PcMedianImpl.Original(null!), () => PcMedianImpl.Optimized(null!), "GetMedian null");
+		AssertSameException(static () => PcMedianImpl.Original([]), static () => PcMedianImpl.Optimized([]), "GetMedian empty");
+		AssertSameException(static () => PcMedianImpl.Original(null!), static () => PcMedianImpl.Optimized(null!), "GetMedian null");
 	}
 
 	private static void VerifyAddRange()

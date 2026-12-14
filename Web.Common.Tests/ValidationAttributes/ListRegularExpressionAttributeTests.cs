@@ -10,7 +10,7 @@ public sealed class ListRegularExpressionAttributeTests : ValidationTestBase
 	public void Constructor_WithNullPattern_ShouldThrow()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => new ListRegularExpressionAttribute(null!));
+		Should.Throw<ArgumentNullException>(static () => new ListRegularExpressionAttribute(null!));
 	}
 
 	[Fact]

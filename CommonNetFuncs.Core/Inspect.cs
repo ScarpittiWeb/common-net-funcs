@@ -212,7 +212,7 @@ public static class Inspect
 		UnaryExpression typedObj1 = Expression.Convert(obj1Param, type);
 		UnaryExpression typedObj2 = Expression.Convert(obj2Param, type);
 
-		IEnumerable<PropertyInfo> properties = GetOrAddPropertiesFromReflectionCache(type).Where(x => x.CanRead && (x.GetIndexParameters().Length == 0));
+		IEnumerable<PropertyInfo> properties = GetOrAddPropertiesFromReflectionCache(type).Where(static x => x.CanRead && (x.GetIndexParameters().Length == 0));
 
 		List<Expression> comparisons = [];
 
@@ -367,7 +367,7 @@ public static class Inspect
 
 	private static IOrderedEnumerable<PropertyInfo> GetReadablePropertiesOrderedByName(Type type)
 	{
-		return GetOrAddPropertiesFromReflectionCache(type).Where(x => x.CanRead).OrderBy(x => x.Name);
+		return GetOrAddPropertiesFromReflectionCache(type).Where(static x => x.CanRead).OrderBy(static x => x.Name);
 	}
 
 #if NET

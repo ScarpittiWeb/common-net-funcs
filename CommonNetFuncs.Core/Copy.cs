@@ -65,9 +65,9 @@ public static class Copy
 
 		if (isLimitedCache)
 		{
-			return CopyCacheManager.GetOrAddLimitedCache(key, _ => CreatePropertyMappingsForCache<TSource, TDest>());
+			return CopyCacheManager.GetOrAddLimitedCache(key, static _ => CreatePropertyMappingsForCache<TSource, TDest>());
 		}
-		return CopyCacheManager.GetOrAddCache(key, _ => CreatePropertyMappingsForCache<TSource, TDest>());
+		return CopyCacheManager.GetOrAddCache(key, static _ => CreatePropertyMappingsForCache<TSource, TDest>());
 	}
 
 	#endregion
@@ -112,8 +112,8 @@ public static class Copy
 
 	private static void CopyMatchingPropertiesByReflection<TSource, TDest>(TSource source, TDest dest)
 	{
-		IEnumerable<PropertyInfo> sourceProps = GetOrAddPropertiesFromReflectionCache(typeof(TSource)).Where(x => x.CanRead && x.GetIndexParameters().Length == 0);
-		Dictionary<string, PropertyInfo> destPropDict = GetOrAddPropertiesFromReflectionCache(typeof(TDest)).Where(x => x.CanWrite && x.GetIndexParameters().Length == 0).ToDictionary(x => x.Name, x => x, StringComparer.Ordinal);
+		IEnumerable<PropertyInfo> sourceProps = GetOrAddPropertiesFromReflectionCache(typeof(TSource)).Where(static x => x.CanRead && x.GetIndexParameters().Length == 0);
+		Dictionary<string, PropertyInfo> destPropDict = GetOrAddPropertiesFromReflectionCache(typeof(TDest)).Where(static x => x.CanWrite && x.GetIndexParameters().Length == 0).ToDictionary(static x => x.Name, static x => x, StringComparer.Ordinal);
 
 		foreach (PropertyInfo sourceProp in sourceProps)
 		{
@@ -148,7 +148,7 @@ public static class Copy
 		}
 		else
 		{
-			foreach (PropertyInfo sourceProp in GetOrAddPropertiesFromReflectionCache(typeof(T)).Where(x => x.CanRead && x.GetIndexParameters().Length == 0))
+			foreach (PropertyInfo sourceProp in GetOrAddPropertiesFromReflectionCache(typeof(T)).Where(static x => x.CanRead && x.GetIndexParameters().Length == 0))
 			{
 				sourceProp.SetValue(dest, sourceProp.GetValue(source, null), null);
 			}
@@ -283,8 +283,8 @@ public static class Copy
 		}
 		else
 		{
-			IEnumerable<PropertyInfo> sourceProps = GetOrAddPropertiesFromReflectionCache(sourceType).Where(x => x.CanRead && x.GetIndexParameters().Length == 0);
-			Dictionary<string, PropertyInfo> destPropsDict = GetOrAddPropertiesFromReflectionCache(destType).Where(x => x.CanWrite && x.GetIndexParameters().Length == 0).ToDictionary(x => x.Name, x => x, StringComparer.Ordinal);
+			IEnumerable<PropertyInfo> sourceProps = GetOrAddPropertiesFromReflectionCache(sourceType).Where(static x => x.CanRead && x.GetIndexParameters().Length == 0);
+			Dictionary<string, PropertyInfo> destPropsDict = GetOrAddPropertiesFromReflectionCache(destType).Where(static x => x.CanWrite && x.GetIndexParameters().Length == 0).ToDictionary(static x => x.Name, static x => x, StringComparer.Ordinal);
 
 			foreach (PropertyInfo sourceProp in sourceProps)
 			{
@@ -481,8 +481,8 @@ public static class Copy
 
 		// Convert to typed dictionary once and cache it
 		Dictionary<string, (Action<TDest, object?>, Func<TSource, object?>)> typedDict = delegateCache.ToDictionary(
-			kvp => kvp.Key,
-			kvp => ((Action<TDest, object?>)kvp.Value.Set, (Func<TSource, object?>)kvp.Value.Get));
+			static kvp => kvp.Key,
+			static kvp => ((Action<TDest, object?>)kvp.Value.Set, (Func<TSource, object?>)kvp.Value.Get));
 
 		if (isLimitedCache)
 		{
@@ -512,8 +512,8 @@ public static class Copy
 	{
 		Dictionary<string, (Delegate Set, Delegate Get)> cacheableMaps = new();
 
-		IEnumerable<PropertyInfo> sourceProps = GetOrAddPropertiesFromReflectionCache(typeof(TSource)).Where(x => x.CanRead && x.GetIndexParameters().Length == 0);
-		Dictionary<string, PropertyInfo> destProps = GetOrAddPropertiesFromReflectionCache(typeof(TDest)).Where(x => x.CanWrite && x.GetIndexParameters().Length == 0).ToDictionary(x => x.Name, x => x, StringComparer.Ordinal);
+		IEnumerable<PropertyInfo> sourceProps = GetOrAddPropertiesFromReflectionCache(typeof(TSource)).Where(static x => x.CanRead && x.GetIndexParameters().Length == 0);
+		Dictionary<string, PropertyInfo> destProps = GetOrAddPropertiesFromReflectionCache(typeof(TDest)).Where(static x => x.CanWrite && x.GetIndexParameters().Length == 0).ToDictionary(static x => x.Name, static x => x, StringComparer.Ordinal);
 
 		foreach (PropertyInfo sProp in sourceProps)
 		{
@@ -636,8 +636,8 @@ public static class Copy
 			expressions.Add(Expression.Assign(typedDest, CreateInstanceExpression(destType)));
 
 			// Get properties for both types, excluding indexers
-			PropertyInfo[] sourceProps = GetOrAddPropertiesFromReflectionCache(sourceType).Where(x => x.CanRead && x.GetIndexParameters().Length == 0).ToArray();
-			Dictionary<string, PropertyInfo> destPropsDict = GetOrAddPropertiesFromReflectionCache(destType).Where(x => x.CanWrite && x.GetIndexParameters().Length == 0).ToDictionary(x => x.Name, x => x, StringComparer.Ordinal);
+			PropertyInfo[] sourceProps = GetOrAddPropertiesFromReflectionCache(sourceType).Where(static x => x.CanRead && x.GetIndexParameters().Length == 0).ToArray();
+			Dictionary<string, PropertyInfo> destPropsDict = GetOrAddPropertiesFromReflectionCache(destType).Where(static x => x.CanWrite && x.GetIndexParameters().Length == 0).ToDictionary(static x => x.Name, static x => x, StringComparer.Ordinal);
 
 			// Create property copy expressions
 			foreach (PropertyInfo sourceProp in sourceProps)

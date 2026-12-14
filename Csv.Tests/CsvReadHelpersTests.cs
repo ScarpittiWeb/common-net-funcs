@@ -98,7 +98,7 @@ public sealed partial class CsvReadHelpersTests
 	public void ReadCsvFromStream_WithNullStream_ShouldThrowArgumentNullException()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => CsvReadHelpers.ReadCsv<TestRecord>((Stream)null!).ToList());
+		Should.Throw<ArgumentNullException>(static () => CsvReadHelpers.ReadCsv<TestRecord>((Stream)null!).ToList());
 	}
 
 	[Fact]
@@ -190,7 +190,7 @@ public sealed partial class CsvReadHelpersTests
 	public async Task ReadCsvFromStreamAsync_WithNullStream_ShouldThrowArgumentNullException()
 	{
 		// Act & Assert
-		await Should.ThrowAsync<ArgumentNullException>(async () => await CsvReadHelpers.ReadCsvAsync<TestRecord>((Stream)null!));
+		await Should.ThrowAsync<ArgumentNullException>(static async () => await CsvReadHelpers.ReadCsvAsync<TestRecord>((Stream)null!));
 	}
 
 	[Fact]
@@ -296,7 +296,7 @@ public sealed partial class CsvReadHelpersTests
 	public async Task ReadCsvFromStreamAsyncEnumerable_WithNullStream_ShouldThrowArgumentNullException()
 	{
 		// Act & Assert
-		await Should.ThrowAsync<ArgumentNullException>(async () =>
+		await Should.ThrowAsync<ArgumentNullException>(static async () =>
 		{
 			await foreach (TestRecord _ in CsvReadHelpers.ReadCsvAsyncEnumerable<TestRecord>((Stream)null!))
 			{
@@ -439,7 +439,7 @@ public sealed partial class CsvReadHelpersTests
 	public void ReadCsvStreamToDataTable_WithNullStream_ShouldThrowArgumentNullException()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => CsvReadHelpers.ReadCsvToDataTable((Stream)null!));
+		Should.Throw<ArgumentNullException>(static () => CsvReadHelpers.ReadCsvToDataTable((Stream)null!));
 	}
 
 	[Fact]
@@ -484,7 +484,7 @@ public sealed partial class CsvReadHelpersTests
 	public void ReadCsvStreamToDataTable_WithType_WithNullStream_ShouldThrowArgumentNullException()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => CsvReadHelpers.ReadCsvToDataTable((Stream)null!, typeof(TestRecord)));
+		Should.Throw<ArgumentNullException>(static () => CsvReadHelpers.ReadCsvToDataTable((Stream)null!, typeof(TestRecord)));
 	}
 
 	[Fact]

@@ -840,7 +840,7 @@ public sealed class FastMapperTests
 	{
 		// Arrange - use dedicated test types to avoid polluting other tests
 		FastMapper.MapperCacheKey key = new(typeof(TryAddTestSource), typeof(TryAddTestDest));
-		Func<TryAddTestSource, TryAddTestDest> del = _ => new TryAddTestDest { Value = "X" };
+		Func<TryAddTestSource, TryAddTestDest> del = static _ => new TryAddTestDest { Value = "X" };
 
 		// Act & Assert - unlimited cache
 		FastMapper.CacheManager.SetUseLimitedCache(false);
@@ -860,7 +860,7 @@ public sealed class FastMapperTests
 	{
 		// Arrange - use dedicated test types to avoid polluting other tests
 		FastMapper.MapperCacheKey key = new(typeof(TryAddTestSource), typeof(TryAddTestDest));
-		Func<TryAddTestSource, TryAddTestDest> del = _ => new TryAddTestDest { Value = "X" };
+		Func<TryAddTestSource, TryAddTestDest> del = static _ => new TryAddTestDest { Value = "X" };
 
 		// Act & Assert - unlimited cache
 		FastMapper.CacheManager.SetUseLimitedCache(false);
@@ -1321,7 +1321,7 @@ public sealed class FastMapperBehaviorTests
 		if (includeItems)
 		{
 			result.Items.ShouldNotBeNull();
-			result.Items.Select(x => x.Value).ShouldBe([7, 9]);
+			result.Items.Select(static x => x.Value).ShouldBe([7, 9]);
 		}
 		else
 		{
@@ -1383,7 +1383,7 @@ public sealed class FastMapperBehaviorTests
 		ICollection<CollectionValueDestination> result = source.FastMap<CollectionValueSource[], ICollection<CollectionValueDestination>>();
 
 		result.ShouldBeOfType<List<CollectionValueDestination>>();
-		result.Select(x => x.Value).ShouldBe([2, 6]);
+		result.Select(static x => x.Value).ShouldBe([2, 6]);
 	}
 
 	[Fact]
@@ -1395,7 +1395,7 @@ public sealed class FastMapperBehaviorTests
 
 		result.ShouldBeOfType<List<object>>();
 		result.Count.ShouldBe(2);
-		result.Cast<object>().ShouldAllBe(x => x.GetType() == typeof(object));
+		result.Cast<object>().ShouldAllBe(static x => x.GetType() == typeof(object));
 	}
 
 	[Fact]

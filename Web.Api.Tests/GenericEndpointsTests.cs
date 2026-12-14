@@ -73,6 +73,47 @@ public sealed class GenericEndpointsTests
 	}
 
 	[Theory]
+	[InlineData(ECreateConflictBehavior.Fail, true)]
+	[InlineData(ECreateConflictBehavior.Ignore, false)]
+	[InlineData(ECreateConflictBehavior.Update, true)]
+	public async Task CreateMany_WithConflictHandling_WhenSuccessful_ForwardsOptions(ECreateConflictBehavior conflictBehavior, bool removeNavigationProps)
+	{
+		List<TestEntity> models = fixture.CreateMany<TestEntity>(3).ToList();
+		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
+		A.CallTo(() => dbContextActions.CreateMany(models, conflictBehavior, removeNavigationProps)).Returns(true);
+
+		ActionResult<IEnumerable<TestEntity>> result = await sut.CreateMany(models, dbContextActions, conflictBehavior, removeNavigationProps);
+
+		result.Result.ShouldBeOfType<OkObjectResult>();
+		((OkObjectResult)result.Result!).Value.ShouldBe(models);
+		A.CallTo(() => dbContextActions.CreateMany(models, conflictBehavior, removeNavigationProps)).MustHaveHappenedOnceExactly();
+	}
+
+	[Fact]
+	public async Task CreateMany_WithConflictHandling_WhenOperationFails_ReturnsNoContent()
+	{
+		List<TestEntity> models = fixture.CreateMany<TestEntity>(3).ToList();
+		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
+		A.CallTo(() => dbContextActions.CreateMany(models, ECreateConflictBehavior.Ignore, false)).Returns(false);
+
+		ActionResult<IEnumerable<TestEntity>> result = await sut.CreateMany(models, dbContextActions, ECreateConflictBehavior.Ignore);
+
+		result.Result.ShouldBeOfType<NoContentResult>();
+	}
+
+	[Fact]
+	public async Task CreateMany_WithConflictHandling_WhenOperationThrows_ReturnsNoContent()
+	{
+		List<TestEntity> models = fixture.CreateMany<TestEntity>(3).ToList();
+		IBaseDbContextActions<TestEntity, TestDbContext> dbContextActions = A.Fake<IBaseDbContextActions<TestEntity, TestDbContext>>();
+		A.CallTo(() => dbContextActions.CreateMany(models, ECreateConflictBehavior.Update, false)).Throws<InvalidOperationException>();
+
+		ActionResult<IEnumerable<TestEntity>> result = await sut.CreateMany(models, dbContextActions, ECreateConflictBehavior.Update);
+
+		result.Result.ShouldBeOfType<NoContentResult>();
+	}
+
+	[Theory]
 	[InlineData(true)]
 	[InlineData(false)]
 	public async Task Delete_WhenSuccessful_ReturnsOkWithModel(bool removeNavigationProps)

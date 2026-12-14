@@ -20,10 +20,10 @@ public class CoreCollectionsBenchmarks
 	public void Setup()
 	{
 		intList = Enumerable.Range(0, 100).ToList();
-		stringList = Enumerable.Range(0, 100).Select(i => $"Item_{i}").ToList();
+		stringList = Enumerable.Range(0, 100).Select(static i => $"Item_{i}").ToList();
 		concurrentBag = new ConcurrentBag<int>(intList);
 		intArray = intList.ToArray();
-		dictionary = intList.ToDictionary(i => i, i => $"Value_{i}");
+		dictionary = intList.ToDictionary(static i => i, static i => $"Value_{i}");
 	}
 
 	[Benchmark]
@@ -65,7 +65,7 @@ public class CoreCollectionsBenchmarks
 	[Benchmark]
 	public void SetValue()
 	{
-		intList.SetValue(_ => { });
+		intList.SetValue(static _ => { });
 	}
 
 	[Benchmark]

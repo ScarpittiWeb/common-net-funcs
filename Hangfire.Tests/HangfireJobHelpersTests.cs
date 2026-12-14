@@ -466,7 +466,7 @@ public sealed class HangfireJobHelpersTests
 		SetupFakeStorage();
 
 		// Act
-		List<string> result = "my-queue".FindAndCancelJobs<ITestJobService>(j => j.RunJob(1, null!));
+		List<string> result = "my-queue".FindAndCancelJobs<ITestJobService>(static j => j.RunJob(1, null!));
 
 		// Assert
 		Assert.Empty(result);
@@ -1000,7 +1000,7 @@ public sealed class HangfireJobHelperBehaviorTests
 	{
 		JobList<EnqueuedJobDto> jobs = new([]);
 		SetStorage(jobs);
-		Expression<Action<IDefaultJobService>> expression = service => service.Run(default, "specific");
+		Expression<Action<IDefaultJobService>> expression = static service => service.Run(default, "specific");
 
 		"queue".FindAndCancelJobs(expression).ShouldBeEmpty();
 	}

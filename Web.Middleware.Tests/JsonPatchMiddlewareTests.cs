@@ -179,7 +179,7 @@ public sealed class JsonPatchDocumentConverterTests
 	{
 		// Arrange
 		JsonPatchDocument<JsonPatchTestEntity> doc = new();
-		doc.Replace(e => e.Name, "NewName");
+		doc.Replace(static e => e.Name, "NewName");
 
 		// Act
 		string json = JsonSerializer.Serialize(doc, options);
@@ -197,7 +197,7 @@ public sealed class JsonPatchDocumentConverterTests
 	{
 		// Arrange
 		JsonPatchDocument<JsonPatchTestEntity> original = new();
-		original.Replace(e => e.Name, "RoundTrip");
+		original.Replace(static e => e.Name, "RoundTrip");
 
 		// Act
 		string json = JsonSerializer.Serialize(original, options);

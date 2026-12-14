@@ -64,7 +64,7 @@ public sealed class AllowedNullableValuesAttributeTests : ValidationTestBase
 	public void Constructor_WithNonEnum_ShouldThrow()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentException>(() => new AllowedNullableValuesAttribute(typeof(string)));
+		Should.Throw<ArgumentException>(static () => new AllowedNullableValuesAttribute(typeof(string)));
 	}
 
 	[Theory]
@@ -112,21 +112,21 @@ public sealed class AllowedNullableValuesAttributeTests : ValidationTestBase
 	public void Constructor_WithNullAllowedValues_ShouldThrow()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => new AllowedNullableValuesAttribute(true, (object[])null!));
+		Should.Throw<ArgumentNullException>(static () => new AllowedNullableValuesAttribute(true, (object[])null!));
 	}
 
 	[Fact]
 	public void Constructor_SimpleWithNullAllowedValues_ShouldThrow()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => new AllowedNullableValuesAttribute((object[])null!));
+		Should.Throw<ArgumentNullException>(static () => new AllowedNullableValuesAttribute((object[])null!));
 	}
 
 	[Fact]
 	public void Constructor_SingleParamEnum_WithNonEnum_ShouldThrow()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentException>(() => new AllowedNullableValuesAttribute(typeof(int)));
+		Should.Throw<ArgumentException>(static () => new AllowedNullableValuesAttribute(typeof(int)));
 	}
 
 	[Fact]

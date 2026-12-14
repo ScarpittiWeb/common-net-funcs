@@ -453,9 +453,9 @@ public class PatchCreatorTests
 		// Assert: Should have add operations for both new properties
 
 		patch.Operations.Count.ShouldBe(2);
-		patch.Operations.ShouldAllBe(op => op.op == AddOperation);
-		patch.Operations.ShouldContain(op => op.path == "/B");
-		patch.Operations.ShouldContain(op => op.path == "/C");
+		patch.Operations.ShouldAllBe(static op => op.op == AddOperation);
+		patch.Operations.ShouldContain(static op => op.path == "/B");
+		patch.Operations.ShouldContain(static op => op.path == "/C");
 	}
 
 	[Fact]
@@ -473,9 +473,9 @@ public class PatchCreatorTests
 		// Assert: Should have remove operations for both removed properties
 
 		patch.Operations.Count.ShouldBe(2);
-		patch.Operations.ShouldAllBe(op => op.op == RemoveOperation);
-		patch.Operations.ShouldContain(op => op.path == "/B");
-		patch.Operations.ShouldContain(op => op.path == "/C");
+		patch.Operations.ShouldAllBe(static op => op.op == RemoveOperation);
+		patch.Operations.ShouldContain(static op => op.path == "/B");
+		patch.Operations.ShouldContain(static op => op.path == "/C");
 	}
 
 	[Fact]
@@ -493,9 +493,9 @@ public class PatchCreatorTests
 		// Assert: Should have all three operation types
 
 		patch.Operations.Count.ShouldBe(3);
-		patch.Operations.ShouldContain(op => op.op == RemoveOperation && op.path == "/Remove");
-		patch.Operations.ShouldContain(op => op.op == AddOperation && op.path == "/Add");
-		patch.Operations.ShouldContain(op => op.op == ReplaceOperation && op.path == "/Change");
+		patch.Operations.ShouldContain(static op => op.op == RemoveOperation && op.path == "/Remove");
+		patch.Operations.ShouldContain(static op => op.op == AddOperation && op.path == "/Add");
+		patch.Operations.ShouldContain(static op => op.op == ReplaceOperation && op.path == "/Change");
 	}
 
 	[Fact]

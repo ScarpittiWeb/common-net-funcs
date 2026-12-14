@@ -9,14 +9,14 @@ public sealed class ListDenyCharactersAttributeTests : ValidationTestBase
 	public void Constructor_WithNullCharacters_ShouldThrow()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => new ListDenyCharactersAttribute((string?)null!));
+		Should.Throw<ArgumentNullException>(static () => new ListDenyCharactersAttribute((string?)null!));
 	}
 
 	[Fact]
 	public void Constructor_WithEmptyCharacters_ShouldThrow()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentException>(() => new ListDenyCharactersAttribute(string.Empty));
+		Should.Throw<ArgumentException>(static () => new ListDenyCharactersAttribute(string.Empty));
 	}
 
 	[Fact]
@@ -55,14 +55,14 @@ public sealed class ListDenyCharactersAttributeTests : ValidationTestBase
 	public void Constructor_WithNullCharArray_ShouldThrow()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentNullException>(() => new ListDenyCharactersAttribute((char[])null!));
+		Should.Throw<ArgumentNullException>(static () => new ListDenyCharactersAttribute((char[])null!));
 	}
 
 	[Fact]
 	public void Constructor_WithEmptyCharArray_ShouldThrow()
 	{
 		// Act & Assert
-		Should.Throw<ArgumentException>(() => new ListDenyCharactersAttribute(Array.Empty<char>()));
+		Should.Throw<ArgumentException>(static () => new ListDenyCharactersAttribute(Array.Empty<char>()));
 	}
 
 	[Fact]

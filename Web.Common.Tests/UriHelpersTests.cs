@@ -40,9 +40,9 @@ public class UriHelpersTests
 		int?[] nullableInts = [1, null, 3];
 
 		// Act & Assert - every typed path must produce the same text as the boxed ToString() call
-		doubles.ListToQueryParameters("d").ShouldBe(string.Join('&', doubles.Select(x => $"d={x.ToString()}")));
-		decimals.ListToQueryParameters("m").ShouldBe(string.Join('&', decimals.Select(x => $"m={x.ToString()}")));
-		longs.ListToQueryParameters("l").ShouldBe(string.Join('&', longs.Select(x => $"l={x.ToString()}")));
+		doubles.ListToQueryParameters("d").ShouldBe(string.Join('&', doubles.Select(static x => $"d={x.ToString()}")));
+		decimals.ListToQueryParameters("m").ShouldBe(string.Join('&', decimals.Select(static x => $"m={x.ToString()}")));
+		longs.ListToQueryParameters("l").ShouldBe(string.Join('&', longs.Select(static x => $"l={x.ToString()}")));
 		bools.ListToQueryParameters("b").ShouldBe("b=True&b=False");
 		chars.ListToQueryParameters("c").ShouldBe("c=a&c=%");
 		guids.ListToQueryParameters("g").ShouldBe("g=0f8fad5b-d9cb-469f-a165-70867728950e");
@@ -58,7 +58,7 @@ public class UriHelpersTests
 	public void ListToQueryParameters_KeyValuePairOverload_ShouldHandleVariousInputs(IEnumerable<int>? values, string expected)
 	{
 		// Arrange
-		IEnumerable<KeyValuePair<string, int>>? parameters = values?.Select(v => new KeyValuePair<string, int>("param", v));
+		IEnumerable<KeyValuePair<string, int>>? parameters = values?.Select(static v => new KeyValuePair<string, int>("param", v));
 
 		// Act
 		string result = parameters.ListToQueryParameters();

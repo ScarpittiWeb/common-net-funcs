@@ -1268,7 +1268,7 @@ public sealed class ExportTests : IDisposable
 		{
 			dataTable.Columns.Add($"Col{i}", typeof(string));
 		}
-		object[] values = Enumerable.Range(1, 10).Select(i => (object)$"Val{i}").ToArray();
+		object[] values = Enumerable.Range(1, 10).Select(static i => (object)$"Val{i}").ToArray();
 		dataTable.Rows.Add(values);
 
 		using SpreadsheetDocument doc = SpreadsheetDocument.Create(memoryStream, SpreadsheetDocumentType.Workbook);
@@ -1518,7 +1518,7 @@ public sealed class ExportTests : IDisposable
 		doc.AddGenericTable(dt, "Sheet1").ShouldBeTrue();
 
 		List<string?> names = doc.WorkbookPart.Workbook.Sheets!
-			.Elements<Sheet>().Select(s => s.Name?.Value).ToList();
+			.Elements<Sheet>().Select(static s => s.Name?.Value).ToList();
 		names.ShouldContain("Sheet1");
 		names.ShouldContain("Sheet1 (1)");
 	}

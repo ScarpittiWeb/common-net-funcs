@@ -165,7 +165,7 @@ public sealed class FingerprintTests
 		// Assert
 		results.ShouldNotBeNull();
 		results.Count.ShouldBeGreaterThan(0);
-		results.ShouldAllBe(fp => fp.Algorithm == ImageHashAlgorithm.DifferenceHash);
+		results.ShouldAllBe(static fp => fp.Algorithm == ImageHashAlgorithm.DifferenceHash);
 	}
 
 	[RetryFact(3)]
@@ -441,7 +441,7 @@ public sealed class FingerprintTests
 		duplicates[0].ShouldBe(ImageFingerprinting.Compare(fingerprints[0], fingerprints[1], 92.0m));
 		duplicates[1].ShouldBe(ImageFingerprinting.Compare(fingerprints[0], fingerprints[2], 92.0m));
 		duplicates[2].ShouldBe(ImageFingerprinting.Compare(fingerprints[1], fingerprints[2], 92.0m));
-		duplicates.ShouldAllBe(x => x.IsDuplicate);
+		duplicates.ShouldAllBe(static x => x.IsDuplicate);
 	}
 
 	// ── FindDuplicatesInDirectory ─────────────────────────────────────────────
@@ -625,7 +625,7 @@ public sealed class FingerprintTests
 			}
 		}
 
-		double mean = pixels.Average(p => (double)p);
+		double mean = pixels.Average(static p => (double)p);
 		ulong hash = 0;
 		for (int i = 0; i < 64; i++)
 		{
@@ -713,7 +713,7 @@ public sealed class FingerprintTests
 			}
 		}
 
-		double[] sorted = topLeft.OrderBy(v => v).ToArray();
+		double[] sorted = topLeft.OrderBy(static v => v).ToArray();
 		double median = (sorted[31] + sorted[32]) / 2.0;
 		ulong hash = 0;
 		for (int i = 0; i < 64; i++)

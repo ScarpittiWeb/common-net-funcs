@@ -225,7 +225,7 @@ public sealed class CacheKeyGenerationBehaviorTests
 			[options.UseCacheQueryParam] = "true",
 		});
 		context.Response.Body = new MemoryStream();
-		MemoryCacheMiddleware middleware = new(invocationContext =>
+		MemoryCacheMiddleware middleware = new(static invocationContext =>
 		{
 			invocationContext.Response.StatusCode = StatusCodes.Status200OK;
 			return invocationContext.Response.Body.WriteAsync("ok"u8.ToArray()).AsTask();
@@ -255,7 +255,7 @@ public sealed class CacheKeyGenerationReflectionBehaviorTests
 	private static MemoryCacheMiddleware CreateMiddleware(CacheMetrics? metrics, CacheTracker tracker, CacheOptions? options = null)
 	{
 		return new MemoryCacheMiddleware(
-			_ => Task.CompletedTask,
+			static _ => Task.CompletedTask,
 			new MemoryCache(new MemoryCacheOptions()),
 			options ?? new CacheOptions { SuppressLogs = true },
 			metrics,

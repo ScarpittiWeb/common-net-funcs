@@ -450,7 +450,7 @@ public class OptSqlMapperBenchmarks
 		MethodInfo getOrdinalMethod = typeof(IDataRecord).GetMethod("GetOrdinal")!;
 		MethodInfo isDBNullMethod = typeof(IDataRecord).GetMethod("IsDBNull")!;
 		NewExpression instanceExp = Expression.New(type);
-		IEnumerable<PropertyInfo> properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(x => x.CanWrite);
+		IEnumerable<PropertyInfo> properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(static x => x.CanWrite);
 		List<MemberBinding> assignments = [];
 		foreach (PropertyInfo prop in properties)
 		{
@@ -548,7 +548,7 @@ public class OptHtmlTableBenchmarks
 		foreach (DataRow rowData in table.Rows)
 		{
 			tableHtmlBuilder.Append("<tr>");
-			tableHtmlBuilder.Append(string.Concat(rowData.ItemArray.Select(x => $"<td>{x?.ToString()}</td>")));
+			tableHtmlBuilder.Append(string.Concat(rowData.ItemArray.Select(static x => $"<td>{x?.ToString()}</td>")));
 			tableHtmlBuilder.Append("</tr>");
 		}
 		return tableHtmlBuilder.ToString();

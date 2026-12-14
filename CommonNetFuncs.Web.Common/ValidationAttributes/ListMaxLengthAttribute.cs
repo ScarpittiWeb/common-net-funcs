@@ -25,7 +25,7 @@ public sealed class ListMaxLengthAttribute : ValidationAttribute
 	/// The maximum allowable length of collection/string data. Value must be greater than zero.
 	/// </param>
 	[RequiresUnreferencedCode(CountPropertyHelper.RequiresUnreferencedCodeMessage)]
-	public ListMaxLengthAttribute(int length) : base(() => DefaultErrorMessageString)
+	public ListMaxLengthAttribute(int length) : base(static () => DefaultErrorMessageString)
 	{
 		Length = length;
 	}
@@ -34,7 +34,7 @@ public sealed class ListMaxLengthAttribute : ValidationAttribute
 	/// Initializes a new instance of the <see cref="MaxLengthAttribute" /> class. The maximum allowable length supported by the database will be used.
 	/// </summary>
 	[RequiresUnreferencedCode(CountPropertyHelper.RequiresUnreferencedCodeMessage)]
-	public ListMaxLengthAttribute() : base(() => DefaultErrorMessageString)
+	public ListMaxLengthAttribute() : base(static () => DefaultErrorMessageString)
 	{
 		Length = MaxAllowableLength;
 	}

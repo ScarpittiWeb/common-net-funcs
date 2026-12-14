@@ -596,7 +596,7 @@ public sealed class SshFtpBehaviorTests
 	private static object CompletedTask(object? value, Type valueType)
 	{
 		MethodInfo fromResult = typeof(Task).GetMethods(BindingFlags.Public | BindingFlags.Static)
-			.Single(x => x.Name == "FromResult" && x.IsGenericMethodDefinition);
+			.Single(static x => x.Name == "FromResult" && x.IsGenericMethodDefinition);
 		return fromResult.MakeGenericMethod(valueType).Invoke(null, [value])!;
 	}
 
@@ -621,8 +621,8 @@ public sealed class SshFtpBehaviorTests
 	public void DirectoryOrFileExists_WithConnectedSession_UsesRequestedPath()
 	{
 		(SftpClient client, object session) = CreateSessionBackedClient();
-		Configure(session, "RequestLStat", _ => CreateAttributes());
-		Configure(session, "RequestStat", _ => CreateAttributes());
+		Configure(session, "RequestLStat", static _ => CreateAttributes());
+		Configure(session, "RequestStat", static _ => CreateAttributes());
 
 		bool result = client.DirectoryOrFileExists("/remote/file.txt");
 
@@ -634,7 +634,7 @@ public sealed class SshFtpBehaviorTests
 	public async Task DirectoryOrFileExistsAsync_WithExistingPath_ReturnsTrueAndUsesNoCancellation()
 	{
 		(SftpClient client, object session) = CreateSessionBackedClient();
-		Configure(session, "RequestLStatAsync", _ => CompletedTask(CreateAttributes(), AttributesType));
+		Configure(session, "RequestLStatAsync", static _ => CompletedTask(CreateAttributes(), AttributesType));
 
 		bool result = await client.DirectoryOrFileExistsAsync("/missing");
 
@@ -745,8 +745,8 @@ public sealed class SshFtpBehaviorTests
 	public void DeleteSftpFile_WhenFileWasAlreadyMissing_DoesNotRemove()
 	{
 		(SftpClient client, object session) = CreateSessionBackedClient();
-		Configure(session, "RequestLStat", _ => throw new SftpPathNotFoundException("missing"));
-		Configure(session, "RequestStat", _ => throw new SftpPathNotFoundException("missing"));
+		Configure(session, "RequestLStat", static _ => throw new SftpPathNotFoundException("missing"));
+		Configure(session, "RequestStat", static _ => throw new SftpPathNotFoundException("missing"));
 
 		client.DeleteSftpFile("/missing").ShouldBeTrue();
 

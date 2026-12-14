@@ -144,8 +144,8 @@ internal static class PdDeepCloneData
 			Price = 12.5m,
 			IsEnabled = true,
 			Numbers = Enumerable.Range(0, 10).ToList(),
-			Tags = Enumerable.Range(0, 10).Select(i => "tag" + i).ToList(),
-			Metadata = Enumerable.Range(0, 10).ToDictionary(i => "key" + i, i => "value" + i),
+			Tags = Enumerable.Range(0, 10).Select(static i => "tag" + i).ToList(),
+			Metadata = Enumerable.Range(0, 10).ToDictionary(static i => "key" + i, static i => "value" + i),
 			Nested = CreateSimple(1)
 		};
 	}
@@ -154,12 +154,12 @@ internal static class PdDeepCloneData
 	{
 		NestedClass leaf = new() { Level = 3, Id = 3, Name = "Leaf", Child = CreateSimple(-3) };
 		NestedClass middle = new() { Level = 2, Id = 2, Name = "Middle", Child = CreateSimple(-2), Child2 = leaf };
-		return new NestedClass { Level = 1, Id = 1, Name = "Root", Child = CreateSimple(-1), Child2 = middle, Children = Enumerable.Range(0, children).Select(i => CreateSimple(i)).ToList() };
+		return new NestedClass { Level = 1, Id = 1, Name = "Root", Child = CreateSimple(-1), Child2 = middle, Children = Enumerable.Range(0, children).Select(static i => CreateSimple(i)).ToList() };
 	}
 
 	public static Dictionary<string, SimpleClass> CreateDictionary(int count)
 	{
-		return Enumerable.Range(0, count).ToDictionary(i => "key" + i, i => CreateSimple(i));
+		return Enumerable.Range(0, count).ToDictionary(static i => "key" + i, static i => CreateSimple(i));
 	}
 
 	public static PdCloneRecord CreateRecordChain(int length)
@@ -207,7 +207,7 @@ internal static class PdDeepCloneData
 		matrix[1, 1] = matrix[0, 0];
 		yield return ("SimpleClass[,]", matrix);
 		yield return ("boxed KeyValuePair", new KeyValuePair<string, SimpleClass>("k", CreateSimple(3)));
-		yield return ("delegate field", new PdWithDelegate { Callback = () => { }, Name = "n", Item = CreateSimple(4) });
+		yield return ("delegate field", new PdWithDelegate { Callback = static () => { }, Name = "n", Item = CreateSimple(4) });
 	}
 }
 
@@ -400,8 +400,8 @@ internal static class PdDeepCloneExpressionBuilder
 			ParameterExpression boxingVariable, List<Expression> expressions, bool useCache, MethodInfo deepCopyMethod)
 	{
 		FieldInfo[] fields = GetAllRelevantFields(type);
-		FieldInfo[] readonlyFields = Array.FindAll(fields, f => f.IsInitOnly);
-		FieldInfo[] writableFields = Array.FindAll(fields, f => !f.IsInitOnly);
+		FieldInfo[] readonlyFields = Array.FindAll(fields, static f => f.IsInitOnly);
+		FieldInfo[] writableFields = Array.FindAll(fields, static f => !f.IsInitOnly);
 
 		bool shouldUseBoxing = readonlyFields.Length > 0;
 		if (shouldUseBoxing)
@@ -547,7 +547,7 @@ internal static class PdDeepCloneExpressionBuilder
 
 		HashSet<Type> distinctFieldTypes = new(allFields.Length);
 
-		foreach (Type fieldType in allFields.Select(x => x.FieldType))
+		foreach (Type fieldType in allFields.Select(static x => x.FieldType))
 		{
 			if (!fieldType.IsValueType && fieldType != typeof(string))
 			{
@@ -951,7 +951,7 @@ public class PdCleanQueryParamListBenchmarks
 	[GlobalSetup]
 	public void Setup()
 	{
-		values = Enumerable.Range(0, Count).Select(i => (i % 5) switch
+		values = Enumerable.Range(0, Count).Select(static i => (i % 5) switch
 		{
 			0 => " value" + i + "\n",
 			1 => "null",
@@ -1119,7 +1119,7 @@ internal static class PdSqlMappers
 
 		NewExpression instanceExp = Expression.New(type);
 
-		IEnumerable<PropertyInfo> properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(x => x.CanWrite);
+		IEnumerable<PropertyInfo> properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(static x => x.CanWrite);
 
 		List<MemberBinding> assignments = [];
 
@@ -1168,7 +1168,7 @@ internal static class PdSqlMappers
 		List<string> columnNames = [];
 		List<MemberBinding> assignments = [];
 
-		foreach (PropertyInfo prop in type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(x => x.CanWrite))
+		foreach (PropertyInfo prop in type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(static x => x.CanWrite))
 		{
 			BinaryExpression ordinal = Expression.ArrayIndex(ordinalsParam, Expression.Constant(columnNames.Count));
 			columnNames.Add(prop.Name);
@@ -1636,21 +1636,21 @@ public sealed class PdEfContext(DbContextOptions<PdEfContext> options) : DbConte
 {
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
-		modelBuilder.Entity<PdKeyEntity>().HasKey(e => e.Id);
-		modelBuilder.Entity<PdKeyEntity>().HasQueryFilter(e => !e.IsDeleted);
-		modelBuilder.Entity<PdPartialEntity>().HasKey(e => e.Id);
-		modelBuilder.Entity<PdNavParent>(builder =>
+		modelBuilder.Entity<PdKeyEntity>().HasKey(static e => e.Id);
+		modelBuilder.Entity<PdKeyEntity>().HasQueryFilter(static e => !e.IsDeleted);
+		modelBuilder.Entity<PdPartialEntity>().HasKey(static e => e.Id);
+		modelBuilder.Entity<PdNavParent>(static builder =>
 		{
-			builder.HasKey(p => p.Id);
-			builder.HasMany(p => p.Children).WithOne(c => c.Parent).HasForeignKey(c => c.ParentId);
-			builder.HasOne(p => p.Favorite).WithMany().HasForeignKey(p => p.FavoriteId);
+			builder.HasKey(static p => p.Id);
+			builder.HasMany(static p => p.Children).WithOne(static c => c.Parent).HasForeignKey(static c => c.ParentId);
+			builder.HasOne(static p => p.Favorite).WithMany().HasForeignKey(static p => p.FavoriteId);
 		});
-		modelBuilder.Entity<PdNavChild>(builder =>
+		modelBuilder.Entity<PdNavChild>(static builder =>
 		{
-			builder.HasKey(c => c.Id);
-			builder.HasMany(c => c.Items).WithOne(i => i.Child).HasForeignKey(i => i.ChildId);
+			builder.HasKey(static c => c.Id);
+			builder.HasMany(static c => c.Items).WithOne(static i => i.Child).HasForeignKey(static i => i.ChildId);
 		});
-		modelBuilder.Entity<PdNavItem>().HasKey(i => i.Id);
+		modelBuilder.Entity<PdNavItem>().HasKey(static i => i.Id);
 	}
 }
 
@@ -1675,7 +1675,7 @@ internal static class PdEf
 
 	public static List<PdNavParent> CreateNavParents(int count)
 	{
-		return Enumerable.Range(1, count).Select(i => new PdNavParent
+		return Enumerable.Range(1, count).Select(static i => new PdNavParent
 		{
 			Id = i,
 			Name = "P" + i,
@@ -1878,7 +1878,7 @@ internal static class PdNavigationRemoval
 
 		if (assignments.Count == 0)
 		{
-			return new Action<object>(_ => { });
+			return new Action<object>(static _ => { });
 		}
 
 		return Expression.Lambda<Action<object>>(Expression.Block(assignments), parameter).CompileFast();
@@ -2169,7 +2169,7 @@ internal static class PdNavigationsCache
 	// Verbatim copy of NavigationProperties.CreateNavPropsIgnoreString
 	private static string? CreateNavPropsIgnoreString(List<Type>? navPropAttributesToIgnore)
 	{
-		return navPropAttributesToIgnore != null ? string.Join("|", navPropAttributesToIgnore.OrderBy(x => x.Name)) : null;
+		return navPropAttributesToIgnore != null ? string.Join("|", navPropAttributesToIgnore.OrderBy(static x => x.Name)) : null;
 	}
 }
 
@@ -2306,7 +2306,7 @@ internal static class PdFastMapData
 		return new PdMapSource
 		{
 			Id = entries,
-			Items = Enumerable.Range(0, entries).ToDictionary(i => "k" + i, i => i % 10 == 9 ? null! : new PdMapItem { A = i, B = "b" + i, C = i * 0.5 })
+			Items = Enumerable.Range(0, entries).ToDictionary(static i => "k" + i, static i => i % 10 == 9 ? null! : new PdMapItem { A = i, B = "b" + i, C = i * 0.5 })
 		};
 	}
 }
@@ -2458,7 +2458,7 @@ internal class PdFastMapBuilder
 		LambdaExpression selectLambda = Expression.Lambda(mappedItem, itemParam);
 
 		MethodInfo selectMethod = typeof(Enumerable).GetMethods()
-			.First(m => m.Name == nameof(Enumerable.Select) && m.GetParameters().Length == 2)
+			.First(static m => m.Name == nameof(Enumerable.Select) && m.GetParameters().Length == 2)
 			.MakeGenericMethod(sourceElemType, destElemType);
 
 		MethodCallExpression selectCall = Expression.Call(null, selectMethod, source, selectLambda);
@@ -2482,7 +2482,7 @@ internal class PdFastMapBuilder
 			if (genericDef == typeof(HashSet<>))
 			{
 				MethodInfo toHashSetMethod = typeof(Enumerable).GetMethods()
-					.First(m => m.Name == nameof(Enumerable.ToHashSet) && m.GetParameters().Length == 1)
+					.First(static m => m.Name == nameof(Enumerable.ToHashSet) && m.GetParameters().Length == 1)
 					.MakeGenericMethod(destElemType);
 				return Expression.Call(null, toHashSetMethod, selectCall);
 			}
@@ -2593,7 +2593,7 @@ internal class PdFastMapBuilder
 			}
 		}
 
-		Type? enumInterface = collectionType.GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>));
+		Type? enumInterface = collectionType.GetInterfaces().FirstOrDefault(static i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>));
 
 		return enumInterface?.GetGenericArguments()[0] ?? typeof(object);
 	}
@@ -2849,7 +2849,7 @@ public static class PdVerify
 			new List<string>(),
 			new List<string> { "test\n", " value ", "null", "  Clean\nThis  " },
 			new List<string> { "item1\n", "  item2  ", "item3\n\n", " \nitem4 ", "null", "item5", "NULL", "nullnull", "", "   ", null!, "dup", "dup", "\n" },
-			Enumerable.Range(0, 500).Select(i => i % 3 == 0 ? "null" : " v" + i + "\n").ToArray()
+			Enumerable.Range(0, 500).Select(static i => i % 3 == 0 ? "null" : " v" + i + "\n").ToArray()
 		];
 
 		foreach (IList<string>? input in inputs)
@@ -2860,7 +2860,7 @@ public static class PdVerify
 			if (expected != null)
 			{
 				// The original's element order is non-deterministic (Parallel.ForEach + ConcurrentBag), so compare as multisets
-				Check(expected.OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(actual!.OrderBy(x => x, StringComparer.Ordinal)), "CleanQueryParam contents");
+				Check(expected.OrderBy(static x => x, StringComparer.Ordinal).SequenceEqual(actual!.OrderBy(static x => x, StringComparer.Ordinal)), "CleanQueryParam contents");
 			}
 		}
 	}

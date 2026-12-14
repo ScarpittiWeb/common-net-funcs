@@ -594,7 +594,7 @@ public sealed class ValibotSchemaGenerator : InterfaceCodeGenerator
 		PropertyInfo? valuesProp = attr.GetType().GetProperty("AllowedValues") ?? attr.GetType().GetProperty("Values");
 		if (valuesProp?.GetValue(attr) is object[] values && values.Length > 0)
 		{
-			string literals = string.Join(", ", values.Select(x => x is string str ? $"v.literal('{str}')" : $"v.literal({x})"));
+			string literals = string.Join(", ", values.Select(static x => x is string str ? $"v.literal('{str}')" : $"v.literal({x})"));
 			return $"v.union([{literals}]{ErrorMessageArg(GetAttrErrorMessage(attr))})";
 		}
 		return null;
@@ -605,7 +605,7 @@ public sealed class ValibotSchemaGenerator : InterfaceCodeGenerator
 		// Look for [SubsetOf(typeof(X))] attribute
 		Attribute? subsetAttr = type.GetCustomAttributes(false)
 			.OfType<Attribute>()
-			.FirstOrDefault(x => x.GetType().Name == "SubsetOfAttribute");
+			.FirstOrDefault(static x => x.GetType().Name == "SubsetOfAttribute");
 
 		if (subsetAttr != null)
 		{
@@ -622,7 +622,7 @@ public sealed class ValibotSchemaGenerator : InterfaceCodeGenerator
 			}
 
 			// Fallback: look at constructor arguments via CustomAttributeData
-			CustomAttributeData? attrData = type.CustomAttributes.FirstOrDefault(x => x.AttributeType.Name == "SubsetOfAttribute");
+			CustomAttributeData? attrData = type.CustomAttributes.FirstOrDefault(static x => x.AttributeType.Name == "SubsetOfAttribute");
 
 			if (attrData?.ConstructorArguments.Count > 0 && attrData.ConstructorArguments[0].Value is Type ctorSourceType)
 			{

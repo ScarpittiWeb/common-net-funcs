@@ -99,7 +99,7 @@ public sealed class FilteredEfCoreLoggerTests
 		logger.LogInformation("Test message");
 
 		// Assert
-		_logMessages.ShouldContain(m => m.Contains("Test message"));
+		_logMessages.ShouldContain(static m => m.Contains("Test message"));
 	}
 
 	[Fact]
@@ -112,7 +112,7 @@ public sealed class FilteredEfCoreLoggerTests
 		logger.LogInformation("Test message");
 
 		// Assert
-		_logMessages.ShouldNotContain(m => m.Contains("Test message"));
+		_logMessages.ShouldNotContain(static m => m.Contains("Test message"));
 	}
 
 	[Fact]
@@ -126,7 +126,7 @@ public sealed class FilteredEfCoreLoggerTests
 		logger.LogError(testException, "Error occurred");
 
 		// Assert
-		_logMessages.ShouldContain(m => m.Contains("Error occurred") && m.Contains("Test exception"));
+		_logMessages.ShouldContain(static m => m.Contains("Error occurred") && m.Contains("Test exception"));
 	}
 
 	[Fact]
@@ -137,10 +137,10 @@ public sealed class FilteredEfCoreLoggerTests
 		EventId eventId = new(123, "TestEvent");
 
 		// Act
-		logger.Log(LogLevel.Information, eventId, "Test message", null, (state, _) => state);
+		logger.Log(LogLevel.Information, eventId, "Test message", null, static (state, _) => state);
 
 		// Assert
-		_logMessages.ShouldContain(m => m.Contains("Test message"));
+		_logMessages.ShouldContain(static m => m.Contains("Test message"));
 	}
 
 	[Theory]
@@ -183,7 +183,7 @@ public sealed class FilteredEfCoreLoggerTests
 		logger.LogInformation(template, 123, "192.168.1.1");
 
 		// Assert
-		_logMessages.ShouldContain(m => m.Contains("User") && m.Contains("logged in from"));
+		_logMessages.ShouldContain(static m => m.Contains("User") && m.Contains("logged in from"));
 	}
 
 	[Fact]
@@ -322,16 +322,16 @@ public sealed class FilteredEfCoreLoggerTests
 		FilteredEfCoreLogger logger = new(_innerLogger, LogLevel.Warning);
 
 		// Act - Simulate various EF Core log messages
-		logger.Log(LogLevel.Debug, new EventId(20100), "Executing SQL command", null, (state, _) => state);
-		logger.Log(LogLevel.Information, new EventId(20101), "Executed SQL in 50ms", null, (state, _) => state);
-		logger.Log(LogLevel.Warning, new EventId(20500), "Query took longer than expected: 2000ms", null, (state, _) => state);
-		logger.Log(LogLevel.Error, new EventId(20102), "Database error occurred", new InvalidOperationException("Connection lost"), (state, _) => state);
+		logger.Log(LogLevel.Debug, new EventId(20100), "Executing SQL command", null, static (state, _) => state);
+		logger.Log(LogLevel.Information, new EventId(20101), "Executed SQL in 50ms", null, static (state, _) => state);
+		logger.Log(LogLevel.Warning, new EventId(20500), "Query took longer than expected: 2000ms", null, static (state, _) => state);
+		logger.Log(LogLevel.Error, new EventId(20102), "Database error occurred", new InvalidOperationException("Connection lost"), static (state, _) => state);
 
 		// Assert
-		_logMessages.ShouldNotContain(m => m.Contains("Executing SQL command"));
-		_logMessages.ShouldNotContain(m => m.Contains("Executed SQL in 50ms"));
-		_logMessages.ShouldContain(m => m.Contains("Query took longer than expected"));
-		_logMessages.ShouldContain(m => m.Contains("Database error occurred"));
+		_logMessages.ShouldNotContain(static m => m.Contains("Executing SQL command"));
+		_logMessages.ShouldNotContain(static m => m.Contains("Executed SQL in 50ms"));
+		_logMessages.ShouldContain(static m => m.Contains("Query took longer than expected"));
+		_logMessages.ShouldContain(static m => m.Contains("Database error occurred"));
 	}
 
 	[Fact]
@@ -348,10 +348,10 @@ public sealed class FilteredEfCoreLoggerTests
 		errorLogger.LogError("Error from error logger");
 
 		// Assert
-		_logMessages.ShouldNotContain(m => m.Contains("Info from warning logger"));
-		_logMessages.ShouldContain(m => m.Contains("Warning from warning logger"));
-		_logMessages.ShouldNotContain(m => m.Contains("Warning from error logger"));
-		_logMessages.ShouldContain(m => m.Contains("Error from error logger"));
+		_logMessages.ShouldNotContain(static m => m.Contains("Info from warning logger"));
+		_logMessages.ShouldContain(static m => m.Contains("Warning from warning logger"));
+		_logMessages.ShouldNotContain(static m => m.Contains("Warning from error logger"));
+		_logMessages.ShouldContain(static m => m.Contains("Error from error logger"));
 	}
 
 	[Fact]
@@ -367,11 +367,11 @@ public sealed class FilteredEfCoreLoggerTests
 			new EventId(1),
 			customState,
 			null,
-			(state, _) => $"Formatted: {state}"
+			static (state, _) => $"Formatted: {state}"
 		);
 
 		// Assert
-		_logMessages.ShouldContain(m => m.Contains("Formatted: CustomState"));
+		_logMessages.ShouldContain(static m => m.Contains("Formatted: CustomState"));
 	}
 
 	#endregion
@@ -394,8 +394,8 @@ public sealed class FilteredEfCoreLoggerTests
 
 		// Assert
 		// Only warning messages should be logged
-		_logMessages.Count(m => m.Contains("Warning message")).ShouldBe(messageCount);
-		_logMessages.ShouldNotContain(m => m.Contains("Info message"));
+		_logMessages.Count(static m => m.Contains("Warning message")).ShouldBe(messageCount);
+		_logMessages.ShouldNotContain(static m => m.Contains("Info message"));
 	}
 
 	#endregion

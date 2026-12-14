@@ -44,6 +44,33 @@ public sealed class GenericEndpoints : ControllerBase
 	}
 
 	/// <summary>
+	/// Basic endpoint to create more than one entity with explicit conflict handling.
+	/// </summary>
+	/// <typeparam name="TEntity">Type of entity being created.</typeparam>
+	/// <typeparam name="TContext">DB Context to use for this operation.</typeparam>
+	/// <param name="models">Entities to create.</param>
+	/// <param name="baseAppDbContextActions">Instance of baseAppDbContextActions to use.</param>
+	/// <param name="conflictBehavior">Behavior to apply when a primary or unique key already exists.</param>
+	/// <param name="removeNavigationProps">Optional: If true, navigation properties and related entities are removed.</param>
+	/// <returns>Ok if successful, otherwise NoContent.</returns>
+	public async Task<ActionResult<IEnumerable<TEntity>>> CreateMany<TEntity, TContext>(IEnumerable<TEntity> models, IBaseDbContextActions<TEntity, TContext> baseAppDbContextActions,
+		 ECreateConflictBehavior conflictBehavior, bool removeNavigationProps = false) where TEntity : class?, new() where TContext : DbContext
+	{
+		try
+		{
+			if (await baseAppDbContextActions.CreateMany(models, conflictBehavior, removeNavigationProps).ConfigureAwait(false))
+			{
+				return Ok(models);
+			}
+		}
+		catch (Exception ex)
+		{
+			logger.Error(ex, ErrorLocationTemplate, ex.GetLocationOfException());
+		}
+		return NoContent();
+	}
+
+	/// <summary>
 	/// Basic endpoint to delete one entity
 	/// </summary>
 	/// <typeparam name="TEntity">Type of entity being deleted</typeparam>

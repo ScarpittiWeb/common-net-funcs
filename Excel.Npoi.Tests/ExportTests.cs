@@ -1244,7 +1244,7 @@ public sealed class NpoiExportBehaviorTests
 		worksheet.SheetName.Returns("Data");
 		row.GetCell(Arg.Any<int>()).Returns(cell);
 		row.CreateCell(Arg.Any<int>()).Returns(cell);
-		worksheet.When(x => x.SetColumnWidth(Arg.Any<int>(), Arg.Any<double>())).Do(_ => throw new InvalidOperationException("font metrics unavailable"));
+		worksheet.When(static x => x.SetColumnWidth(Arg.Any<int>(), Arg.Any<double>())).Do(static _ => throw new InvalidOperationException("font metrics unavailable"));
 
 		new[] { new NpoiExportRow { Value = "value" } }.ExcelExport(workbook, worksheet, cancellationToken: TestContext.Current.CancellationToken).ShouldBeTrue();
 	}
