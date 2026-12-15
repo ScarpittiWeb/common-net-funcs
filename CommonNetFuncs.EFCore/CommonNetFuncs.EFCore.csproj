@@ -29,7 +29,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Version>5.0.2</Version>
+		<Version>5.0.3</Version>
 		<MinVerTagPrefix>efcore-</MinVerTagPrefix>
 		<MinVerIgnoreHeight>true</MinVerIgnoreHeight>
 		<MinVerSkip Condition="'$(Configuration)' == 'Debug'">true</MinVerSkip>
@@ -87,6 +87,7 @@
 		<PackageReference Include="Newtonsoft.Json" PrivateAssets="all" />
 		<PackageReference Include="NLog.Extensions.Logging" PrivateAssets="all" />
 		<PackageReference Include="System.Linq.Dynamic.Core" PrivateAssets="all" />
+		<PackageReference Include="Z.EntityFramework.Extensions.EFCore" PrivateAssets="all" />
 		<PackageReference Include="Z.EntityFramework.Plus.EFCore" PrivateAssets="all" />
 		<PackageReference Include="ZLinq" />
 	</ItemGroup>
