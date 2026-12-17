@@ -642,7 +642,10 @@ public static class AwsS3HelpersStatic
 						{
 							await resetStream.CopyToAsync(fileData, cancellationToken).ConfigureAwait(false);
 						}
+					}
 
+					if (fileData.CanSeek)
+					{
 						fileData.Position = 0;
 					}
 				}
