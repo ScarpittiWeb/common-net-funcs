@@ -1522,7 +1522,8 @@ public class AwsS3HelpersStaticTests
 		await _s3Client.GetS3File(TestBucketName, TestFileName, outputStream, validatedBuckets, decompressGzipData: true, cancellationToken: Current.CancellationToken);
 
 		// Assert
-		outputStream.Length.ShouldBeGreaterThan(0);
+		outputStream.Position.ShouldBe(0);
+		outputStream.ToArray().ShouldBe(uncompressed);
 	}
 
 	[Fact]
@@ -1553,7 +1554,8 @@ public class AwsS3HelpersStaticTests
 		await _s3Client.GetS3File(TestBucketName, TestFileName, outputStream, validatedBuckets, decompressGzipData: true, cancellationToken: Current.CancellationToken);
 
 		// Assert
-		outputStream.Length.ShouldBeGreaterThan(0);
+		outputStream.Position.ShouldBe(0);
+		outputStream.ToArray().ShouldBe(uncompressed);
 	}
 
 	[Fact]
